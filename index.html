@@ -43,9 +43,35 @@ button{cursor:pointer}button:hover{border-color:var(--cy);box-shadow:0 0 8px var
 .toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#0d1a4a;border:1px solid var(--gd);color:var(--gd);padding:10px 22px;box-shadow:0 0 24px var(--gd);z-index:9;display:none;letter-spacing:2px}
 .av svg{animation:fl 3s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-3px)}}.scroll{overflow-x:auto}
 .drv{font-size:12px}.drv div{display:flex;justify-content:space-between;padding:2px 0}
+
+/* ===== 我獨自升級 skin ===== */
+body{background:radial-gradient(ellipse at top,#0e2a55 0,#05070f 60%) fixed #05070f}
+.box{--a:#40a9ff;position:relative;border-radius:0;background:#0a1224e6;border:1px solid color-mix(in srgb,var(--a) 60%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--a) 35%,transparent)}
+.box::before,.box::after{content:"";position:absolute;width:12px;height:12px;border:2.5px solid var(--a);pointer-events:none}
+.box::before{top:-1px;left:-1px;border-right:0;border-bottom:0}.box::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.alert{--a:#ff4759}h3::before{content:"【 "}h3::after{content:" 】"}h3{font-family:ui-monospace,monospace}
+.top{background:#05070f}.logo{font-family:ui-monospace,monospace}
+button,select,input{border-radius:0}.go{background:#40a9ff1f;border-color:#73deff;color:#73deff;font-weight:700;letter-spacing:1px}
+.bar{height:12px;border-radius:0;border-color:color-mix(in srgb,var(--c,#40a9ff) 50%,transparent);background:color-mix(in srgb,var(--c,#40a9ff) 15%,transparent)}
+.bar i{background:var(--c,#40a9ff);box-shadow:0 0 8px var(--c,#40a9ff)}
+.rank{display:inline-grid;place-items:center;min-width:62px;height:62px;padding:0 4px;border:2px solid currentColor;background:color-mix(in srgb,currentColor 12%,transparent);box-shadow:0 0 12px currentColor;font-family:ui-monospace,monospace}
+.qc{--a:#40a9ff;position:relative;background:#0a1224e6;border:1px solid color-mix(in srgb,var(--a) 60%,transparent);padding:12px;margin-bottom:10px;box-shadow:0 0 12px color-mix(in srgb,var(--a) 35%,transparent)}
+.qc.s{--a:#ff4759}.qc.u{--a:#8c59ff}.qc.v{--a:#ffc74d}.qc.dn{opacity:.45}.qc.dn b{text-decoration:line-through}
+.qk{font:700 11px ui-monospace,monospace;letter-spacing:2px;color:var(--a)}
+.gc{height:240px;position:relative;display:grid;place-items:center}
+.gc i{position:absolute;border-radius:50%;box-shadow:0 0 22px #8c59ff;transition:box-shadow .5s,opacity .5s}
+.gc i:nth-child(1){width:230px;height:230px;border:2px solid #8c59ff}
+.gc i:nth-child(2){width:180px;height:180px;border:2px dashed #73deff;animation:sp 14s linear infinite}
+.gc i:nth-child(3){width:130px;height:130px;border:2px dotted #8c59ff;animation:sp 9s linear infinite reverse}
+.gc i:nth-child(4){width:90px;height:90px;background:radial-gradient(#8c59ffaa,transparent 70%);box-shadow:none;opacity:.5}
+.gc.b i:nth-child(1){box-shadow:0 0 60px #8c59ff,inset 0 0 30px #73deff}.gc.b i:nth-child(4){opacity:1}
+.gc.b i:nth-child(2),.gc.b i:nth-child(3){animation-duration:3s}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lvp{position:fixed;inset:0;background:#000d;z-index:30;display:grid;place-items:center;padding:24px}
+.lvp .box{width:100%;max-width:460px;text-align:center}.lvp h2{margin:0 0 10px;font:900 30px ui-monospace,monospace;color:#73deff;text-shadow:0 0 14px #40a9ff;letter-spacing:4px}
 </style></head><body>
 <div class="top"><span class="logo">⟦ SYSTEM ⟧</span>
-<a data-t="issues" class="on">任務 Issues</a><a data-t="octa">八角框架</a><a data-t="army">暗影軍團</a><a data-t="hard">S 級副本</a><a data-t="idn">身分</a><a data-t="exp">實驗</a><a data-t="bak">備份</a><a data-t="ai">系統 AI</a><a data-t="act">活動 Activity</a></div>
+<a data-t="issues" class="on">任務 Issues</a><a data-t="gate">召喚門</a><a data-t="octa">八角框架</a><a data-t="army">暗影軍團</a><a data-t="hard">S 級副本</a><a data-t="idn">身分</a><a data-t="exp">實驗</a><a data-t="bak">備份</a><a data-t="wk">週報</a><a data-t="ai">系統 AI</a><a data-t="act">活動 Activity</a></div>
 <div class="toast" id="toast"></div>
 <div class="wrap">
 <aside><div class="box"><h3>專案 PROJECTS</h3><div id="projs"></div></div></aside>
@@ -247,10 +273,13 @@ async function ask(p){st="載入模型…";paint();try{
  st="系統運算中…";paint();
  const r=await eng.chat.completions.create({messages:[{role:"system",content:SYS},{role:"user",content:p}],temperature:.8,max_tokens:300});
  return r.choices[0].message.content.replace(/<think>[\s\S]*?<\/think>/g,"").trim()}finally{st="";paint()}}
-function pop(t,x){const o=ovl(`<h3>【 ${t} 】</h3><div style="white-space:pre-wrap">${esc(x)}</div><button class="go" id="aok" style="margin-top:10px">確認</button>`);o.querySelector("#aok").onclick=()=>o.remove()}
-function paint(){const a=A(),b=document.getElementById("aibox");if(!b)return;let h="";
+const typed=new Set(),qe=x=>esc(x).replace(/"/g,"&quot;");
+const tw=t=>`<div class="tw" data-t="${qe(t)}" style="white-space:pre-wrap"></div>`;
+function twAll(r){(r||document).querySelectorAll(".tw").forEach(el=>{const t=el.dataset.t;if(typed.has(t)){el.textContent=t;return}typed.add(t);let i=0;const h=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(h)},22)})}
+function pop(t,x,big){const o=document.createElement("div");o.className="lvp";o.innerHTML=`<div class="box"><h3>${t}</h3>${big?`<h2>${big}</h2>`:""}${tw(x)}<button class="go" id="aok" style="margin-top:12px">確認</button></div>`;document.body.appendChild(o);twAll(o);o.querySelector("#aok").onclick=()=>o.remove()}
+function paint(){const a=A(),b=document.getElementById("aibox");document.querySelectorAll(".gc").forEach(e=>e.classList.toggle("b",!!st));if(!b)return;let h="";
  if(st)h+=`<div class="box" style="margin-bottom:14px;color:var(--cy)">⟦ 系統 ⟧ ${esc(st)}</div>`;
- if(a.on&&a.dg&&a.dgDay==ds(Date.now()))h+=`<div class="box" style="margin-bottom:14px"><h3>系統通知 DAILY BRIEF</h3><div style="white-space:pre-wrap">${esc(a.dg)}</div></div>`;b.innerHTML=h}
+ if(a.on&&a.dg&&a.dgDay==ds(Date.now()))h+=`<div class="box" style="margin-bottom:14px"><h3>系統通知 DAILY BRIEF</h3>${tw(a.dg)}</div>`;b.innerHTML=h;twAll(b)}
 
 // 1. 突發任務：依各領域最近完成狀況，挑最久沒動的領域，由 AI 寫任務內容
 const _sp=window.spawn;
@@ -264,17 +293,22 @@ window.spawn=function(){if(S.gate)return;if(!A().on)return _sp();
   addLog("⚠ 突發任務出現："+S.gate.title);save();render()})};
 document.getElementById("gate").onclick=()=>window.spawn();
 
-// 2. 召喚門／隨機抽任務：抽到後由 AI 寫劇情
+// 2. 召喚門／隨機抽任務：結果顯示在「召喚門」分頁，AI 寫劇情
 const _dr=window.draw;
-window.draw=function(c,ty,dv){const n=S.tasks.length;_dr(c,ty,dv);if(!A().on||S.tasks.length==n)return;const t=S.tasks[S.tasks.length-1];
- run(async()=>{const s=await ask(`事件：玩家從隨機傳送門抽到一個【${t.pri}】${cn(t.cat)[2]}任務「${t.title}」。用 50 字內寫成系統風格的劇情，點出獎勵的期待，不要改動數值。`);addLog("📜 "+s);pop("傳送門",s)})};
+window.draw=function(c,ty,dv){const n=S.tasks.length;_dr(c,ty,dv);if(S.tasks.length==n)return;const t=S.tasks[S.tasks.length-1],a=A();
+ a.gs=`抽到【${t.pri}】${cn(t.cat)[2]}任務：「${t.title}」`;save();if(!a.on)return;
+ run(async()=>{const s=await ask(`事件：玩家從隨機傳送門抽到一個【${t.pri}】${cn(t.cat)[2]}任務「${t.title}」。用 50 字內寫成系統風格的劇情，點出獎勵的期待，不要改動數值。`);a.gs+="\n\n"+s;addLog("📜 "+s);save();render()})};
 
-// 3. 角色進化敘事：進化階段改變、轉生時由 AI 寫覺醒文字
+// 3. 升級／轉生：全螢幕【升級通知】；進化階段改變時由 AI 寫覺醒文字
 const _g=window.gain;
-window.gain=function(x,d){const b=lvOf(S.xp)[0];_g(x,d);const a=lvOf(S.xp)[0];
- if(a>b&&A().on&&stageOf(a)>stageOf(b))run(async()=>{const s=await ask(`事件：玩家升到 Lv.${a}，進化為「${STG[stageOf(a)]}」，階級 ${rankOf(a)}。寫一段 80 字內的覺醒文字，不要改動數值。`);addLog("⚡ "+s);pop("覺醒",s)})};
+window.gain=function(x,d){const b=lvOf(S.xp)[0];_g(x,d);const a=lvOf(S.xp)[0];if(a<=b)return;
+ const base=`Lv.${b} → Lv.${a}　階級 ${rankOf(a)}`;
+ if(A().on&&stageOf(a)>stageOf(b))run(async()=>{const s=await ask(`事件：玩家升到 Lv.${a}，進化為「${STG[stageOf(a)]}」，階級 ${rankOf(a)}。寫一段 80 字內的覺醒文字，不要改動數值。`);addLog("⚡ "+s);pop("升級通知",base+"\n\n"+s,"LEVEL UP")});
+ else pop("升級通知",base,"LEVEL UP")};
 const _rb=window.rebirth;
-window.rebirth=function(){const r0=S.rb;_rb();if(S.rb>r0&&A().on)run(async()=>{const s=await ask(`事件：玩家完成第 ${S.rb} 次轉生，等級歸零重新出發，暗影軍團保留。寫 80 字內的覺醒文字，不要改動數值。`);addLog("🌀 "+s);pop("轉生",s)})};
+window.rebirth=function(){const r0=S.rb;_rb();if(S.rb<=r0)return;const base=`第 ${S.rb} 次轉生完成，暗影軍團保留。`;
+ if(A().on)run(async()=>{const s=await ask(`事件：玩家完成第 ${S.rb} 次轉生，等級歸零重新出發，暗影軍團保留。寫 80 字內的覺醒文字，不要改動數值。`);addLog("🌀 "+s);pop("升級通知",base+"\n\n"+s,"REBIRTH")});
+ else pop("升級通知",base,"REBIRTH")};
 
 // 4. 暗影軍團：收服時由 AI 替代表暗影命名並寫來歷
 const _rc=window.recruit;
@@ -291,13 +325,28 @@ function week(){return run(async()=>{const a=A(),H=(S.hist||[]).filter(h=>h.ts>D
  a.wk=await ask(`請寫每週回顧。過去 7 天數據：\n${ks.map(k=>`${I[k]}：完成 ${n[k]} 次`).join("\n")}\n目前 HP ${S.hp}/10，累計歸零 ${(S.deaths||[]).length} 次。完全沒動的項目：${stuck}。\n規則：以「【週報】」開頭，先一句總評，再針對卡關項目各給一個具體小行動，150 字內。`);a.wkDay=ds(Date.now());save();render()})}
 function view(m){const a=A();m.innerHTML=`<h3>系統 AI　<span style="color:var(--mu);font-weight:400">本地推論・資料不離開手機</span></h3>
 <div class="box" style="margin-bottom:12px"><b>${a.on?"✅ 已啟用":"尚未啟用"}</b><p style="color:var(--mu);font-size:12px">啟用後第一次使用時會下載模型（數百 MB，請連 Wi-Fi），之後存在手機中可離線使用。需要 iOS 26 以上的 Safari。</p><select id="aim">${Object.entries(MODELS).map(([k,v])=>`<option value="${k}"${k==a.model?" selected":""}>${v}</option>`).join("")}</select> <button class="go" id="aion">${a.on?"關閉 AI":"啟用 AI"}</button></div>
-<div class="box" style="margin-bottom:12px"><h3>今日早報</h3><div style="white-space:pre-wrap">${a.dgDay==ds(Date.now())&&a.dg?esc(a.dg):"尚未生成"}</div><button id="aibr" ${a.on?"":"disabled"}>生成今日早報</button></div>
-<div class="box"><h3>每週回顧</h3><div style="white-space:pre-wrap">${a.wk?esc(a.wk):"尚未生成"}</div><button id="aiwk" ${a.on?"":"disabled"}>產生本週回顧</button></div>`;
+<div class="box"><h3>今日早報</h3>${a.dgDay==ds(Date.now())&&a.dg?tw(a.dg):"尚未生成"}<br><button id="aibr" ${a.on?"":"disabled"}>生成今日早報</button></div>`;
  m.querySelector("#aim").onchange=e=>{a.model=e.target.value;eng=null;save()};
  m.querySelector("#aion").onclick=()=>{a.on=a.on?0:1;save();render()};
- m.querySelector("#aibr").onclick=brief;m.querySelector("#aiwk").onclick=week}
+ m.querySelector("#aibr").onclick=brief}
+const qc=t=>{const k=t.tmp?["u","召喚任務"]:t.ty=="副本"?["v","副本任務"]:["","每日任務"],dn=t.st=="完成";
+ return `<div class="qc ${k[0]} ${dn?"dn":""}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${k[1]} 】</span><span class="qk">#${t.id}　${t.pri}</span></div><b>${cn(t.cat)[1]} ${t.core?"❤ "+esc(t.title)+cueTxt(t):eas(t.title)}</b><div class="row" style="justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><small style="color:var(--mu)">${DS[t.dr]}｜${dueTxt(t)}｜<span style="color:var(--gd)">+${Math.round(t.xp*sc())} XP</span></small><span>${dn?"":`<select data-s="${t.id}">${["新建","進行中"].map(o=>`<option${o==t.st?" selected":""}>${o}</option>`).join("")}</select> <button class="go" data-dn="${t.id}">完成</button>`}</span></div></div>`};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-dn]");if(b)done(+b.dataset.dn)});
+function cards(m){const w=m.querySelector(".scroll");if(!w)return;w.innerHTML=S.tasks.filter(t=>cat=="all"||t.cat==cat).sort((a,b)=>(a.st=="完成")-(b.st=="完成")||a.due-b.due).map(qc).join("")}
+function gateView(m){const a=A(),o=S.tasks.filter(t=>t.tmp&&t.st!="完成");
+ m.innerHTML=`<h3>召喚門 GATE</h3><div class="gc ${st?"b":""}"><i></i><i></i><i></i><i></i></div><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px"><button class="go" id="gsp">⚠ 召喚傳送門</button><select id="gc2"><option value="">隨機領域</option>${CATS.map(c=>`<option value="${c[0]}">${c[2]}</option>`).join("")}</select><select id="gy2"><option>日常</option><option>副本</option></select><button class="go" id="gdr">🎲 隨機抽任務</button></div><div class="box" style="margin-bottom:12px"><h3>召喚結果</h3>${a.gs?tw(a.gs):'<div style="color:var(--mu)">召喚門尚未開啟</div>'}</div>${o.length?"<h3>召喚任務</h3>":""}${o.map(qc).join("")}`;
+ m.querySelector("#gsp").onclick=()=>window.spawn();m.querySelector("#gdr").onclick=()=>draw(m.querySelector("#gc2").value,m.querySelector("#gy2").value,"")}
+function weekView(m){const a=A(),CK=CATS.map(c=>c[0]),n={};CK.forEach(k=>n[k]=0);(S.hist||[]).filter(h=>h.ts>Date.now()-7*864e5).forEach(h=>n[CK.includes(h.k)?h.k:"self"]++);const mx=Math.max(1,...Object.values(n));
+ m.innerHTML=`<h3>每週回顧 WEEKLY</h3><div class="box" style="margin-bottom:12px"><h3>近 7 天完成數</h3>${CATS.map(c=>{const v=n[c[0]],col=v?"#40a9ff":"#ff4759";return `<div class="row" style="justify-content:space-between;font-size:12px;margin-top:8px"><span>${c[1]} ${c[2]}</span><span style="color:${col}">${v}</span></div><div class="bar" style="--c:${col}"><i style="width:${v?v/mx*100:3}%"></i></div>`}).join("")}</div><div class="box"><h3>系統評估</h3>${a.wk?tw(a.wk):'<div style="color:var(--mu)">尚未生成</div>'}<br><button id="aiwk" ${a.on?"":"disabled"} style="margin-top:8px">產生本週回顧</button>${a.on?"":'<small style="color:var(--mu)">　請先到「系統 AI」啟用</small>'}</div>`;
+ m.querySelector("#aiwk").onclick=week}
+const RCOL={E:"#8099bf",D:"#59d99a",C:"#40a9ff",B:"#8c59ff",A:"#ff8c40",S:"#ffc74d","國家級":"#ff5ca8","君主":"#b06bff"};
+function deco(){const r=document.getElementById("rk");if(r){const c=RCOL[r.textContent]||"#8099bf";r.style.cssText=`color:${c};text-shadow:0 0 12px ${c};font-size:${r.textContent.length>1?"15px":"34px"}`}
+ const h=document.getElementById("hp");if(h){const v=Math.max(0,Math.min(10,S.hp==null?10:S.hp));h.innerHTML=`<div class="row" style="justify-content:space-between;font:12px ui-monospace,monospace"><span style="color:#ff4759">HP</span><span style="color:var(--mu)">${v} / 10</span></div><div class="bar" style="--c:#ff4759"><i style="width:${v*10}%"></i></div>`}
+ const g=document.querySelector("#alertbox h3");if(g)g.textContent="警告 WARNING：突發任務"}
 const _r=window.render;
-window.render=function(){_r();const m=document.getElementById("main");if(tab=="ai")view(m);if(tab=="army")m.insertAdjacentHTML("beforeend",shList());paint()};
+window.render=function(){_r();const m=document.getElementById("main");
+ if(tab=="ai")view(m);else if(tab=="gate")gateView(m);else if(tab=="wk")weekView(m);else if(tab=="issues")cards(m);else if(tab=="army")m.insertAdjacentHTML("beforeend",shList());
+ deco();paint();twAll(m)};
 render();
 if(A().on&&A().dgDay!=ds(Date.now()))brief();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
