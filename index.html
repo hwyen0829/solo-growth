@@ -1,147 +1,305 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="個人成長系統">
-<meta name="theme-color" content="#05070f">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<title>個人成長系統</title>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#050816"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<title>SYSTEM｜個人成長介面</title>
 <style>
-:root{--bg:#05070f;--bl:#40a9ff;--cy:#73deff;--pu:#8c59ff;--rd:#ff4759;--gd:#ffc74d;--tx:#dbeeff;--dm:#8099bf}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;color:var(--tx);background:radial-gradient(ellipse at top,#0e2a55 0,var(--bg) 60%) fixed var(--bg);font:15px/1.55 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
-main{padding:16px;max-width:560px;margin:auto;display:flex;flex-direction:column;gap:14px}
-h1{margin:0;font-size:28px;color:var(--cy);text-shadow:0 0 10px var(--bl)}
-.sub{font:12px ui-monospace,monospace;letter-spacing:5px;color:var(--dm)}
-.win{--a:var(--bl);position:relative;background:#0a1224eb;border:1px solid color-mix(in srgb,var(--a) 60%,transparent);padding:14px;box-shadow:0 0 14px color-mix(in srgb,var(--a) 35%,transparent)}
-.win::before,.win::after{content:"";position:absolute;width:12px;height:12px;border:2.5px solid var(--a)}
-.win::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
-.win::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
-.win>h3{margin:0 0 8px;font:700 12px ui-monospace,monospace;letter-spacing:2px;color:var(--a)}
-.btn{--a:var(--cy);background:color-mix(in srgb,var(--a) 12%,transparent);border:1px solid var(--a);color:var(--a);font:700 14px ui-monospace,monospace;letter-spacing:2px;padding:10px 16px;box-shadow:0 0 8px color-mix(in srgb,var(--a) 50%,transparent)}
-.btn:active{background:color-mix(in srgb,var(--a) 35%,transparent)}
-.dm{color:var(--dm);font-size:13px}.pw{white-space:pre-wrap}.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
-.bl{display:flex;justify-content:space-between;font:12px ui-monospace,monospace;color:var(--dm);margin-top:8px}
-.bar{height:10px;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);background:color-mix(in srgb,var(--c) 15%,transparent)}
-.bar i{display:block;height:100%;background:var(--c);box-shadow:0 0 6px var(--c)}
-.rank{font:900 44px ui-monospace,monospace;width:76px;height:76px;display:grid;place-items:center;border:2px solid var(--c);color:var(--c);box-shadow:0 0 12px var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
-.lv{font:800 34px ui-monospace,monospace;color:var(--cy)}
-input,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid #40a9ff66;padding:9px;font:inherit;margin-bottom:8px;border-radius:0}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0a1224;border-top:1px solid #40a9ff66;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:0;border:0;color:var(--dm);padding:12px 0;font:600 13px inherit}
-nav button.on{color:var(--cy);text-shadow:0 0 8px var(--bl)}
-#busy{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#0a1224;border:1px solid var(--cy);color:var(--cy);font:13px ui-monospace,monospace;padding:6px 14px;z-index:9}
-#pop{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:24px;z-index:8}#pop .win{width:100%;max-width:460px}
-.gate{height:230px;position:relative;display:grid;place-items:center}
-.gate i{position:absolute;border-radius:50%;border:2px solid var(--pu);box-shadow:0 0 22px var(--pu)}
-.gate i:nth-child(1){width:220px;height:220px}
-.gate i:nth-child(2){width:170px;height:170px;border:2px dashed var(--cy);animation:sp 14s linear infinite}
-.gate i:nth-child(3){width:120px;height:120px;border:2px dotted var(--pu);animation:sp 9s linear infinite reverse}
-.gate.b i:nth-child(1){box-shadow:0 0 50px var(--pu)}
-@keyframes sp{to{transform:rotate(360deg)}}
-</style>
-</head>
-<body>
-<div id="busy" hidden></div>
-<main id="app"></main>
-<nav id="nav"></nav>
-<div id="pop" hidden></div>
-<script type="module">
-const CATS=["閱讀","健身","語言學習","個人關係","活出真實的自我","旅遊","收聽Podcast"];
-const KIND={daily:["每日任務","--bl"],sudden:["警告：突發任務","--rd"],summon:["召喚任務","--pu"]};
-const MODELS={"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":"1.5B（品質較好）","Qwen2.5-0.5B-Instruct-q4f16_1-MLC":"0.5B（較省記憶體）"};
-const SYS="你是《個人成長系統》的「系統」AI。語氣冷靜、簡短、帶一點熱血，像動漫裡的系統提示。一律使用繁體中文。只能使用我提供的數據，不可自行編造數值。";
-const KEY="solo-growth-v1",RC={E:"#8099bf",D:"#59d99a",C:"#40a9ff",B:"#8c59ff",A:"#ff8c40",S:"#ffc74d"};
-const day0=d=>{d=new Date(d);d.setHours(0,0,0,0);return+d};
-let S=JSON.parse(localStorage.getItem(KEY)||"null")||{p:{lv:1,xp:0,hp:10,rb:0,sh:[]},q:[],roll:day0(Date.now()),dg:"",model:Object.keys(MODELS)[0]};
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
-const need=p=>100+p.lv*20,rank=l=>l<10?"E":l<20?"D":l<30?"C":l<40?"B":l<50?"A":"S",open=q=>!q.done&&!q.miss;
-const mk=(t,d,c,xp,k)=>({id:Date.now()+Math.random(),t,d,c,xp,k,at:Date.now()});
-const out={sudden:"",summon:"",review:"",awake:""};
-let tab="home",B=0;const typed=new Set();
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-
-// ---- 遊戲規則 ----
-function rollover(){const t=day0(Date.now());if(S.roll>=t)return;
- S.q.forEach(q=>{if(q.k=="daily"&&q.at<t&&open(q)){q.miss=1;if(--S.p.hp<=0){S.p.hp=10;S.p.xp=0;S.p.lv=0}}});
- S.q.filter(q=>q.k=="daily"&&q.at<t).forEach(o=>{if(!S.q.some(q=>q.k=="daily"&&q.t==o.t&&q.at>=t))S.q.push(mk(o.t,"",o.c,o.xp,"daily"))});
- S.q=S.q.filter(q=>q.at>=t-30*864e5||open(q));S.roll=t;save()}
-function gain(n){S.p.xp+=n;let up=0;while(S.p.xp>=need(S.p)){S.p.xp-=need(S.p);S.p.lv++;up=1}return up}
-const pickCat=()=>{const l={};S.q.forEach(q=>{if(q.done>(l[q.c]||0))l[q.c]=q.done});return[...CATS].sort((a,b)=>(l[a]||0)-(l[b]||0))[0]};
-
-// ---- 引擎（WebLLM，在 iPhone 瀏覽器本地執行）----
-let eng;
-async function ensure(){if(eng)return eng;
- if(!navigator.gpu)throw Error("此瀏覽器不支援 WebGPU，請使用 iOS 26 以上的 Safari");
- const{CreateMLCEngine}=await import("https://esm.run/@mlc-ai/web-llm");
- eng=await CreateMLCEngine(S.model,{initProgressCallback:r=>busy("載入模型 "+Math.round(r.progress*100)+"%")});return eng}
-async function ask(p){busy("系統運算中…");try{const e=await ensure();busy("系統運算中…");
- const r=await e.chat.completions.create({messages:[{role:"system",content:SYS},{role:"user",content:p}],temperature:.8,max_tokens:300});
- return r.choices[0].message.content.replace(/<think>[\s\S]*?<\/think>/g,"").trim()}finally{busy()}}
-const jx=s=>{try{return JSON.parse(s.slice(s.indexOf("{"),s.lastIndexOf("}")+1))}catch{return{}}};
-
-// ---- 五個 Agent：程式決定規則與數值，AI 只寫內容 ----
-async function sudden(){const c=pickCat(),rec=S.q.filter(q=>q.done).slice(-5).map(q=>q.t).join("、")||"無";
- const d=jx(await ask(`請為「${c}」類別設計一個 15 分鐘內可完成、今天就能做的突發任務。玩家等級 ${S.p.lv}。最近完成：${rec}，不要重複。只輸出 JSON：{"title":"12字內任務名","detail":"40字內說明"}`));
- const q=mk(d.title||"突發任務："+c,d.detail||"",c,20+S.p.lv,"sudden");S.q.push(q);out.sudden=`【突發任務】${q.t}\n${q.d}`}
-async function shadow(){const d=jx(await ask(`玩家要收編一名新的暗影士兵（目前已有 ${S.p.sh.length} 名）。只輸出 JSON：{"n":"4字內名字","t":"6字內稱號","s":"40字內來歷"}`));
- return{n:d.n||"影兵"+(S.p.sh.length+1),t:d.t||"無名暗影",s:d.s||"從召喚門中走出的影子。"}}
-async function awaken(rb){out.awake=await ask(`事件：${rb?`玩家完成轉生，第 ${S.p.rb} 次轉生，回到 1 級。`:`玩家升到 ${S.p.lv} 級，階級 ${rank(S.p.lv)}。`}\n寫一段 80 字內的覺醒文字，不要改動數值。`);
- if(rb){const s=await shadow();S.p.sh.push(s);out.awake+=`\n\n新暗影加入：${s.n}「${s.t}」`}}
-async function summon(){const r=Math.random()*100,ev=(e)=>ask(`事件：${e}\n用 50 字內寫成系統風格的劇情，不要改動數值。`);
- if(r<50){const c=CATS[Math.random()*CATS.length|0];
-  const d=jx(await ask(`召喚門開啟，降下一項「${c}」類別的限定任務。只輸出 JSON：{"story":"50字內的召喚劇情","title":"12字內任務名","detail":"40字內說明"}`));
-  S.q.push(mk(d.title||"召喚任務："+c,d.detail||"",c,40+S.p.lv*2,"summon"));out.summon=d.story||"召喚門降下了一項任務。"}
- else if(r<75){out.summon=await ev("召喚門湧出治癒之光，玩家 HP +1。");S.p.hp=Math.min(10,S.p.hp+1)}
- else if(r<90){out.summon=await ev("召喚門湧出經驗結晶，玩家獲得 30 XP。");if(gain(30))await awaken()}
- else{const s=await shadow();S.p.sh.push(s);out.summon=`召喚門深處，一道影子單膝跪下：「${s.n}，聽候差遣。」`}}
-async function digest(){const l=S.q.filter(open).slice(0,6).map(q=>`・${q.t}（${q.c}）`).join("\n")||"（無）";
- S.dg=await ask(`請寫今天的早報。數據：等級 ${S.p.lv}、階級 ${rank(S.p.lv)}、HP ${S.p.hp}/10。\n待辦任務：\n${l}\n規則：以「【系統通知】」開頭，100 字內；點名最多 3 項任務；若 HP ≤ 3 要發出警告。`)}
-const weekAgo=()=>Date.now()-7*864e5,doneBy=c=>S.q.filter(q=>q.c==c&&q.done>weekAgo()).length;
-async function weekly(){const miss=c=>S.q.filter(q=>q.c==c&&q.miss&&q.at>weekAgo()).length,stuck=CATS.filter(c=>!doneBy(c)).join("、")||"無";
- out.review=await ask(`請寫每週回顧。過去 7 天數據：\n${CATS.map(c=>`${c}：完成 ${doneBy(c)}、遺漏 ${miss(c)}`).join("\n")}\n目前 HP ${S.p.hp}/10。完全沒動的類別：${stuck}。\n規則：以「【週報】」開頭，先一句總評，再針對卡關類別各給一個具體小行動，150 字內。`)}
-
-// ---- 介面 ----
-const win=(t,b,a="--bl")=>`<section class="win" style="--a:var(${a})"><h3>【 ${t} 】</h3>${b}</section>`;
-const bar=(l,v,t,c)=>`<div class="bl"><span>${l}</span><span>${v} / ${t}</span></div><div class="bar" style="--c:${c}"><i style="width:${Math.min(100,v/Math.max(t,1)*100)}%"></i></div>`;
-const tw=(t,c="")=>`<div class="tw pw ${c}" data-t="${esc(t)}"></div>`;
-const head=(t,s)=>`<div><div class="sub">${s}</div><h1>${t}</h1></div>`;
-const V={
-home:()=>{const p=S.p,r=rank(p.lv);return head("玩家狀態","STATUS")+win("玩家",`<div class="row" style="justify-content:flex-start;gap:16px"><div class="rank" style="--c:${RC[r]}">${r}</div><div><div class="lv">LV. ${p.lv}</div><div class="dm">轉生 ${p.rb} 次　暗影 ${p.sh.length}</div></div></div>${bar("HP",p.hp,10,"#ff4759")}${bar("XP",p.xp,need(p),"#40a9ff")}${r=="S"?`<p><button class="btn" data-a="rebirth" style="--a:var(--gd)">執行轉生</button></p>`:""}`)
- +win("早報",(S.dg?`<div class="pw">${esc(S.dg)}</div>`:`<div class="dm">尚未生成</div>`)+`<p><button class="btn" data-a="digest">生成今日早報</button></p>`,"--pu")
- +win("暗影軍團",p.sh.length?p.sh.map(s=>`<div><b style="color:var(--pu)">${esc(s.n)}「${esc(s.t)}」</b><div class="dm">${esc(s.s)}</div></div>`).join(""):`<div class="dm">尚無暗影士兵</div>`,"--pu")
- +win("系統設定",`<select data-a="model">${Object.entries(MODELS).map(([k,v])=>`<option value="${k}"${k==S.model?" selected":""}>${v}</option>`).join("")}</select><div class="dm">第一次使用 AI 時會下載模型（數百 MB），之後存在手機中可離線使用。更換模型後需重新開啟 App。</div>`)},
-quests:()=>head("任務","QUESTS")+`<button class="btn" data-a="sudden" style="--a:var(--rd)">◆ 觸發突發任務</button>`+(out.sudden?win("警告",tw(out.sudden),"--rd"):"")
- +win("新增每日任務",`<input id="nt" placeholder="任務名稱"><select id="nc">${CATS.map(c=>`<option>${c}</option>`).join("")}</select><button class="btn" data-a="add">加入</button>`)
- +S.q.filter(open).map(q=>win(KIND[q.k][0],`<b>${esc(q.t)}</b>${q.d?`<div class="dm">${esc(q.d)}</div>`:""}<div class="row"><span class="dm">${q.c}　+${q.xp} XP</span><button class="btn" data-a="done" data-id="${q.id}" style="--a:var(${KIND[q.k][1]})">完成</button></div>`,KIND[q.k][1])).join(""),
-gate:()=>head("召喚門","GATE")+`<div class="gate ${B?"b":""}"><i></i><i></i><i></i></div><div style="text-align:center"><button class="btn" data-a="summon" style="--a:var(--pu)">開啟召喚門</button></div>`+win("召喚結果",out.summon?tw(out.summon):`<div class="dm">召喚門尚未開啟</div>`,"--pu"),
-review:()=>head("每週回顧","WEEKLY REPORT")+win("近 7 天完成數",CATS.map(c=>bar(c,doneBy(c),Math.max(...CATS.map(doneBy),1),doneBy(c)?"#40a9ff":"#ff4759")).join(""))+`<button class="btn" data-a="weekly">產生本週回顧</button>`+win("系統評估",out.review?tw(out.review):`<div class="dm">尚未生成</div>`,"--cy")};
-const TABS=[["home","狀態"],["quests","任務"],["gate","召喚門"],["review","週報"]];
-function render(){$("#app").innerHTML=V[tab]();
- $("#nav").innerHTML=TABS.map(([k,n])=>`<button data-a="tab" data-id="${k}" class="${k==tab?"on":""}">${n}</button>`).join("");
- const pop=$("#pop");pop.hidden=!out.awake;
- if(out.awake)pop.innerHTML=win("升級通知",tw(out.awake)+`<p style="text-align:right"><button class="btn" data-a="ok">確認</button></p>`,"--cy");
- document.querySelectorAll(".tw").forEach(el=>{const t=el.dataset.t;if(typed.has(t)){el.textContent=t;return}
-  typed.add(t);let i=0;const h=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(h)},22)})}
-const $=s=>document.querySelector(s);
-function busy(m){B=!!m;const e=$("#busy");e.hidden=!m;e.textContent=m||""}
-async function run(f){if(B)return;try{await f()}catch(e){busy();alert("系統錯誤："+e.message)}save();render()}
-const ACT={
- tab:id=>{tab=id;render()},ok:()=>{out.awake="";render()},
- add:()=>{const t=$("#nt").value.trim();if(t){S.q.push(mk(t,"",$("#nc").value,15,"daily"));save();render()}},
- done:id=>{const q=S.q.find(x=>x.id==id);if(q&&open(q)){q.done=Date.now();if(gain(q.xp))run(()=>awaken());else{save();render()}}},
- sudden:()=>run(sudden),summon:()=>run(summon),digest:()=>run(digest),weekly:()=>run(weekly),
- rebirth:()=>run(async()=>{Object.assign(S.p,{lv:1,xp:0,hp:10,rb:S.p.rb+1});await awaken(1)})};
-document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(el&&el.tagName!="SELECT")ACT[el.dataset.a]?.(el.dataset.id)});
-document.addEventListener("change",e=>{if(e.target.dataset.a=="model"){S.model=e.target.value;eng=null;save()}});
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
-rollover();render();
+:root{color-scheme:dark;--bg:#070b1a;--pn:#0d1530;--ln:#1f3a7a;--cy:#4fd2ff;--pu:#8a5cff;--tx:#d6e4ff;--mu:#7f93bd;--rd:#ff4d6d;--gd:#ffcf5c;--gn:#4dffb0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(circle at 70% -10%,#1a1f5a 0,var(--bg) 55%);color:var(--tx);font:14px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;min-height:100vh}
+.top{display:flex;gap:4px;align-items:center;flex-wrap:wrap;background:#050816;border-bottom:1px solid var(--ln);padding:8px 14px}
+.logo{font-weight:800;letter-spacing:3px;color:var(--cy);text-shadow:0 0 10px var(--cy);margin-right:14px}
+.top a{color:var(--mu);padding:6px 12px;cursor:pointer;border-bottom:2px solid transparent}
+.top a.on{color:var(--cy);border-color:var(--cy)}
+.wrap{display:grid;grid-template-columns:200px 1fr 300px;gap:14px;padding:14px;max-width:1300px;margin:auto}
+@media(max-width:980px){.wrap{grid-template-columns:1fr;padding:8px;gap:10px}#projs{display:flex;gap:6px;flex-wrap:wrap}.proj{white-space:nowrap;gap:8px;border:1px solid var(--ln);border-left:3px solid var(--ln)}.proj.on{border-left-color:var(--cy)}input,select,textarea{font-size:16px}button{min-height:36px}table{font-size:12px}th,td{padding:5px 4px}.top a{padding:6px 8px}}
+@media(max-width:980px){html,body{overflow-x:hidden;overscroll-behavior-x:none;max-width:100vw}body{min-height:100dvh}.wrap>*{min-width:0}.scroll{overflow-x:hidden}td,th{word-break:break-word}#av{width:64px!important}select{max-width:84px}input[type=date]{max-width:150px}}
+@media(max-width:600px){.tk th:nth-child(1),.tk td:nth-child(1),.tk th:nth-child(5),.tk td:nth-child(5),.tk th:nth-child(6),.tk td:nth-child(6){display:none}}
+.box{background:linear-gradient(160deg,#0f1a3d,var(--pn));border:1px solid var(--ln);border-radius:4px;padding:12px;box-shadow:0 0 18px #2a4fff22 inset}
+h3{margin:0 0 8px;font-size:13px;color:var(--cy);letter-spacing:2px;border-bottom:1px solid var(--ln);padding-bottom:6px}
+.proj{padding:6px 8px;cursor:pointer;border-left:3px solid transparent;color:var(--tx);display:flex;justify-content:space-between}
+.proj:hover,.proj.on{background:#16286b;border-color:var(--cy)}
+.proj small{color:var(--mu)}
+.bar{height:10px;background:#0a1230;border:1px solid var(--ln);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pu),var(--cy));box-shadow:0 0 10px var(--cy);transition:width .5s}
+.rank{font-size:34px;font-weight:900;color:var(--gd);text-shadow:0 0 14px var(--gd);margin-right:10px}
+.row{display:flex;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#111d4a;color:var(--cy);text-align:left;padding:6px;font-weight:600}
+td{padding:6px;border-bottom:1px solid #16224a}
+tr.done td{color:var(--mu);text-decoration:line-through}
+.tag{font-size:11px;padding:1px 6px;border:1px solid;border-radius:3px}
+.t1{color:var(--cy)}.t2{color:var(--pu)}.t3{color:var(--rd)}
+button,select,input{background:#0a1230;color:var(--tx);border:1px solid var(--ln);border-radius:3px;padding:5px 9px;font:inherit}
+button{cursor:pointer}button:hover{border-color:var(--cy);box-shadow:0 0 8px var(--cy)}
+.go{background:#143a7a}
+.alert{border:1px solid var(--rd);background:linear-gradient(90deg,#3a0d1c,#150a1c);animation:p 1.6s infinite;margin-bottom:14px}
+@keyframes p{50%{box-shadow:0 0 22px #ff4d6d99}}
+.alert h3{color:var(--rd);border-color:#6a1a30}
+.cd{font-size:22px;font-weight:800;color:var(--rd);font-variant-numeric:tabular-nums}
+.log{max-height:150px;overflow:auto;font-size:12px;color:var(--mu)}
+.log div{padding:2px 0;border-bottom:1px dashed #16224a}
+.toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#0d1a4a;border:1px solid var(--gd);color:var(--gd);padding:10px 22px;box-shadow:0 0 24px var(--gd);z-index:9;display:none;letter-spacing:2px}
+.av svg{animation:fl 3s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-3px)}}.scroll{overflow-x:auto}
+.drv{font-size:12px}.drv div{display:flex;justify-content:space-between;padding:2px 0}
+</style></head><body>
+<div class="top"><span class="logo">⟦ SYSTEM ⟧</span>
+<a data-t="issues" class="on">任務 Issues</a><a data-t="octa">八角框架</a><a data-t="army">暗影軍團</a><a data-t="hard">S 級副本</a><a data-t="idn">身分</a><a data-t="exp">實驗</a><a data-t="bak">備份</a><a data-t="ai">系統 AI</a><a data-t="act">活動 Activity</a></div>
+<div class="toast" id="toast"></div>
+<div class="wrap">
+<aside><div class="box"><h3>專案 PROJECTS</h3><div id="projs"></div></div></aside>
+<main>
+<div id="settle"></div><div id="alertbox"></div><div id="aibox"></div>
+<div class="box" style="margin-bottom:14px"><div class="row"><div id="av" style="width:90px;margin-right:12px;text-align:center"></div><span class="rank" id="rk">E</span>
+<div style="flex:1"><div><b>玩家</b>　Lv.<span id="lv">1</span>　<span style="color:var(--mu)" id="xpt"></span></div><div class="bar"><i id="xpb"></i></div><div id="hp" style="margin-top:4px;font-size:13px"></div></div><button class="go" id="rb" style="display:none;margin-left:10px" onclick="rebirth()">🌀 轉生</button></div></div>
+<div class="box" id="main"></div>
+</main>
+<aside><div class="box" style="margin-bottom:14px"><h3>八角能力值 OCTALYSIS</h3><div id="radar"></div><div class="drv" id="drv"></div></div>
+<div class="box"><h3>突發任務 GATE</h3><p style="margin:0 0 8px;color:var(--mu);font-size:12px">隨機傳送門會限時出現，完成雙倍經驗，逾時扣除經驗（損失規避）。</p><button class="go" id="gate">召喚傳送門</button></div></aside>
+</div>
+<script>
+const CATS=[["read","📖","閱讀"],["fit","💪","健身"],["lang","🗣","語言學習"],["rel","🤝","個人關係"],["self","🔥","活出真實的自我"],["trip","✈️","旅遊"],["pod","🎧","Podcast"],["med","🧘","冥想"]];
+const DR=["史詩意義","進步成就","創意授權","擁有感","社交影響","稀缺性","未知好奇","損失逃避"];
+const DS=["使命","成就","創造","擁有","社交","稀缺","好奇","損失"];
+const DEF=[
+["read","每日閱讀 30 頁並寫一句心得",1,20,"日常"],["read","完成本月書單第一本（建立書櫃收藏）",3,60,"副本"],
+["fit","重訓或有氧 40 分鐘（連續打卡，中斷即歸零）",7,25,"日常"],["fit","本週運動 4 天達標，解鎖稱號",5,70,"副本"],
+["lang","背 10 個單字並造句",1,15,"日常"],["lang","與外國人對話 15 分鐘（限時本週）",5,50,"副本"],
+["rel","主動關心一位朋友或家人",4,20,"日常"],["rel","安排一次與配偶的深度約會",4,60,"副本"],
+["self","寫下今天最真實的一句話",0,20,"日常"],["self","做一件過去不敢做的小事",6,60,"副本"],
+["trip","規劃下一趟旅行願望清單",3,25,"日常"],["trip","預訂一趟小旅行（早鳥限定）",5,70,"副本"],
+["pod","收聽一集 Podcast 並記下一個洞見",6,15,"日常"],["pod","整理本月最佳 Podcast 筆記",2,40,"副本"]];
+const GATES=[["fit","哨兵突襲：立刻做 20 個深蹲",1,40,15],["pod","傳送門：15 分鐘內聽完一段 Podcast 並寫下洞見",6,45,15],["rel","隱藏任務：傳訊息給 3 位許久未聯絡的人",4,50,20],["lang","限時副本：用外語寫 5 句今日日記",2,45,20],["lang","陷阱：連續學習即將中斷！立刻複習昨天的單字",7,50,15],["self","真實之聲：說出一件你一直沒說的真心話",0,55,30],["trip","隨機事件：找出一個一日小旅行地點",6,35,10],["read","突襲：立即讀完一篇長文並摘要",1,40,15]];
+let S={xp:0,drv:Array(8).fill(0),tasks:DEF.map((d,i)=>({id:i+1,cat:d[0],title:d[1],dr:d[2],xp:d[3],ty:d[4],st:"新建",pri:d[3]>=50?"高":"一般"})),gate:null,log:[],nid:100};
+let FRESH=false;try{const j=localStorage.getItem("sysgrow");if(j)S=JSON.parse(j);else FRESH=true}catch(e){FRESH=true}if(FRESH)S._fresh=1;
+S.tasks=S.tasks.filter(t=>t.cat!="fin");if(S.gate&&S.gate.cat=="fin")S.gate=null;S.rb=S.rb||0;S.army=S.army||{};S.hard=S.hard||{};S.imgs=S.imgs||{};
+let tab="issues",cat="all";
+const save=()=>{S._ts=Date.now();try{localStorage.setItem("sysgrow",JSON.stringify(S))}catch(e){}dbPush()};
+const need=l=>100+l*50, lvOf=x=>{let l=1,r=x;while(r>=need(l)){r-=need(l);l++}return[l,r]};
+const rankOf=l=>l<5?"E":l<9?"D":l<13?"C":l<18?"B":l<25?"A":l<35?"S":l<50?"國家級":"君主";
+const cn=k=>CATS.find(c=>c[0]==k);
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2600)}
+function addLog(m){S.log.unshift(new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})+"　"+m);S.log=S.log.slice(0,40)}
+const sc=()=>lvOf(S.xp)[0]<5?.4:1;
+const eas=s=>sc()<1?s.replace(/\d+(?= ?(?:頁|分鐘|個|天|句|位|次))/g,n=>Math.max(1,Math.round(n*.4))):s;
+function gain(x,d){const b=lvOf(S.xp)[0];x=Math.round(x*sc());if(x>0)x=Math.round(x*(1+.2*S.rb));S.xp=Math.max(0,S.xp+x);if(x>0)S.drv[d]+=x;const a=lvOf(S.xp)[0];if(a>b)toast("⚡ LEVEL UP！Lv."+a+(rankOf(a)!=rankOf(b)?"　階級提升 "+rankOf(a):""))}
+function done(id,note){const t=S.tasks.find(t=>t.id==id);if(!t||t.st=="完成")return;if(note===undefined&&t.title!='NOFAP'){noteDlg(t.title,true,n=>done(id,n));render();return}vote(t,note);t.st="完成";gain(Date.now()>t.due?Math.round(t.xp/2):t.xp,t.dr);addLog("完成 #"+t.id+" "+t.title+"（+"+Math.round(t.xp*sc())+" XP）");if(t.ty=="副本")recruit(t.cat,1);save();render()}
+function setSt(id,v){const t=S.tasks.find(t=>t.id==id);if(t.st=="完成")return render();if(v=="完成")return done(id);t.st=v;save();render()}
+function spawn(){if(S.gate)return;const g=GATES[Math.floor(Math.random()*GATES.length)];S.gate={cat:g[0],title:g[1],dr:g[2],xp:g[3],end:Date.now()+g[4]*60000};addLog("⚠ 突發任務出現："+g[1]);save();render()}
+function gateDone(){const g=S.gate;gain(g.xp*2,g.dr);addLog("突發任務完成 +"+g.xp*2+" XP（雙倍）");recruit(g.cat,1);heal(.4,'傳送門');S.gate=null;save();render()}
+function gateFail(auto){const g=S.gate;gain(-Math.round(g.xp/2),g.dr);addLog((auto?"逾時":"放棄")+"突發任務，扣除 "+Math.round(g.xp/2)+" XP");S.gate=null;save();render()}
+const ds=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const ARMY=n=>n>=6?'暗影將軍':n>=3?'暗影騎士':n>=1?'暗影士兵':'尚未收服';
+function recruit(c,n){S.army[c]=(S.army[c]||0)+n;addLog('🌑 收服暗影：'+cn(c)[2]+' +'+n);toast('🌑 暗影軍團 +'+n+'　'+cn(c)[2])}
+const HARD=[['read','連續 30 天每天閱讀 30 頁',30,500],['fit','連續 30 天運動不中斷',30,600],['lang','連續 30 天語言練習',30,500],['rel','連續 30 天每天一次真誠關心',30,500],['self','連續 30 天寫下一句真實的話',30,500],['trip','連續 30 天推進旅行計畫',30,500],['pod','連續 30 天收聽並記錄洞見',30,400]];
+const hk=i=>{const k=S.hard[i]||{d:0,last:''};if(k.last&&k.last!=ds(Date.now())&&k.last!=ds(Date.now()-864e5))k.d=0;return k};
+function hardGo(i){if(lvOf(S.xp)[0]<25)return;const h=HARD[i],k=hk(i);if(k.last==ds(Date.now()))return toast('今天已打卡');k.d++;k.last=ds(Date.now());S.hard[i]=k;if(k.d>=h[2]){gain(h[3],1);recruit(h[0],3);addLog('S 級副本通關：'+h[1]+'（+'+h[3]+' XP）');toast('🏆 副本通關！');S.hard[i]={d:0,last:'',clear:(k.clear||0)+1}}else addLog('副本打卡 '+k.d+'/'+h[2]+'：'+h[1]);save();render()}
+const STG=['新手獵人','見習獵人','覺醒者','精英獵人','高階獵人','S 級獵人','國家級獵人','影之君主'];
+const stageOf=l=>l<5?0:l<9?1:l<13?2:l<18?3:l<25?4:l<35?5:l<50?6:7;
+function av(s){const c=['#7f93bd','#6fb0d8','#4fd2ff','#4f8cff','#8a5cff','#4fd2ff','#a070ff','#c06bff'][s],st=`stroke='${c}'`;
+let o=`<svg viewBox='0 0 100 120' style='width:100%;display:block'><defs><radialGradient id='g${s}'><stop offset='0' stop-color='${c}' stop-opacity='.6'/><stop offset='1' stop-color='${c}' stop-opacity='0'/></radialGradient></defs>`;
+if(s>=2)o+=`<circle cx='50' cy='62' r='${26+s*4}' fill='url(#g${s})'/>`;
+if(s==7)o+=`<g fill='#1a1040' stroke='#8a5cff'><circle cx='14' cy='78' r='6'/><path d='M6 118v-30q8-8 16 0v30z'/><circle cx='86' cy='78' r='6'/><path d='M78 118v-30q8-8 16 0v30z'/></g><path d='M28 118q-8-30 2-50q-4 20 8 30q-2-22 12-40q-2 20 10 34q10-14 6-30q16 20 6 56z' fill='#8a5cff' opacity='.4'/>`;
+if(s>=6)o+=`<path d='M32 56L16 118H84L68 56z' fill='#2a1060' ${st}/>`;else if(s>=4)o+=`<path d='M34 58L26 100H74L66 58z' fill='#1c2a6a' ${st}/>`;
+o+=`<g fill='#0b1230' ${st} stroke-width='1.2'><rect x='38' y='86' width='9' height='28'/><rect x='53' y='86' width='9' height='28'/><rect x='28' y='58' width='7' height='26' rx='3'/><rect x='65' y='58' width='7' height='26' rx='3'/></g>`;
+o+=`<path d='M36 56h28l4 32H32z' fill='${s>=3?'#142a6a':'#1a2448'}' ${st} stroke-width='1.5'/>`;
+if(s>=1)o+=`<rect x='33' y='82' width='34' height='4' fill='${c}'/>`;
+if(s>=2)o+=`<ellipse cx='33' cy='58' rx='7' ry='4' fill='${c}'/><ellipse cx='67' cy='58' rx='7' ry='4' fill='${c}'/>`;
+if(s>=3)o+=`<path d='M42 60h16v14l-8 6-8-6z' fill='none' ${st} stroke-width='1.5'/>`;
+o+=`<circle cx='50' cy='44' r='10' fill='#0b1230' ${st}/><path d='M39 44q0-14 11-14q11 0 11 14q-6-8-11-8q-5 0-11 8z' fill='#05070f' ${st}/>`;
+if(s>=4)o+=`<path d='M40 40h20' ${st} stroke-width='3'/>`;
+if(s>=3)o+=`<circle cx='46' cy='46' r='1.6' fill='${c}'/><circle cx='54' cy='46' r='1.6' fill='${c}'/>`;
+if(s>=5)o+=`<path d='M24 86l-5-24M76 86l5-24' stroke='#4fd2ff' stroke-width='3' stroke-linecap='round' style='filter:drop-shadow(0 0 3px #4fd2ff)'/>`;
+if(s==6)o+=`<circle cx='50' cy='44' r='17' fill='none' ${st} stroke-dasharray='3 3'/>`;
+if(s==7)o+=`<path d='M40 33l3-9 4 6 3-9 3 9 4-6 3 9z' fill='#ffcf5c'/>`;
+return o+'</svg>'}
+const imgFor=s=>{for(let k=s;k>=0;k--)if(S.imgs[k])return S.imgs[k];return null};
+const face=s=>{const u=imgFor(s);return u?`<img src='${u}' style='width:100%;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--cy);box-shadow:0 0 12px var(--cy)'>`:av(s)};
+const avatar=l=>`<div class='av' data-up='${stageOf(l)}' style='cursor:pointer' title='點擊上傳此階段的角色圖'>${face(stageOf(l))}<small style='color:var(--gd);font-size:11px'>${STG[stageOf(l)]}</small></div>`;
+const fi=document.createElement('input');fi.type='file';fi.accept='image/*';let upS=0;
+fi.onchange=()=>{const f=fi.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas'),w=240,h=320;cv.width=w;cv.height=h;const x=cv.getContext('2d'),sc=Math.max(w/im.width,h/im.height);x.drawImage(im,(w-im.width*sc)/2,(h-im.height*sc)/2,im.width*sc,im.height*sc);S.imgs[upS]=cv.toDataURL('image/jpeg',.8);save();render();toast('角色圖已更新')};im.src=r.result};r.readAsDataURL(f);fi.value=''};
+document.addEventListener('click',e=>{const u=e.target.closest('[data-up]');if(u){upS=+u.dataset.up;fi.click()}});
+const POOL={read:[['每日閱讀 30 頁並寫一句心得',1,20],['讀完一篇長文並寫 3 行摘要',1,20],['閱讀 20 分鐘並抄下一句金句',2,20]],
+fit:[['重訓或有氧 40 分鐘（連續打卡，中斷即歸零）',7,25],['快走或慢跑 30 分鐘',1,25],['做 20 分鐘伸展與核心訓練',1,20]],
+lang:[['背 10 個單字並造句',1,15],['跟讀或聽力練習 15 分鐘',1,15],['用外語寫 3 句日記',2,20]],
+rel:[['主動關心一位朋友或家人',4,20],['傳一則感謝訊息給身邊的人',4,15],['與家人認真聊 15 分鐘（不看手機）',4,20]],
+self:[['寫下今天最真實的一句話',0,20],['做一件今天真正想做的小事',0,20],['說出一個你一直沒說的想法',6,25]],
+trip:[['規劃下一趨旅行願望清單 10 分鐘',3,25],['查詢一個想去的地點並存下資訊',6,20],['整理旅行預算或行程 15 分鐘',3,20]],
+pod:[['收聽一集 Podcast 並記下一個洞見',6,15],['聽 15 分鐘 Podcast 並寫一句心得',6,15],['推薦或分享一集 Podcast 給朋友',4,20]],med:[['冥想 5 分鐘',0,15]]};
+const eod=()=>{const d=new Date();d.setHours(23,59,59,999);return d.getTime()};
+const dueOf=(v,ty)=>v?new Date(v+'T23:59:59').getTime():(ty=='副本'?Date.now()+7*864e5:eod());
+function dueTxt(t){if(t.st=='完成')return'—';const ms=t.due-Date.now();if(ms<0)return`<span style='color:var(--rd)'>逾期</span>`;const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);if(h<24)return(h?h+' 時 ':'')+m+' 分';const d=new Date(t.due);return(d.getMonth()+1)+'/'+d.getDate()}
+function genDaily(dn){CATS.forEach((c,i)=>{if(!CORE[c[0]]||(S.grad&&S.grad[c[0]]))return;const p=POOL[c[0]],v=CORE[c[0]];S.tasks.push({id:i+11,gen:1,core:CORE[c[0]]?1:0,cat:c[0],title:v[0],dr:v[1],xp:v[2],ty:'日常',st:'新建',pri:v[2]>=25?'高':'一般',due:eod()})});(S.custom||[]).forEach((c,i)=>{if(!(S.grad&&S.grad[c.k]))S.tasks.push(ctask(c,i))})}
+function check(){let ch=false;const n=Date.now(),k=ds(n);
+if(S.hp==null){S.hp=10;ch=true}if(!S.v){S.tasks=S.tasks.filter(t=>t.id>=100);S.v=2;S.day='';ch=true}
+if(!(S.grad&&S.grad.nofap)&&!S.tasks.some(t=>t.title=='NOFAP')){S.tasks.push({id:8,cat:'self',title:'NOFAP',dr:7,xp:30,ty:'日常',st:'新建',pri:'高',due:eod()});ch=true}
+S.tasks.forEach(t=>{if(t.title=='NOFAP')t.core=1});
+S.tasks.forEach(t=>{if(!t.due){t.due=t.ty=='副本'?n+7*864e5:eod();ch=true}});
+S.tasks.forEach(t=>{if(t.st!='完成'&&t.due<n&&!t.pen){t.pen=true;if(t.core){const kk=kOf(t);S.miss=S.miss||{};S.miss[kk]=(S.miss[kk]||0)+1;if(S.mode=='B'&&S.miss[kk]<2){(S._g=S._g||[]).push(t.title);addLog('🛡 寬限：'+t.title+' 第一次未做，免扣 HP');ch=true;return}hurt(1,t.title);ch=true;return}if(t.gen){ch=true;return}const p=Math.round(t.xp/4);gain(-p,t.dr);addLog('⏰ 逾期未完成 '+t.title+'（−'+p+' XP）');ch=true}});
+if(S.v<5){const old={};S.tasks.filter(t=>t.gen).forEach(t=>old[t.cat]=t.st);S.tasks=S.tasks.filter(t=>!t.gen);genDaily(Math.floor((n-new Date().getTimezoneOffset()*60000)/864e5));S.tasks.forEach(t=>{if(t.gen&&old[t.cat]=='完成')t.st='完成'});S.v=5;ch=true}
+if(S.day!=k){if(S.day){S.days=S.days||[];const cc=S.tasks.filter(t=>t.core);S.days.push({d:S.day,n:cc.length,ok:cc.filter(t=>t.st=='完成').length,m:S.mode||'A'});S.days=S.days.slice(-120)}S.tasks=S.tasks.filter(t=>!t.gen&&!(t.tmp&&t.ty=='日常'));S.tasks.forEach(t=>{if(t.ty=='日常'){t.st='新建';t.pen=false;t.due=eod()}});genDaily(Math.floor((n-new Date().getTimezoneOffset()*60000)/864e5));S.day=k;addLog('📅 新的一天，今日 7 項任務已更新');ch=true}
+S.cue=S.cue||{};const CD={read:'躺上床之後，先翻 1 頁',fit:'洗澡前',med:'早餐前',pod:'通勤時',nofap:'上廁所不帶手機'};Object.keys(CD).forEach(k=>{if(S.cue[k]===undefined){S.cue[k]=CD[k];ch=true}});
+if(!S.quota){S.quota=QD.map(x=>Object.assign({cnt:0,pk:''},x));ch=true}
+S.quota.forEach(x=>{const pk=pkOf(x.per);if(x.pk!=pk){if(x.pk){x.last=x.cnt+'/'+x.n;addLog('📊 上期 '+cn(x.k)[2]+' '+x.cnt+'/'+x.n)}x.cnt=0;x.pk=pk;ch=true}});
+if(S._m||S._d||S._g){S.settle={day:k,missed:S._m||[],grace:S._g||[],hp:S.hp,died:S._d||null,seen:false};if(S._d){S.deaths=S.deaths||[];S.deaths.push({day:k,lv:S._d.lv,xp:S._d.xp,m:S.mode||'A'})}S._m=null;S._d=null;S._g=null;ch=true}
+if(ch)save();return ch}
+function bakView(m){m.innerHTML=`<h3>備份與還原 BACKUP　<small class='mu'>${DBR?'☁ 雲端同步已啟用':'未啟用雲端同步'}</small></h3><p style='color:var(--mu);font-size:12px;margin-top:0'>手機與電腦的資料各自存在自己的瀏覽器，不會自動同步。換裝置時：在舊裝置按「產生並複製」，到新裝置貼進下方框內，再按「還原」。（上傳的角色圖不含在內）</p><textarea id='bk' rows='8' style='width:100%;background:#0a1230;color:var(--tx);border:1px solid var(--ln)'></textarea><div class='row' style='gap:8px;margin-top:8px;flex-wrap:wrap'><button class='go' id='bkc'>產生並複製</button><button id='bkr'>用貼上的內容還原</button></div><p id='bkm' style='color:var(--mu);font-size:13px'></p>`;
+const bk=document.getElementById('bk'),say=t=>document.getElementById('bkm').textContent=t;
+document.getElementById('bkc').onclick=()=>{const{imgs,...rest}=S;bk.value=JSON.stringify(rest);bk.focus();bk.select();bk.setSelectionRange(0,1e9);let ok=false;try{ok=document.execCommand('copy')}catch(e){}say(ok?'已複製，可貼到另一台裝置':'請長按文字框，手動全選並拷貝')};
+document.getElementById('bkr').onclick=()=>{try{const o=JSON.parse(bk.value);if(!o||typeof o.xp!='number'||!Array.isArray(o.tasks))throw 0;S=Object.assign({},o,{imgs:S.imgs||{}});S.rb=S.rb||0;S.army=S.army||{};S.hard=S.hard||{};save();check();toast('✅ 已還原');render()}catch(e){say('內容格式不正確，原資料未變動')}}}
+const POOL2={read:[['完成一本書的一個章節並整理重點',3,60],['本週讀完一本書的一半',1,70]],fit:[['本週完成 3 次重訓或有氧',1,70],['挑戰比平常多 10 分鐘的訓練',1,60]],lang:[['用外語完整自我介紹並錄音',2,60],['看一集外語影片並整理 10 個新單字',1,60]],rel:[['安排一次與配偶或家人的深度相處',4,60],['寫一封真誠的長訊息給重要的人',4,60]],self:[['做一件過去不敢做的小事',6,60],['花 1 小時獨處並寫下真實想法',0,65]],trip:[['預訂一趨小旅行或一日遊',5,70],['完成一份旅行行程與預算表',3,60]],pod:[['整理本週最佳 Podcast 筆記',2,40],['聽完一整集長篇對談並寫摘要',6,50]],med:[['進行一次 15 分鐘的完整冥想',0,50]]};
+function draw(c,ty,dv){const cs=c?[c]:CATS.map(x=>x[0]);const have=new Set(S.tasks.map(t=>t.title));const pool=[];cs.forEach(k=>(ty=='副本'?POOL2:POOL)[k].forEach(v=>{if(!have.has(v[0]))pool.push([k,v])}));
+if(!pool.length)return toast('這個範圍的任務都抽完了');
+const[k,v]=pool[Math.floor(Math.random()*pool.length)],r=Math.random(),rar=r<.05?['傳說',2]:r<.3?['稀有',1.5]:['普通',1];
+S.tasks.push({id:S.nid++,tmp:1,cat:k,title:v[0],dr:v[1],xp:Math.round(v[2]*rar[1]),ty:ty,st:'新建',pri:rar[0],due:dueOf(dv,ty)});addLog('🎲 抽到'+rar[0]+'任務：'+v[0]);toast('🎲 抽到【'+rar[0]+'】'+cn(k)[1]+' '+eas(v[0]));heal(rar[0]=='傳說'?1:.15,'隨機抽任務');save();render()}
+function hurt(n,why){(S._m=S._m||[]).push(why);S.hp=Math.max(0,(S.hp==null?10:S.hp)-n);addLog('💔 HP −'+n+'：未完成 '+why);if(S.hp<=0)die()}
+function heal(p,src){if(S.hp<10&&Math.random()<p){S.hp++;addLog('❤️ HP +1（'+src+'）');toast('❤️ HP +1　'+src)}}
+function die(){S._d={xp:S.xp,lv:level(S.xp).lv};S.xp=0;S.drv=Array(8).fill(0);S.hp=10;S.gate=null;if(!S.tasks.some(t=>t.title=='NOFAP'))S.tasks.push({id:S.nid++,cat:'self',title:'NOFAP',dr:7,xp:30,ty:'日常',st:'新建',pri:'高',due:eod()});addLog('☠ HP 歸零：經驗與等級已重置，HP 回復');toast('☠ HP 歸零！經驗與等級歸 0')}
+const CORE={read:['每天閱讀 1 頁',1,15],fit:['運動 2 分鐘（動一動就算）',7,15],pod:['聽 1 部 Podcast',6,20],med:['冥想 5 分鐘',0,15]};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function noteDlg(title,need,cb){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:#000b;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px';o.innerHTML=`<div class='box' style='width:100%;max-width:420px'><h3>${esc(title)}</h3><p style='margin:0 0 8px;color:var(--mu);font-size:13px'>${need?'留下一行紀錄才算完成（例如書名、第幾部、做了什麼）':'可留下一行紀錄（選填）'}</p><input id='nn' style='width:100%' maxlength='80'><div class='row' style='gap:8px;margin-top:10px'><button class='go' id='nok'>確認完成</button><button id='ncx'>取消</button></div><p id='nm' style='color:var(--rd);font-size:12px;margin:6px 0 0'></p></div>`;document.body.appendChild(o);const i=o.querySelector('#nn');i.focus();o.querySelector('#ncx').onclick=()=>o.remove();o.querySelector('#nok').onclick=()=>{const v=i.value.trim();if(need&&v.length<2){o.querySelector('#nm').textContent='請寫至少 2 個字';return}o.remove();cb(v)}}
+function vote(t,note){const n=Date.now(),k=t.title=='NOFAP'?'nofap':(t.ck||t.cat);S.idn=S.idn||{};const x=S.idn[k]=S.idn[k]||{v:0,s:0,b:0,last:''};const td=ds(n),yd=ds(n-864e5);if(x.last!=td){x.s=x.last==yd?x.s+1:1;x.last=td;x.b=Math.max(x.b,x.s)}x.v++;S.miss=S.miss||{};S.miss[k]=0;S.hist=S.hist||[];S.hist.unshift({ts:n,k:k,t:t.title,note:note||''});S.hist=S.hist.slice(0,400)}
+const IDN={read:'我是一個每天閱讀的人',fit:'我是一個每天動起來的人',pod:'我是一個持續聆聽學習的人',med:'我是一個能安靜下來的人',nofap:'我是一個能掌控自己的人',lang:'我是一個持續練習語言的人',rel:'我是一個用心經營關係的人',self:'我是一個活出真實自我的人',trip:'我是一個願意探索世界的人'};
+function idnView(m){const I=S.idn||{},ks=Object.keys(IDN),tot=ks.reduce((a,k)=>a+(I[k]?I[k].v:0),0),H=S.hist||[],late=H.filter(h=>new Date(h.ts).getHours()>=23).length,td=ds(Date.now()),yd=ds(Date.now()-864e5);
+m.innerHTML=`<h3>身分投票 IDENTITY　<span style='color:var(--mu);font-weight:400'>共 ${tot} 票</span></h3><p style='color:var(--mu);font-size:12px;margin-top:0'>每次完成都是一票，投給你想成為的人。這裡的紀錄不會因為 HP 歸零而消失。</p>`+ks.map(k=>{const x=I[k]||{v:0,s:0,b:0,last:''},ic=k=='nofap'?'🔥':cn(k)[1],alive=x.last==td||x.last==yd;return `<div class='box' style='margin-bottom:8px'>${ic} <b>${IDN[k]}</b><br><small style='color:var(--mu)'>累計 ${x.v} 票｜目前連續 ${alive?x.s:0} 天｜最長連續 ${x.b} 天</small></div>`}).join('')+`<h3 style='margin-top:16px'>完成紀錄 LOG　<span style='color:var(--mu);font-weight:400'>23 點後完成 ${late}/${H.length}</span></h3><div class='log' style='max-height:none'>`+(H.length?H.slice(0,60).map(h=>{const d=new Date(h.ts);return `<div>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}　${esc(h.t)}${h.note?'：'+esc(h.note):''}</div>`}).join(''):'尚無紀錄')+'</div>'}
+const QD=[{k:'lang',title:'語言練習 15 分鐘以上',per:'week',n:3,xp:20,dr:1},{k:'rel',title:'主動關心或深聊一位重要的人',per:'week',n:2,xp:25,dr:4},{k:'self',title:'做一件真實的事（寫下真實想法或做想做的小事）',per:'week',n:3,xp:20,dr:0},{k:'trip',title:'推進旅行計畫（規劃、查資料或預訂）',per:'month',n:1,xp:40,dr:3}];
+const pkOf=per=>{const d=new Date();return per=='week'?ds(Date.now()-((d.getDay()+6)%7)*864e5):d.getFullYear()+'-'+(d.getMonth()+1)};
+function qHTML(){const q=S.quota||[];return `<h3 style='margin-top:16px'>每週／每月目標 QUOTA</h3>`+q.map((x,i)=>{const c=cn(x.k);return `<div class='row' style='gap:8px;margin-bottom:8px;flex-wrap:wrap'><div style='flex:1;min-width:180px'>${c[1]} <b>${x.title}</b><div class='bar' style='margin-top:4px'><i style='width:${Math.min(100,x.cnt/x.n*100)}%'></i></div><small style='color:var(--mu)'>${x.per=='week'?'本週':'本月'} ${x.cnt}/${x.n}${x.last?'｜上期 '+x.last:''}｜不扣 HP</small></div><button class='go' data-q='${i}' ${x.cnt>=x.n?'disabled':''}>＋ 完成一次</button></div>`}).join('')}
+function qDone(i){const x=S.quota[i];if(!x||x.cnt>=x.n)return;noteDlg(x.title,true,note=>{x.cnt++;gain(x.xp,x.dr);vote({title:x.title,cat:x.k},note);addLog('✅ '+cn(x.k)[2]+'：'+x.title+'（'+x.cnt+'/'+x.n+'）');save();render()})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)qDone(+b.dataset.q)});
+const GRAD=66,BASE=['read','fit','pod','med','nofap'];
+const allId=()=>{const a=Object.assign({},IDN);(S.custom||[]).forEach(c=>a[c.k]=c.idn);return a};
+const kOf=t=>t.title=='NOFAP'?'nofap':(t.ck||t.cat);
+const actKeys=()=>BASE.concat((S.custom||[]).map(c=>c.k)).filter(k=>!(S.grad&&S.grad[k]));
+const ctask=(c,i)=>({id:30+i,gen:1,core:1,ck:c.k,cat:'self',title:c.title,dr:1,xp:15,ty:'日常',st:'新建',pri:'一般',due:eod()});
+function ovl(h){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:#000b;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px';o.innerHTML=`<div class='box' style='width:100%;max-width:420px'>${h}</div>`;document.body.appendChild(o);return o}
+function gradDlg(k){const o=ovl(`<h3>畢業自評</h3><p style='font-size:13px'>「${esc(allId()[k])}」已連續 ${GRAD} 天。請誠實回答：現在做這件事，對你來說是…</p><div style='display:grid;gap:8px'><button id='g1'>還是需要逼自己（7 天後再評）</button><button class='go' id='g2'>順手就做，像刷牙一樣</button><button id='g0'>取消</button></div>`);o.querySelector('#g0').onclick=()=>o.remove();o.querySelector('#g1').onclick=()=>{S.gwait=S.gwait||{};S.gwait[k]=Date.now()+7*864e5;save();o.remove();render()};o.querySelector('#g2').onclick=()=>{o.remove();graduate(k)}}
+function graduate(k){S.grad=S.grad||{};S.grad[k]={ts:Date.now()};S.tasks=S.tasks.filter(t=>!(t.core&&kOf(t)==k));addLog('🎓 習慣畢業：'+allId()[k]);toast('🎓 畢業！名額已釋出');save();render()}
+function newHabitDlg(){if(actKeys().length>=5)return;const o=ovl(`<h3>新增微習慣（名額 ${actKeys().length}/5）</h3><p style='margin:0 0 8px;color:var(--mu);font-size:13px'>寫下一個小到不可能失敗的習慣，例如「睡前伸展 2 分鐘」。沒做會扣 1 HP。</p><input id='nh' style='width:100%' maxlength='30'><div class='row' style='gap:8px;margin-top:10px'><button class='go' id='nhok'>新增</button><button id='nhx'>取消</button></div>`);const i=o.querySelector('#nh');i.focus();o.querySelector('#nhx').onclick=()=>o.remove();o.querySelector('#nhok').onclick=()=>{const v=i.value.trim();if(v.length<2)return;o.remove();S.custom=S.custom||[];const n=S.custom.length,c={k:'x'+Date.now(),title:v,idn:'我是一個持續「'+v+'」的人'};S.custom.push(c);S.tasks.push(ctask(c,n));addLog('🌱 新增微習慣：'+v);save();render()}}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g)gradDlg(g.dataset.g);if(e.target.closest('[data-nh]'))newHabitDlg()});
+function idnView2(m){const I=S.idn||{},A=allId(),G=S.grad||{},H=S.hist||[],td=ds(Date.now()),yd=ds(Date.now()-864e5),tot=Object.keys(A).reduce((a,k)=>a+(I[k]?I[k].v:0),0),late=H.filter(h=>new Date(h.ts).getHours()>=23).length;
+const row=k=>{const x=I[k]||{v:0,s:0,b:0,last:''},alive=x.last==td||x.last==yd,s=alive?x.s:0,ic=k=='nofap'?'🔥':cn(k)?cn(k)[1]:'🌱',g=G[k],core=BASE.includes(k)||(S.custom||[]).some(c=>c.k==k);let ex='';if(g)ex='🎓 已於 '+ds(g.ts)+' 畢業';else if(core){const w=(S.gwait||{})[k]>Date.now();ex='畢業進度 '+s+'/'+GRAD+' 天'+(s>=GRAD?` <button class='go' data-g='${k}' ${w?'disabled':''}>申請畢業</button>`:'')}
+return `<div class='box' style='margin-bottom:8px'>${ic} <b>${esc(A[k])}</b><br><small style='color:var(--mu)'>累計 ${x.v} 票｜目前連續 ${s} 天｜最長連續 ${x.b} 天</small><br><small>${ex}</small>${core&&!g?`<br><small style='color:var(--cy)'>📍 線索：${esc((S.cue||{})[k]||'尚未設定')} <button data-cue='${k}' style='min-height:28px;padding:2px 8px'>改線索</button></small>`:''}</div>`};
+const ak=actKeys().length;
+m.innerHTML=`<h3>身分投票 IDENTITY　<span style='color:var(--mu);font-weight:400'>共 ${tot} 票</span></h3><p style='color:var(--mu);font-size:12px;margin-top:0'>每次完成都是一票，投給你想成為的人。這裡的紀錄不會因為 HP 歸零而消失。連續 ${GRAD} 天且自評「順手就做」，就能畢業。</p><div class='row' style='gap:8px;margin-bottom:10px;flex-wrap:wrap'><span>每日核心習慣名額 ${ak}/5</span><button data-nh ${ak>=5?'disabled':''}>＋ 新增微習慣</button></div>`+Object.keys(A).map(row).join('')+`<h3 style='margin-top:16px'>完成紀錄 LOG　<span style='color:var(--mu);font-weight:400'>23 點後完成 ${late}/${H.length}</span></h3><div class='log' style='max-height:none'>`+(H.length?H.slice(0,60).map(h=>{const d=new Date(h.ts);return `<div>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}　${esc(h.t)}${h.note?'：'+esc(h.note):''}</div>`}).join(''):'尚無紀錄')+'</div>'}
+function expView(m){const D=S.days||[],De=S.deaths||[],H=S.hist||[],md=S.mode||'A',ml=S.mlog||[],last=ml.length?ml[ml.length-1].ts:0,lock=!!last&&Date.now()-last<14*864e5,left=lock?Math.ceil((last+14*864e5-Date.now())/864e5):0,ds0=new Set(H.map(h=>ds(h.ts)));
+const rec=d=>{const p=d.split('-').map(Number),b=new Date(p[0],p[1]-1,p[2]).getTime();let c=0,el=0;for(let i=1;i<=14;i++){const x=b+i*864e5;if(x<=Date.now())el++;if(ds0.has(ds(x)))c++}return{c,el}};
+const st=mm=>{const d=D.filter(x=>x.m==mm),n=d.reduce((a,x)=>a+x.n,0),ok=d.reduce((a,x)=>a+x.ok,0),dd=De.filter(x=>(x.m||'A')==mm),rs=dd.map(x=>rec(x.day)).filter(r=>r.el>=14);return `<tr><td>${mm=='A'?'A 現行':'B 寬限'}</td><td>${d.length}</td><td>${n?Math.round(ok/n*100)+'%':'—'}</td><td>${dd.length}</td><td>${rs.length?(rs.reduce((a,r)=>a+r.c,0)/rs.length).toFixed(1)+'/14':'—'}</td></tr>`};
+m.innerHTML=`<h3>懲罰實驗 EXPERIMENT</h3><p style='color:var(--mu);font-size:12px;margin-top:0'>用資料判斷哪種規則讓你更能持續，而不是憑感覺。每次切換後至少維持 14 天。</p><div class='box' style='margin-bottom:12px'><b>目前規則：${md=='A'?'A 現行':'B 寬限'}</b><br><small style='color:var(--mu)'>A 現行：每個沒做的核心習慣當天扣 1 HP。<br>B 寬限：同一習慣第一次沒做免扣，連續第二天沒做才扣 1 HP；中間完成就重新計算。</small><div class='row' style='gap:8px;margin-top:8px'><button data-md='A' ${md=='A'||lock?'disabled':''}>改用 A</button><button data-md='B' ${md=='B'||lock?'disabled':''}>改用 B</button></div>${lock?`<small style='color:var(--mu)'>還需維持 ${left} 天才能切換</small>`:''}</div><div class='scroll'><table><tr><th>規則</th><th>已記錄天數</th><th>核心完成率</th><th>歸零次數</th><th>歸零後 14 天內有完成的天數</th></tr>${st('A')}${st('B')}</table></div><h3 style='margin-top:16px'>歸零紀錄</h3>`+(De.length?De.map(x=>{const r=rec(x.day);return `<div class='box' style='margin-bottom:6px'>☠ ${x.day}｜Lv.${x.lv}｜${x.xp} XP｜規則 ${x.m||'A'}｜${r.el>=14?'之後 14 天內有完成 '+r.c+' 天':'觀察中（已 '+r.el+' 天，有完成 '+r.c+' 天）'}</div>`}).join(''):'尚無歸零紀錄')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;S.mode=b.dataset.md;S.mlog=S.mlog||[];S.mlog.push({m:S.mode,ts:Date.now()});addLog('🧪 切換規則：'+(S.mode=='A'?'現行':'寬限'));save();render()});
+function cueTxt(t){const c=(S.cue||{})[kOf(t)];return c?`<br><small style='color:var(--cy)'>📍 ${esc(c)}</small>`:''}
+function cueDlg(k){const o=ovl(`<h3>設定線索</h3><p style='margin:0 0 8px;color:var(--mu);font-size:13px'>${esc(allId()[k])}。在「現有習慣」之後做這件事，例如「刷牙後」。</p><input id='cu' style='width:100%' maxlength='40'><div class='row' style='gap:8px;margin-top:10px'><button class='go' id='cuok'>儲存</button><button id='cux'>取消</button></div>`);const i=o.querySelector('#cu');i.value=(S.cue||{})[k]||'';i.focus();o.querySelector('#cux').onclick=()=>o.remove();o.querySelector('#cuok').onclick=()=>{S.cue=S.cue||{};S.cue[k]=i.value.trim();o.remove();save();render()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cue]');if(b)cueDlg(b.dataset.cue)});
+let DBR=null,dbT=null,dbBusy=false,dbDirty=false;
+function dbPush(){if(!DBR)return;dbDirty=true;clearTimeout(dbT);dbT=setTimeout(dbFlush,1500)}
+async function dbFlush(){if(dbBusy){dbT=setTimeout(dbFlush,1500);return}if(!DBR||!dbDirty)return;dbBusy=true;dbDirty=false;try{const{imgs,...rest}=S;await DBR.set({s:JSON.stringify(rest),ts:S._ts||Date.now()})}catch(e){dbDirty=true}dbBusy=false}
+async function dbSync(){if(!DBR)return;try{const snap=await DBR.get();if(!snap.exists){delete S._fresh;dbPush();return}const d=snap.data(),rt=d.ts||0;if(S._fresh||rt>(S._ts||0)){const o=JSON.parse(d.s);delete o._fresh;o.imgs=S.imgs||{};S=o;try{localStorage.setItem('sysgrow',JSON.stringify(S))}catch(e){}check();render();toast('☁ 已從雲端載入最新進度')}else if(rt<(S._ts||0))dbPush()}catch(e){}}
+async function dbInit(){try{const u=await claude.use('user'),db=await claude.use('db');if(!u||!db)return;const id=await u.id();DBR=db.collection('data/users/'+id).doc('state');await dbSync();document.addEventListener('visibilitychange',()=>{if(!document.hidden)dbSync()})}catch(e){}}
+let rbArm=false;
+function rebirth(){if(lvOf(S.xp)[0]<50)return;if(!rbArm){rbArm=true;toast('再按一次確認轉生');setTimeout(()=>rbArm=false,4000);return}rbArm=false;S.rb++;S.xp=0;S.drv=Array(8).fill(0);S.tasks.forEach(t=>t.st='新建');addLog('🌀 轉生完成，第 '+S.rb+' 次（XP +'+S.rb*20+'%）');toast('🌀 轉生完成');save();render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)hardGo(+b.dataset.h)});
+function radar(){const c=130,R=90,pt=(i,f)=>{const a=-Math.PI/2+i*Math.PI/4;return[(c+Math.cos(a)*R*f).toFixed(1),(c+Math.sin(a)*R*f).toFixed(1)]};
+let s='<svg viewBox="0 0 260 260" style="width:100%;max-width:280px;display:block;margin:auto">';
+[.25,.5,.75,1].forEach(f=>{s+='<polygon points="'+DS.map((_,i)=>pt(i,f).join(",")).join(" ")+'" fill="none" stroke="#1f3a7a"/>'});
+DS.forEach((n,i)=>{const e=pt(i,1),l=pt(i,1.22);s+='<line x1="130" y1="130" x2="'+e[0]+'" y2="'+e[1]+'" stroke="#1f3a7a"/><text x="'+l[0]+'" y="'+l[1]+'" fill="#7f93bd" font-size="11" text-anchor="middle" dominant-baseline="middle">'+n+'</text>'});
+s+='<polygon points="'+S.drv.map((v,i)=>pt(i,Math.min(1,.08+v/250)).join(",")).join(" ")+'" fill="#4fd2ff44" stroke="#4fd2ff" stroke-width="2"/></svg>';return s}
+function render(){
+const[l,r]=lvOf(S.xp);document.getElementById("lv").textContent=l+(l<5?"（新手期：任務量−60%，XP−60%）":"")+(S.rb?"（轉生×"+S.rb+"，XP+"+S.rb*20+"%）":"");document.getElementById("rk").textContent=rankOf(l);document.getElementById("av").innerHTML=avatar(l);
+document.getElementById("xpt").textContent=r+" / "+need(l)+" XP　總計 "+S.xp;document.getElementById("xpb").style.width=(r/need(l)*100)+"%";document.getElementById("rb").style.display=l>=50?"inline-block":"none";const hpv=Math.max(0,Math.min(10,S.hp==null?10:S.hp));document.getElementById("hp").innerHTML='HP <span style="color:var(--rd)">'+"❤".repeat(hpv)+'</span><span style="color:#34416b">'+"❤".repeat(10-hpv)+'</span> '+hpv+'/10';
+const sg=S.settle,sd=document.getElementById('settle');
+if(sg&&!sg.seen){const dd=sg.died;sd.innerHTML=`<div class='box${dd?' alert':''}' style='margin-bottom:14px'><h3>${dd?'☠ 昨日結算：HP 歸零':'📅 昨日結算'}</h3><div>${sg.missed.length?'未完成核心任務：'+sg.missed.join('、')+'（HP −'+sg.missed.length+'）':''}${(sg.grace||[]).length?' 🛡 寬限免扣（第一次未做）：'+sg.grace.join('、'):''}</div>${dd?`<div>經驗與等級已重置（原本 Lv.${dd.lv}，${dd.xp} XP），HP 回復為 10。累計歸零 ${(S.deaths||[]).length} 次。</div>`:`<div>目前 HP：${sg.hp}/10</div>`}<button id='sgok' style='margin-top:8px'>知道了</button></div>`;document.getElementById('sgok').onclick=()=>{S.settle.seen=true;save();render()}}else sd.innerHTML='';
+document.getElementById("projs").innerHTML='<div class="proj '+(cat=="all"?"on":"")+'" data-c="all"><span>全部</span><small>'+S.tasks.filter(t=>t.st!="完成").length+'</small></div>'+CATS.map(c=>'<div class="proj '+(cat==c[0]?"on":"")+'" data-c="'+c[0]+'"><span>'+c[1]+" "+c[2]+'</span><small>'+S.tasks.filter(t=>t.cat==c[0]&&t.st!="完成").length+'</small></div>').join("");
+document.getElementById("radar").innerHTML=radar();
+document.getElementById("drv").innerHTML=DR.map((n,i)=>"<div><span>"+(i+1)+". "+n+"</span><span style='color:var(--cy)'>"+S.drv[i]+"</span></div>").join("");
+const ab=document.getElementById("alertbox");
+if(S.gate){const g=S.gate,c=cn(g.cat);ab.innerHTML='<div class="box alert"><h3>⚠ 突發任務 EMERGENCY QUEST</h3><div class="row" style="gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>'+c[1]+" "+eas(g.title)+'</b><br><span style="color:var(--mu)">'+c[2]+"｜驅動力："+DR[g.dr]+'｜獎勵 +'+Math.round(g.xp*2*sc())+' XP｜失敗 −'+Math.round(g.xp/2*sc())+' XP</span></div><div class="cd" id="cd"></div><button class="go" id="gd">完成</button><button id="gf">放棄</button></div></div>';
+document.getElementById("gd").onclick=gateDone;document.getElementById("gf").onclick=()=>gateFail(false)}else ab.innerHTML="";
+const m=document.getElementById("main");
+if(tab=="issues"){const list=S.tasks.filter(t=>cat=="all"||t.cat==cat).sort((a,b)=>(a.st=="完成")-(b.st=="完成")||a.due-b.due);
+m.innerHTML='<h3>任務 ISSUES　<span style="color:var(--mu);font-weight:400">'+(cat=="all"?"全部專案":cn(cat)[2])+' · 今日 '+S.tasks.filter(t=>t.ty=="日常"&&t.st=="完成").length+'/'+S.tasks.filter(t=>t.ty=="日常").length+'</span></h3><div class="scroll"><table class="tk"><tr><th>#</th><th>類型</th><th>狀態</th><th>主旨</th><th>驅動力</th><th>優先</th><th>期限</th><th>XP</th></tr>'+
+list.map(t=>'<tr class="'+(t.st=="完成"?"done":"")+'"><td>'+t.id+'</td><td><span class="tag '+(t.ty=="日常"?"t1":"t2")+'">'+t.ty+'</span></td><td><select data-s="'+t.id+'"'+(t.st=="完成"?" disabled":"")+'>'+["新建","進行中","完成"].map(o=>"<option"+(o==t.st?" selected":"")+">"+o+"</option>").join("")+'</select></td><td>'+cn(t.cat)[1]+" "+(t.core?"❤ "+t.title+cueTxt(t):eas(t.title))+'</td><td>'+DS[t.dr]+'</td><td>'+t.pri+'</td><td>'+dueTxt(t)+'</td><td style="color:var(--gd)">+'+Math.round(t.xp*sc())+"</td></tr>").join("")+'</table></div>'+
+qHTML()+'<div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap"><select id="nc"><option value="">隨機領域</option>'+CATS.map(c=>'<option value="'+c[0]+'">'+c[2]+"</option>").join("")+'</select><select id="ny"><option>日常</option><option>副本</option></select><input type="date" id="ndu" title="期限"><button class="go" id="na">🎲 隨機抽任務</button></div>';
+document.getElementById("na").onclick=()=>draw(document.getElementById("nc").value,document.getElementById("ny").value,document.getElementById("ndu").value)}
+else if(tab=="octa"){m.innerHTML='<h3>八角框架 OCTALYSIS 核心驅動力</h3><table><tr><th>#</th><th>驅動力</th><th>在本系統中的設計</th></tr>'+
+[["史詩意義與使命","「活出真實的自我」任務連結人生使命；階級 E→S 代表成為更好的自己"],["進步與成就","XP、等級、階級、完成打卡與連續紀錄"],["創意授權與回饋","自行新增任務、選擇驅動力，雷達圖即時回饋"],["擁有感","累積總 XP、能力值面板與書櫃、旅遊願望清單等收藏"],["社交影響與關聯","「個人關係」任務：約會、關心、聯絡舊友"],["稀缺與渴望","限時副本、早鳥預訂、本週限定挑戰"],["未知與好奇","隨機傳送門、隱藏任務、雙倍獎勵"],["損失與逃避","突發任務逾時扣 XP，促使你立即行動"]].map((r,i)=>"<tr><td>"+(i+1)+"</td><td style='color:var(--cy)'>"+r[0]+"</td><td>"+r[1]+"</td></tr>").join("")+'</table><p style="color:var(--mu);font-size:12px">白帽驅動（1-3）帶來長期動力；黑帽驅動（6-8）帶來急迫感，建議搭配使用、避免過度焦慮。</p>'}
+else if(tab=="exp"){expView(m)}else if(tab=="idn"){idnView2(m)}else if(tab=="bak"){bakView(m)}else if(tab=="army"){const tot=Object.values(S.army).reduce((a,b)=>a+b,0);m.innerHTML='<h3>暗影軍團 SHADOW ARMY　<span style="color:var(--mu);font-weight:400">共 '+tot+' 名</span></h3><p style="color:var(--mu);font-size:12px;margin-top:0">完成副本、突發任務或 S 級副本，就能收服對應領域的暗影。轉生後軍團仍會保留。</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px">'+CATS.map(c=>{const n=S.army[c[0]]||0;return '<div class="box" style="'+(n?'border-color:var(--pu);box-shadow:0 0 14px #8a5cff55':'opacity:.55')+'"><div style="font-size:26px">'+c[1]+'</div><b>'+c[2]+'</b><div style="color:var(--pu)">'+ARMY(n)+'</div><div style="color:var(--mu);font-size:12px">數量 '+n+'</div></div>'}).join('')+'</div><h3 style="margin-top:16px">角色進化圖鑑</h3><p style="color:var(--mu);font-size:12px;margin-top:0">點擊任一階段（或頂部角色）可上傳自己的圖片，圖片只存在你的瀏覽器。未設定的階段沿用較低階段的圖片。</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;text-align:center">'+STG.map((n,i)=>'<div data-up="'+i+'" style="cursor:pointer;'+(stageOf(l)>=i?'':'opacity:.35;filter:grayscale(1)')+'">'+face(i)+'<small>'+n+'</small></div>').join('')+'</div>'}else if(tab=="hard"){const lk=l<25;m.innerHTML='<h3>S 級副本 HIGH-RANK DUNGEON</h3>'+(lk?'<p style="color:var(--rd)">🔒 需達到 S 階級（Lv.25）才能挑戰，目前 Lv.'+l+'。</p>':'<p style="color:var(--mu);font-size:12px;margin-top:0">每天打卡一次，中斷一天即歸零。通關可獲得大量 XP 與 3 名暗影。</p>')+HARD.map((h,i)=>{const k=hk(i),c=cn(h[0]);return '<div class="box" style="margin-bottom:8px;'+(lk?'opacity:.5':'')+'"><div class="row" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>'+c[1]+' '+h[1]+'</b><div class="bar" style="margin-top:6px"><i style="width:'+(k.d/h[2]*100)+'%"></i></div><small style="color:var(--mu)">'+k.d+' / '+h[2]+' 天｜獎勵 +'+h[3]+' XP 與 3 名暗影'+(k.clear?'｜已通關 ×'+k.clear:'')+'</small></div><button class="go" data-h="'+i+'"'+(lk?' disabled':'')+'>今日打卡</button></div></div>'}).join('')}else{m.innerHTML='<h3>活動 ACTIVITY</h3><div class="log" style="max-height:none">'+(S.log.length?S.log.map(x=>"<div>"+x+"</div>").join(""):"尚無紀錄，完成第一個任務吧。")+'</div>'}}
+document.addEventListener("click",e=>{const p=e.target.closest(".proj");if(p){cat=p.dataset.c;tab="issues";document.querySelectorAll(".top a").forEach(a=>a.classList.toggle("on",a.dataset.t=="issues"));render()}
+const a=e.target.closest(".top a");if(a){tab=a.dataset.t;document.querySelectorAll(".top a").forEach(x=>x.classList.toggle("on",x==a));render()}});
+document.addEventListener("change",e=>{if(e.target.dataset.s)setSt(e.target.dataset.s,e.target.value)});
+document.getElementById("gate").onclick=spawn;
+let rsArm=false;(document.getElementById("rs")||{}).onclick=function(){if(!rsArm){rsArm=true;this.textContent="再按一次確認";setTimeout(()=>{rsArm=false;this.textContent="重置經驗"},4000);return}rsArm=false;this.textContent="重置經驗";S.xp=0;S.drv=Array(8).fill(0);S.rb=0;S.gate=null;addLog("♻ 已重置經驗與等級");save();render();toast("已重置，回到 Lv.1")};
+setInterval(()=>{if(!S.gate)return;const ms=S.gate.end-Date.now();if(ms<=0)return gateFail(true);const c=document.getElementById("cd");if(c){const s=Math.floor(ms/1000);c.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}},1000);
+check();render();if(!S.gate&&!S.log.length)setTimeout(spawn,8000);dbInit();setInterval(()=>{if(check()||!/INPUT|SELECT/.test(document.activeElement.tagName))render()},60000);
 </script>
-</body>
-</html>
+<script type="module">
+// ===== 本地 AI 層（WebLLM，於瀏覽器內執行）。預設關閉，到「系統 AI」分頁啟用。遊戲規則仍由原程式決定，AI 只寫文字。 =====
+const MODELS={"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":"1.5B（品質較好）","Qwen2.5-0.5B-Instruct-q4f16_1-MLC":"0.5B（較省記憶體）"};
+const SYS="你是《我獨自升級》風格的「系統」AI，服務一位正在提升自己的玩家。語氣冷靜、簡短、帶熱血，像動漫系統提示。一律繁體中文。只能使用我提供的數據，不可編造數值。";
+const A=()=>S.ai=S.ai||{on:0,model:Object.keys(MODELS)[0],sh:[]};
+let eng,st="",q=Promise.resolve();
+const run=f=>q=q.then(async()=>{try{await f()}catch(e){st="";paint();toast("AI 錯誤："+e.message)}});
+const jx=s=>{try{return JSON.parse(s.slice(s.indexOf("{"),s.lastIndexOf("}")+1))}catch{return{}}};
+async function ask(p){st="載入模型…";paint();try{
+ if(!eng){if(!navigator.gpu)throw Error("此瀏覽器不支援 WebGPU（需 iOS 26 以上的 Safari）");
+  const{CreateMLCEngine}=await import("https://esm.run/@mlc-ai/web-llm");
+  eng=await CreateMLCEngine(A().model,{initProgressCallback:r=>{st="載入模型 "+Math.round(r.progress*100)+"%";paint()}})}
+ st="系統運算中…";paint();
+ const r=await eng.chat.completions.create({messages:[{role:"system",content:SYS},{role:"user",content:p}],temperature:.8,max_tokens:300});
+ return r.choices[0].message.content.replace(/<think>[\s\S]*?<\/think>/g,"").trim()}finally{st="";paint()}}
+function pop(t,x){const o=ovl(`<h3>【 ${t} 】</h3><div style="white-space:pre-wrap">${esc(x)}</div><button class="go" id="aok" style="margin-top:10px">確認</button>`);o.querySelector("#aok").onclick=()=>o.remove()}
+function paint(){const a=A(),b=document.getElementById("aibox");if(!b)return;let h="";
+ if(st)h+=`<div class="box" style="margin-bottom:14px;color:var(--cy)">⟦ 系統 ⟧ ${esc(st)}</div>`;
+ if(a.on&&a.dg&&a.dgDay==ds(Date.now()))h+=`<div class="box" style="margin-bottom:14px"><h3>系統通知 DAILY BRIEF</h3><div style="white-space:pre-wrap">${esc(a.dg)}</div></div>`;b.innerHTML=h}
+
+// 1. 突發任務：依各領域最近完成狀況，挑最久沒動的領域，由 AI 寫任務內容
+const _sp=window.spawn;
+window.spawn=function(){if(S.gate)return;if(!A().on)return _sp();
+ run(async()=>{const last={};(S.hist||[]).forEach(h=>last[h.k]=Math.max(last[h.k]||0,h.ts));
+  const c=CATS.map(x=>x[0]).sort((a,b)=>(last[a]||0)-(last[b]||0))[0],rec=(S.hist||[]).slice(0,5).map(h=>h.t).join("、")||"無";
+  const d=jx(await ask(`請為「${cn(c)[2]}」領域設計一個限時的突發任務，必須能在 15 分鐘內完成。玩家 Lv.${lvOf(S.xp)[0]}，最近完成：${rec}，不要重複。只輸出 JSON：{"title":"30字內任務","min":15}`));
+  if(!d.title){_sp();return}
+  const dr=c=="rel"?4:c=="self"?0:[1,6,7][Math.floor(Math.random()*3)],min=Math.min(30,Math.max(10,+d.min||15));
+  if(S.gate)return;S.gate={cat:c,title:String(d.title).slice(0,40),dr,xp:35+Math.floor(Math.random()*20),end:Date.now()+min*60000};
+  addLog("⚠ 突發任務出現："+S.gate.title);save();render()})};
+document.getElementById("gate").onclick=()=>window.spawn();
+
+// 2. 召喚門／隨機抽任務：抽到後由 AI 寫劇情
+const _dr=window.draw;
+window.draw=function(c,ty,dv){const n=S.tasks.length;_dr(c,ty,dv);if(!A().on||S.tasks.length==n)return;const t=S.tasks[S.tasks.length-1];
+ run(async()=>{const s=await ask(`事件：玩家從隨機傳送門抽到一個【${t.pri}】${cn(t.cat)[2]}任務「${t.title}」。用 50 字內寫成系統風格的劇情，點出獎勵的期待，不要改動數值。`);addLog("📜 "+s);pop("傳送門",s)})};
+
+// 3. 角色進化敘事：進化階段改變、轉生時由 AI 寫覺醒文字
+const _g=window.gain;
+window.gain=function(x,d){const b=lvOf(S.xp)[0];_g(x,d);const a=lvOf(S.xp)[0];
+ if(a>b&&A().on&&stageOf(a)>stageOf(b))run(async()=>{const s=await ask(`事件：玩家升到 Lv.${a}，進化為「${STG[stageOf(a)]}」，階級 ${rankOf(a)}。寫一段 80 字內的覺醒文字，不要改動數值。`);addLog("⚡ "+s);pop("覺醒",s)})};
+const _rb=window.rebirth;
+window.rebirth=function(){const r0=S.rb;_rb();if(S.rb>r0&&A().on)run(async()=>{const s=await ask(`事件：玩家完成第 ${S.rb} 次轉生，等級歸零重新出發，暗影軍團保留。寫 80 字內的覺醒文字，不要改動數值。`);addLog("🌀 "+s);pop("轉生",s)})};
+
+// 4. 暗影軍團：收服時由 AI 替代表暗影命名並寫來歷
+const _rc=window.recruit;
+window.recruit=function(c,n){_rc(c,n);if(!A().on)return;
+ run(async()=>{const d=jx(await ask(`玩家剛在「${cn(c)[2]}」領域收服了 ${n} 名暗影，目前該領域共 ${S.army[c]||n} 名。為其中一名命名。只輸出 JSON：{"n":"4字內名字","t":"6字內稱號","s":"40字內來歷"}`));
+  const x={c,n:d.n||"無名影兵",t:d.t||"暗影",s:d.s||"從戰場的影子中站起。",ts:Date.now()};A().sh.push(x);save();render();toast("🌑 "+x.n+"「"+x.t+"」加入")})};
+const shList=()=>{const s=A().sh||[];return `<h3 style="margin-top:16px">暗影名冊 ROSTER　<span style="color:var(--mu);font-weight:400">${s.length} 名</span></h3>`+(s.length?s.slice().reverse().map(x=>`<div class="box" style="margin-bottom:8px"><b style="color:var(--pu)">${cn(x.c)?cn(x.c)[1]:"🌑"} ${esc(x.n)}「${esc(x.t)}」</b><br><small style="color:var(--mu)">${esc(x.s)}</small></div>`).join(""):'<p style="color:var(--mu);font-size:12px">啟用 AI 後，收服暗影時會生成專屬名字與來歷。</p>')};
+
+// 5. 每日早報、每週回顧
+function brief(){return run(async()=>{const a=A(),l=lvOf(S.xp)[0],open=S.tasks.filter(t=>t.st!="完成"&&t.core).map(t=>t.title).slice(0,6).join("、")||"無",stl=S.settle&&!S.settle.seen?`昨日未完成核心任務：${(S.settle.missed||[]).join("、")||"無"}。`:"";
+ a.dg=await ask(`請寫今天的早報。數據：Lv.${l}、階級 ${rankOf(l)}、HP ${S.hp}/10。今日核心任務：${open}。${stl}規則：以「【系統通知】」開頭，100 字內，點名最多 3 項任務；HP ≤ 3 要發出警告。`);a.dgDay=ds(Date.now());save();render()})}
+function week(){return run(async()=>{const a=A(),H=(S.hist||[]).filter(h=>h.ts>Date.now()-7*864e5),I=allId(),ks=Object.keys(I),n={};ks.forEach(k=>n[k]=H.filter(h=>h.k==k).length);
+ const stuck=ks.filter(k=>!n[k]).map(k=>I[k]).join("、")||"無";
+ a.wk=await ask(`請寫每週回顧。過去 7 天數據：\n${ks.map(k=>`${I[k]}：完成 ${n[k]} 次`).join("\n")}\n目前 HP ${S.hp}/10，累計歸零 ${(S.deaths||[]).length} 次。完全沒動的項目：${stuck}。\n規則：以「【週報】」開頭，先一句總評，再針對卡關項目各給一個具體小行動，150 字內。`);a.wkDay=ds(Date.now());save();render()})}
+function view(m){const a=A();m.innerHTML=`<h3>系統 AI　<span style="color:var(--mu);font-weight:400">本地推論・資料不離開手機</span></h3>
+<div class="box" style="margin-bottom:12px"><b>${a.on?"✅ 已啟用":"尚未啟用"}</b><p style="color:var(--mu);font-size:12px">啟用後第一次使用時會下載模型（數百 MB，請連 Wi-Fi），之後存在手機中可離線使用。需要 iOS 26 以上的 Safari。</p><select id="aim">${Object.entries(MODELS).map(([k,v])=>`<option value="${k}"${k==a.model?" selected":""}>${v}</option>`).join("")}</select> <button class="go" id="aion">${a.on?"關閉 AI":"啟用 AI"}</button></div>
+<div class="box" style="margin-bottom:12px"><h3>今日早報</h3><div style="white-space:pre-wrap">${a.dgDay==ds(Date.now())&&a.dg?esc(a.dg):"尚未生成"}</div><button id="aibr" ${a.on?"":"disabled"}>生成今日早報</button></div>
+<div class="box"><h3>每週回顧</h3><div style="white-space:pre-wrap">${a.wk?esc(a.wk):"尚未生成"}</div><button id="aiwk" ${a.on?"":"disabled"}>產生本週回顧</button></div>`;
+ m.querySelector("#aim").onchange=e=>{a.model=e.target.value;eng=null;save()};
+ m.querySelector("#aion").onclick=()=>{a.on=a.on?0:1;save();render()};
+ m.querySelector("#aibr").onclick=brief;m.querySelector("#aiwk").onclick=week}
+const _r=window.render;
+window.render=function(){_r();const m=document.getElementById("main");if(tab=="ai")view(m);if(tab=="army")m.insertAdjacentHTML("beforeend",shList());paint()};
+render();
+if(A().on&&A().dgDay!=ds(Date.now()))brief();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body></html>
