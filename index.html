@@ -70,11 +70,14 @@ button,select,input{border-radius:0}.go{background:#40a9ff1f;border-color:#73def
 .lvp{position:fixed;inset:0;background:#000d;z-index:30;display:grid;place-items:center;padding:24px}
 .lvp .box{width:100%;max-width:460px;text-align:center}.lvp h2{margin:0 0 10px;font:900 30px ui-monospace,monospace;color:#73deff;text-shadow:0 0 14px #40a9ff;letter-spacing:4px}
 
+/* ===== 非任務分頁：隱藏兩側欄（專案、八角能力值、突發任務）===== */
+.wrap.ni{grid-template-columns:1fr}.wrap.ni>aside{display:none}
 /* ===== 更多傳送門動畫 ===== */
 .rg{position:relative;--c:#8c59ff}
 .rg::before,.rg::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px dashed var(--c);box-shadow:0 0 14px var(--c);animation:sp 10s linear infinite;pointer-events:none;opacity:.85}
 .rg::after{inset:-20px;border-style:dotted;animation-duration:15s;animation-direction:reverse;opacity:.5}
 .rg.b::before,.rg.b::after{animation-duration:3s}
+#av.rg{--c:#40a9ff}
 .alert{position:relative;overflow:hidden}
 .ex{position:absolute;right:40px;top:50%;width:60px;height:60px;margin:-30px 0 0 0;border:2px solid #ff4759;border-radius:50%;animation:ex 2s ease-out infinite;pointer-events:none}
 @keyframes ex{from{transform:scale(.3);opacity:.9}to{transform:scale(2.6);opacity:0}}
@@ -82,8 +85,8 @@ button,select,input{border-radius:0}.go{background:#40a9ff1f;border-color:#73def
 .spin{display:inline-block;width:14px;height:14px;border:2px dashed #73deff;border-radius:50%;animation:sp 1.2s linear infinite;margin-right:8px;vertical-align:-2px}
 .hint{font-size:12px;color:var(--cy);margin-top:4px}
 </style></head><body>
-<div class="top"><span class="logo">⟦ SYSTEM ⟧</span>
-<a data-t="issues" class="on">任務 Issues</a><a data-t="gate">召喚門</a><a data-t="octa">八角框架</a><a data-t="army">暗影軍團</a><a data-t="hard">S 級副本</a><a data-t="idn">身分</a><a data-t="exp">實驗</a><a data-t="bak">備份</a><a data-t="wk">週報</a><a data-t="ai">系統 AI</a><a data-t="act">活動 Activity</a></div>
+<div class="top"><span class="logo">⟦ 系統 ⟧</span>
+<a data-t="issues" class="on">任務</a><a data-t="gate">召喚門</a><a data-t="octa">八角框架</a><a data-t="army">軍團副本</a><a data-t="idn">身分</a><a data-t="exp">實驗備份</a><a data-t="act">系統</a></div>
 <div class="toast" id="toast"></div>
 <div class="wrap">
 <aside><div class="box"><h3>專案 PROJECTS</h3><div id="projs"></div></div></aside>
@@ -337,17 +340,17 @@ function week(){return run(async()=>{const a=A(),H=(S.hist||[]).filter(h=>h.ts>D
  a.wk=await ask(`請寫每週回顧。過去 7 天數據：\n${ks.map(k=>`${I[k]}：完成 ${n[k]} 次`).join("\n")}\n目前 HP ${S.hp}/10，累計歸零 ${(S.deaths||[]).length} 次。完全沒動的項目：${stuck}。\n規則：以「【週報】」開頭，先一句總評，再針對卡關項目各給一個具體小行動，150 字內。`);a.wkDay=ds(Date.now());save();render()})}
 function view(m){const a=A();m.innerHTML=`<h3>系統 AI　<span style="color:var(--mu);font-weight:400">本地推論・資料不離開手機</span></h3>
 <div class="box" style="margin-bottom:12px"><b>${a.on?"✅ 已啟用":"尚未啟用"}</b><p style="color:var(--mu);font-size:12px">啟用後第一次使用時會下載模型（數百 MB，請連 Wi-Fi），之後存在手機中可離線使用。需要 iOS 26 以上的 Safari。</p><select id="aim">${Object.entries(MODELS).map(([k,v])=>`<option value="${k}"${k==a.model?" selected":""}>${v}</option>`).join("")}</select> <button class="go" id="aion">${a.on?"關閉 AI":"啟用 AI"}</button></div>
-<div class="box" style="margin-bottom:12px"><h3>系統顧問 ADVISOR</h3><input id="aq" placeholder="例如：今天該先做什麼？" style="width:100%;margin-bottom:8px"><button class="go" id="aqb" ${a.on?"":"disabled"}>詢問系統</button>${a.qa?`<div style="margin-top:8px">${tw(a.qa)}</div>`:""}</div><div class="box"><h3>今日早報</h3>${a.dgDay==ds(Date.now())&&a.dg?tw(a.dg):"尚未生成"}<br><button id="aibr" ${a.on?"":"disabled"}>生成今日早報</button></div>`;
+<div class="box" style="margin-bottom:12px"><h3>系統顧問 ADVISOR</h3><input id="aq" placeholder="例如：今天該先做什麼？" style="width:100%;margin-bottom:8px"><button class="go" id="aqb" ${a.on?"":"disabled"}>詢問系統</button>${a.qa?`<div style="margin-top:8px">${tw(a.qa)}</div>`:""}</div><div class="box"><h3>今日早報</h3>${a.dgDay==ds(Date.now())&&a.dg?tw(a.dg):"尚未生成"}<br><button id="aibr" ${a.on?"":"disabled"}>生成今日早報</button></div><div class="box" style="margin-top:12px"><h3>捷徑串聯 SHORTCUTS</h3><input id="scn" value="${qe(a.scn||"成長系統")}" placeholder="捷徑名稱" style="width:100%"><button class="go" id="scs">傳送今日早報到捷徑</button><div style="font-size:12px;color:var(--mu);margin-top:8px;word-break:break-all">在「捷徑」App 用「打開 URL」呼叫：<br>${location.origin+location.pathname}<br>?a=sudden　突發任務<br>?a=draw　隨機抽任務<br>?a=brief&send=1　生成早報並傳給捷徑<br>?a=done&t=關鍵字　完成任務<br>?a=add&t=名稱&c=read&xp=15　新增任務</div></div>`;
  m.querySelector("#aim").onchange=e=>{a.model=e.target.value;eng=null;save()};
  m.querySelector("#aion").onclick=()=>{a.on=a.on?0:1;save();render()};
- m.querySelector("#aibr").onclick=brief;m.querySelector("#aqb").onclick=()=>{const q=m.querySelector("#aq").value.trim();if(q)advise(q)}}
+ m.querySelector("#aibr").onclick=brief;m.querySelector("#scn").onchange=e=>{a.scn=e.target.value;save()};m.querySelector("#scs").onclick=()=>sendSC(a.dg||"");m.querySelector("#aqb").onclick=()=>{const q=m.querySelector("#aq").value.trim();if(q)advise(q)}}
 const qc=t=>{const k=t.tmp?["u","召喚任務"]:t.ty=="副本"?["v","副本任務"]:["","每日任務"],dn=t.st=="完成";
- return `<div class="qc ${k[0]} ${dn?"dn":""}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${k[1]} 】</span><span class="qk">#${t.id}　${t.pri}</span></div><b>${cn(t.cat)[1]} ${t.core?"❤ "+esc(t.title)+cueTxt(t):eas(t.title)}</b>${t.hint?`<div class="hint">💡 ${esc(t.hint)}</div>`:""}<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><small style="color:var(--mu)">${DS[t.dr]}｜${dueTxt(t)}｜<span style="color:var(--gd)">+${Math.round(t.xp*sc())} XP</span></small><span>${dn?"":`<select data-s="${t.id}">${["新建","進行中"].map(o=>`<option${o==t.st?" selected":""}>${o}</option>`).join("")}</select> <button data-hint="${t.id}">💡</button> <button class="go" data-dn="${t.id}">完成</button>`}</span></div></div>`};
+ return `<div class="qc ${k[0]} ${dn?"dn":""}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${k[1]} 】</span><span class="qk">#${t.id}　${t.pri}</span></div><b>${cn(t.cat)[1]} ${t.core?"❤ "+esc(t.title)+cueTxt(t):eas(t.title)}</b>${t.hint?`<div class="hint">💡 ${esc(t.hint)}</div>`:""}<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><small style="color:var(--mu)">${DS[t.dr]}｜${dueTxt(t)}｜<span style="color:var(--gd)">+${Math.round(t.xp*sc())} XP</span></small><span>${dn?"":`${t.ty=="副本"?`<select data-s="${t.id}">${["新建","進行中"].map(o=>`<option${o==t.st?" selected":""}>${o}</option>`).join("")}</select> `:""}<button data-hint="${t.id}">💡</button> <button class="go" data-dn="${t.id}">完成</button>`}</span></div></div>`};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dn]");if(b)done(+b.dataset.dn)});
 function cards(m){const w=m.querySelector(".scroll");if(!w)return;w.innerHTML=S.tasks.filter(t=>cat=="all"||t.cat==cat).sort((a,b)=>(a.st=="完成")-(b.st=="完成")||a.due-b.due).map(qc).join("")}
 function gateView(m){const a=A(),o=S.tasks.filter(t=>t.tmp&&t.st!="完成");
- m.innerHTML=`<h3>召喚門 GATE</h3><div class="gc ${st?"b":""}"><i></i><i></i><i></i><i></i></div><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px"><button class="go" id="gsp">⚠ 召喚傳送門</button><select id="gc2"><option value="">隨機領域</option>${CATS.map(c=>`<option value="${c[0]}">${c[2]}</option>`).join("")}</select><select id="gy2"><option>日常</option><option>副本</option></select><button class="go" id="gdr">🎲 隨機抽任務</button></div><div class="box" style="margin-bottom:12px"><h3>召喚結果</h3>${a.gs?tw(a.gs):'<div style="color:var(--mu)">召喚門尚未開啟</div>'}</div>${o.length?"<h3>召喚任務</h3>":""}${o.map(qc).join("")}`;
- m.querySelector("#gsp").onclick=()=>window.spawn();m.querySelector("#gdr").onclick=()=>draw(m.querySelector("#gc2").value,m.querySelector("#gy2").value,"")}
+ m.innerHTML=`<h3>召喚門 GATE</h3><div class="gc ${st?"b":""}"><i></i><i></i><i></i><i></i></div><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px"><select id="gc2"><option value="">隨機領域</option>${CATS.map(c=>`<option value="${c[0]}">${c[2]}</option>`).join("")}</select><select id="gy2"><option>日常</option><option>副本</option></select><button class="go" id="gdr">🎲 隨機抽任務</button></div><div class="box" style="margin-bottom:12px"><h3>召喚結果</h3>${a.gs?tw(a.gs):'<div style="color:var(--mu)">召喚門尚未開啟</div>'}</div>${o.length?"<h3>召喚任務</h3>":""}${o.map(qc).join("")}`;
+ m.querySelector("#gdr").onclick=()=>draw(m.querySelector("#gc2").value,m.querySelector("#gy2").value,"")}
 function weekView(m){const a=A(),CK=CATS.map(c=>c[0]),n={};CK.forEach(k=>n[k]=0);(S.hist||[]).filter(h=>h.ts>Date.now()-7*864e5).forEach(h=>n[CK.includes(h.k)?h.k:"self"]++);const mx=Math.max(1,...Object.values(n));
  m.innerHTML=`<h3>每週回顧 WEEKLY</h3><div class="box" style="margin-bottom:12px"><h3>近 7 天完成數</h3>${CATS.map(c=>{const v=n[c[0]],col=v?"#40a9ff":"#ff4759";return `<div class="row" style="justify-content:space-between;font-size:12px;margin-top:8px"><span>${c[1]} ${c[2]}</span><span style="color:${col}">${v}</span></div><div class="bar" style="--c:${col}"><i style="width:${v?v/mx*100:3}%"></i></div>`}).join("")}</div><div class="box"><h3>系統評估</h3>${a.wk?tw(a.wk):'<div style="color:var(--mu)">尚未生成</div>'}<br><button id="aiwk" ${a.on?"":"disabled"} style="margin-top:8px">產生本週回顧</button>${a.on?"":'<small style="color:var(--mu)">　請先到「系統 AI」啟用</small>'}</div>`;
  m.querySelector("#aiwk").onclick=week}
@@ -374,9 +377,25 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-hint]");if
  run(async()=>{t.hint=await ask(`任務：「${t.title}」。給玩家一個 30 字內、現在就能開始的具體第一步，系統口吻。`);save();render()})});
 document.addEventListener("click",e=>{if(e.target.closest(".top a")){const m=document.getElementById("main");m.classList.remove("in");void m.offsetWidth;m.classList.add("in")}});
 const _r=window.render;
-window.render=function(){_r();const m=document.getElementById("main");
- if(tab=="ai")view(m);else if(tab=="gate")gateView(m);else if(tab=="wk")weekView(m);else if(tab=="issues")cards(m);else if(tab=="army")m.insertAdjacentHTML("beforeend",shList());
- deco();paint();twAll(m)};
+// 合併分頁：軍團副本＝暗影軍團＋S 級副本；實驗備份＝實驗＋備份；系統＝週報＋系統 AI＋活動
+const SUBS={army:["army","hard"],exp:["exp","bak"],act:["wk","ai","act"]};
+function build(t,m){tab=t;_r();if(t=="ai")view(m);else if(t=="wk")weekView(m);else if(t=="gate")gateView(m);else if(t=="issues")cards(m);else if(t=="army")m.insertAdjacentHTML("beforeend",shList())}
+const noEn=()=>document.querySelectorAll("h3").forEach(h=>{const w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=n.nodeValue.replace(/\s*\b[A-Z]{3,}(?:\s+[A-Z]{3,})*\b/g,"");if(v!==n.nodeValue)n.nodeValue=v}});
+window.render=function(){const T=tab,m=document.getElementById("main");
+ if(SUBS[T]){const fr=document.createDocumentFragment();SUBS[T].forEach(t=>{build(t,m);const d=document.createElement("div");d.style.marginBottom="18px";while(m.firstChild)d.appendChild(m.firstChild);fr.appendChild(d)});m.innerHTML="";m.appendChild(fr)}else build(T,m);
+ tab=T;document.querySelector(".wrap").classList.toggle("ni",T!="issues");document.getElementById("alertbox").style.display=T=="issues"?"":"none";
+ deco();noEn();paint();twAll(m)};
+
+// ===== 與 iPhone「捷徑」串聯 =====
+// 捷徑 → 本頁：?a=sudden | draw | brief | week | done&t=關鍵字 | add&t=名稱&c=領域代碼&xp=15（brief 可加 &send=1）
+// 本頁 → 捷徑：shortcuts://run-shortcut，把文字當成「捷徑輸入」傳過去
+function sendSC(text){if(!text)return toast("尚無內容可傳送");location.href=`shortcuts://run-shortcut?name=${encodeURIComponent(A().scn||"成長系統")}&input=text&text=${encodeURIComponent(text)}`}
+(function(){const P=new URLSearchParams(location.search),a=P.get("a");if(!a)return;history.replaceState(null,"",location.pathname);
+ const act={sudden:()=>{tab="issues";render();window.spawn()},draw:()=>draw(P.get("c")||"",P.get("y")||"日常",""),week:()=>week(),
+  brief:()=>brief().then(()=>{if(P.get("send"))sendSC(A().dg)}),
+  done:()=>{const k=P.get("t")||"",t=S.tasks.find(x=>x.st!="完成"&&x.title.includes(k));t?done(t.id,""):toast("找不到任務："+k)},
+  add:()=>{const t=(P.get("t")||"").trim();if(!t)return;S.tasks.push({id:S.nid++,cat:P.get("c")||"self",title:t,dr:1,xp:Math.min(50,Math.max(5,+P.get("xp")||15)),ty:"日常",st:"新建",pri:"一般",due:eod()});save();render();toast("已新增："+t)}};
+ setTimeout(()=>act[a]?.(),300)})();
 render();
 if(A().on&&A().dgDay!=ds(Date.now()))brief();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
