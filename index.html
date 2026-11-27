@@ -87,6 +87,7 @@ button,select,input{border-radius:0}.go{background:#40a9ff1f;border-color:#73def
 
 
 
+.pg.of .pgt{bottom:5%}.pg.of .pgt button{pointer-events:auto}
 /* ===== 傳送門開啟動畫（依難度變色：低階藍／中階紫／高階紅／頂級金）===== */
 .pg{position:fixed;inset:0;z-index:32;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 22%,#000d),#000e 70%);display:grid;place-items:center;animation:pgi .4s ease both}
 .pg.out{animation:pgo .7s ease forwards}@keyframes pgi{from{opacity:0}}@keyframes pgo{to{opacity:0;transform:scale(1.4)}}
@@ -146,7 +147,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:120px;backgrou
 <div class="box" id="main"></div>
 </main>
 <aside><div class="box" style="margin-bottom:14px"><h3>八角能力值 OCTALYSIS</h3><div id="radar"></div><div class="drv" id="drv"></div></div>
-<div class="box"><h3>突發任務 GATE</h3><p style="margin:0 0 8px;color:var(--mu);font-size:12px">隨機傳送門會限時出現，完成雙倍經驗，逾時扣除經驗（損失規避）。</p><button class="go" id="gate">召喚傳送門</button></div></aside>
+<div class="box"><h3>突發任務</h3><p style="margin:0 0 8px;color:var(--mu);font-size:12px">主動開啟緊急傳送門，限時挑戰：完成雙倍經驗，逾時或放棄扣除經驗。每日有次數與冷卻限制，高階以上要等級夠高才會出現。</p><button class="go" id="gate">緊急傳送門</button></div></aside>
 </div>
 <script>
 const CATS=[["read","📖","閱讀"],["fit","💪","健身"],["lang","🗣","語言學習"],["rel","🤝","個人關係"],["self","🔥","活出真實的自我"],["trip","✈️","旅遊"],["pod","🎧","Podcast"],["med","🧘","冥想"]];
@@ -354,16 +355,19 @@ function pickC(){const lc=A().lc||[],last={};(S.hist||[]).forEach(h=>last[h.k]=M
  let r=Math.random()*w.reduce((x,y)=>x+y,0);for(let i=0;i<pool.length;i++){if((r-=w[i])<=0)return pool[i][0]}return pool[0][0]}
 const TIERS=[{n:"低階",c:"#40a9ff",m:1,w:50,min:15,lv:"簡單"},{n:"中階",c:"#8c59ff",m:1.5,w:30,min:20,lv:"中等"},{n:"高階",c:"#ff4759",m:2,w:15,min:25,lv:"困難"},{n:"頂級",c:"#ffc74d",m:3,w:5,min:30,lv:"極限"}];
 const DIFF=["很輕鬆的小事，幾分鐘就能做完","需要一點專注的普通任務","有挑戰性、需要明確投入的任務","極具挑戰、需要突破舒適圈的任務"];
-const rollT=()=>{let r=Math.random()*100;for(let i=0;i<4;i++){if((r-=TIERS[i].w)<=0)return i}return 0};
+const rollT=()=>{const lv=lvOf(S.xp)[0],w=TIERS.map((T,i)=>lv<5&&i>1?0:i==2&&lv<10?0:i==3&&lv<20?0:T.w);let r=Math.random()*w.reduce((x,y)=>x+y,0);for(let i=0;i<4;i++){if((r-=w[i])<0)return i}return 0};
+const EC={cap:3,cd:30};
+function ecState(){const a=A(),d=ds(Date.now());return a.ec=a.ec&&a.ec.d==d?a.ec:{d,n:0,last:0}}
+function ecUse(){const e=ecState();e.n++;e.last=Date.now();save()}
 let pgEl=null;
-function portalOpen(t){const T=TIERS[t],o=document.createElement("div");o.className="pg t"+t;o.style.setProperty("--c",T.c);
- o.innerHTML=`<div class="pgw"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="vx"></i></div><div class="pgt"><b>${T.n}傳送門</b><span id="pgs">系統運行中…</span></div>`;
+function portalOpen(t,lbl){const T=TIERS[t],o=document.createElement("div");o.className="pg t"+t;o.style.setProperty("--c",T.c);
+ o.innerHTML=`<div class="pgw"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="vx"></i></div><div class="pgt"><b>${lbl||T.n+"傳送門"}</b><span id="pgs">系統運行中…</span></div>`;
  document.body.appendChild(o);pgEl=o;if(t>=1)flash(T.c);if(t>=2)shake();
  setTimeout(()=>{if(pgEl===o)portalClose(t)},300000)}
 function portalClose(t){const o=pgEl;if(!o)return;pgEl=null;const c=TIERS[t].c;o.classList.add("out");burst(innerWidth/2,innerHeight*.45,c);flash(c);if(t==3){setTimeout(()=>burst(innerWidth/2,innerHeight*.45,c),250)}setTimeout(()=>o.remove(),700)}
-window.spawn=function(){if(S.gate||pgEl)return;const t=rollT(),T=TIERS[t],t0=Date.now();portalOpen(t);
+window.spawn=function(){if(S.gate||pgEl)return;{const e=ecState();if(e.n>=EC.cap)return toast(`今日突發任務次數已用完（${e.n}/${EC.cap}）`);const wc=EC.cd*60000-(Date.now()-e.last);if(wc>0)return toast(`傳送門冷卻中，還要 ${Math.ceil(wc/60000)} 分鐘`)}const t=rollT(),T=TIERS[t],t0=Date.now();portalOpen(t);
  const fin=async()=>{const w=1700-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));portalClose(t)};
- const fallback=()=>{_sp();if(S.gate){S.gate.tier=t;S.gate.xp=Math.round(S.gate.xp*T.m);save();render()}};
+ const fallback=()=>{_sp();if(S.gate){ecUse();S.gate.tier=t;S.gate.xp=Math.round(S.gate.xp*T.m);save();render()}};
  if(!A().on){setTimeout(async()=>{fallback();await fin()},300);return}
  run(async()=>{try{const c=pickC(),nm=cn(c)[2],ex=EX[nm]||"完成一件 15 分鐘內能做完的小事";
   const d=jx(await ask(`請為「${nm}」領域設計一個「${T.n}」難度（${T.lv}）的限時突發任務，必須具體、可立刻行動、${T.min} 分鐘內完成。難度說明：${DIFF[t]}。玩家 Lv.${lvOf(S.xp)[0]}。範例任務（僅供參考格式，請想出不同的內容）：「${ex}」。只輸出 JSON，格式：{"title":"任務內容","how":"做法與完成標準"}。title 要在 15 字內，how 要在 40 字內。`));
@@ -371,7 +375,7 @@ window.spawn=function(){if(S.gate||pgEl)return;const t=rollT(),T=TIERS[t],t0=Dat
   const dr=nm=="個人關係"&&Math.random()<.5?4:[1,6,7][Math.floor(Math.random()*3)];
   if(S.gate)return;S.gate={cat:c,title:String(d.title).slice(0,40),how:ph(d.how)?"":String(d.how).slice(0,60),dr,xp:Math.round((35+Math.floor(Math.random()*20))*T.m),end:Date.now()+T.min*60000,tier:t};
   const lc=A().lc=A().lc||[];lc.push(c);if(lc.length>3)lc.shift();
-  addLog("⚠ "+T.n+"突發任務出現："+S.gate.title);save();render()}finally{await fin()}})};
+  ecUse();addLog("⚠ "+T.n+"突發任務出現："+S.gate.title);save();render()}finally{await fin()}})};
 document.getElementById("gate").onclick=()=>window.spawn();
 
 // 2. 召喚門／隨機抽任務：結果顯示在「召喚門」分頁，AI 寫劇情
@@ -406,24 +410,24 @@ function week(){return run(async()=>{const a=A(),H=(S.hist||[]).filter(h=>h.ts>D
  a.wk=await ask(`請寫每週回顧。過去 7 天數據：\n${ks.map(k=>`${I[k]}：完成 ${n[k]} 次`).join("\n")}\n目前 HP ${S.hp}/10，累計歸零 ${(S.deaths||[]).length} 次。完全沒動的項目：${stuck}。\n規則：以「【週報】」開頭，先一句總評，再針對卡關項目各給一個具體小行動，150 字內。`);a.wkDay=ds(Date.now());save();render()})}
 function view(m){const a=A();m.innerHTML=`<h3>系統 AI　<span style="color:var(--mu);font-weight:400">本地推論・資料不離開手機</span></h3>
 <div class="box" style="margin-bottom:12px"><b>${a.on?"✅ 已啟用":"尚未啟用"}</b><p style="color:var(--mu);font-size:12px">啟用後第一次使用時會下載模型（數百 MB，請連 Wi-Fi），之後存在手機中可離線使用。需要 iOS 26 以上的 Safari。</p><select id="aim">${Object.entries(MODELS).map(([k,v])=>`<option value="${k}"${k==a.model?" selected":""}>${v}</option>`).join("")}</select> <button class="go" id="aion">${a.on?"關閉 AI":"啟用 AI"}</button></div>
-<div class="box" style="margin-bottom:12px"><h3>系統顧問 ADVISOR</h3><input id="aq" placeholder="例如：今天該先做什麼？" style="width:100%;margin-bottom:8px"><button class="go" id="aqb" ${a.on?"":"disabled"}>詢問系統</button>${a.qa?`<div style="margin-top:8px">${tw(a.qa)}</div>`:""}</div><div class="box"><h3>今日早報</h3>${a.dgDay==ds(Date.now())&&a.dg?tw(a.dg):"尚未生成"}<br><button id="aibr" ${a.on?"":"disabled"}>生成今日早報</button></div><div class="box" style="margin-top:12px"><h3>捷徑串聯 SHORTCUTS</h3><input id="scn" value="${qe(a.scn||"成長系統")}" placeholder="捷徑名稱" style="width:100%"><button class="go" id="scs">傳送今日早報到捷徑</button><div style="font-size:12px;color:var(--mu);margin-top:8px;word-break:break-all">在「捷徑」App 用「打開 URL」呼叫：<br>${location.origin+location.pathname}<br>?a=sudden　突發任務<br>?a=draw　隨機抽任務<br>?a=brief&send=1　生成早報並傳給捷徑<br>?a=done&t=關鍵字　完成任務<br>?a=add&t=名稱&c=read&xp=15　新增任務</div></div>`;
+<div class="box" style="margin-bottom:12px"><h3>系統顧問 ADVISOR</h3><input id="aq" placeholder="例如：今天該先做什麼？" style="width:100%;margin-bottom:8px"><button class="go" id="aqb" ${a.on?"":"disabled"}>詢問系統</button>${a.qa?`<div style="margin-top:8px">${tw(a.qa)}</div>`:""}</div><div class="box"><h3>今日早報</h3>${a.dgDay==ds(Date.now())&&a.dg?tw(a.dg):"尚未生成"}<br><button id="aibr" ${a.on?"":"disabled"}>生成今日早報</button></div><div class="box" style="margin-top:12px"><h3>捷徑串聯 SHORTCUTS</h3><input id="scn" value="${qe(a.scn||"成長系統")}" placeholder="捷徑名稱" style="width:100%"><button class="go" id="scs">傳送今日早報到捷徑</button><div style="font-size:12px;color:var(--mu);margin-top:8px;word-break:break-all">在「捷徑」App 用「打開 URL」呼叫：<br>${location.origin+location.pathname}<br>?a=sudden　突發任務<br>?a=draw　立即觸發召喚門（測試用）<br>?a=brief&send=1　生成早報並傳給捷徑<br>?a=done&t=關鍵字　完成任務<br>?a=add&t=名稱&c=read&xp=15　新增任務</div></div>`;
  m.querySelector("#aim").onchange=e=>{a.model=e.target.value;eng=null;save()};
  m.querySelector("#aion").onclick=()=>{a.on=a.on?0:1;save();render()};
  m.querySelector("#aibr").onclick=brief;m.querySelector("#scn").onchange=e=>{a.scn=e.target.value;save()};m.querySelector("#scs").onclick=()=>sendSC(a.dg||"");m.querySelector("#aqb").onclick=()=>{const q=m.querySelector("#aq").value.trim();if(q)advise(q)}}
 const qc=t=>{const k=t.tmp?["u","召喚任務"]:t.ty=="副本"?["v","副本任務"]:["","每日任務"],dn=t.st=="完成";
- return `<div class="qc ${k[0]} ${dn?"dn":""}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${k[1]} 】</span><span class="qk">#${t.id}　${t.pri}</span></div><b>${cn(t.cat)[1]} ${t.core?"❤ "+esc(t.title)+cueTxt(t):eas(t.title)}</b>${t.hint?`<div class="hint">💡 ${esc(t.hint)}</div>`:""}<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><small style="color:var(--mu)">${DS[t.dr]}｜${dueTxt(t)}｜<span style="color:var(--gd)">+${Math.round(t.xp*sc())} XP</span></small><span>${dn?"":`${t.ty=="副本"?`<select data-s="${t.id}">${["新建","進行中"].map(o=>`<option${o==t.st?" selected":""}>${o}</option>`).join("")}</select> `:""}<button data-hint="${t.id}">💡</button> <button class="go" data-dn="${t.id}">完成</button>`}</span></div></div>`};
+ return `<div class="qc ${k[0]} ${dn?"dn":""}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${k[1]} 】</span><span class="qk">#${t.id}　${t.tmp?({普通:"★",稀有:"★★",傳說:"★★★"}[t.pri]||t.pri):t.pri}</span></div><b>${cn(t.cat)[1]} ${t.core?"❤ "+esc(t.title)+cueTxt(t):eas(t.title)}</b>${t.hint?`<div class="hint">💡 ${esc(t.hint)}</div>`:""}<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><small style="color:var(--mu)">${DS[t.dr]}｜${dueTxt(t)}｜<span style="color:var(--gd)">+${Math.round(t.xp*sc())} XP</span></small><span>${dn?"":`${t.ty=="副本"?`<select data-s="${t.id}">${["新建","進行中"].map(o=>`<option${o==t.st?" selected":""}>${o}</option>`).join("")}</select> `:""}<button data-hint="${t.id}">💡</button> <button class="go" data-dn="${t.id}">完成</button>`}</span></div></div>`};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dn]");if(b){burst(e.clientX,e.clientY,"#73deff");done(+b.dataset.dn)}});
 function cards(m){const w=m.querySelector(".scroll");if(!w)return;w.innerHTML=S.tasks.filter(t=>cat=="all"||t.cat==cat).sort((a,b)=>(a.st=="完成")-(b.st=="完成")||a.due-b.due).map(qc).join("")}
-function gateView(m){const a=A(),o=S.tasks.filter(t=>t.tmp&&t.st!="完成");
- m.innerHTML=`<h3>召喚門 GATE</h3><div class="gc ${st?"b":""}"><i></i><i></i><i></i><i></i></div><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px"><select id="gc2"><option value="">隨機領域</option>${CATS.map(c=>`<option value="${c[0]}">${c[2]}</option>`).join("")}</select><select id="gy2"><option>日常</option><option>副本</option></select><button class="go" id="gdr">🎲 隨機抽任務</button></div><div class="box" style="margin-bottom:12px"><h3>召喚結果</h3>${a.gs?tw(a.gs):'<div style="color:var(--mu)">召喚門尚未開啟</div>'}</div>${o.length?"<h3>召喚任務</h3>":""}${o.map(qc).join("")}`;
- m.querySelector("#gdr").onclick=()=>draw(m.querySelector("#gc2").value,m.querySelector("#gy2").value,"")}
+function gateView(m){const a=A(),g=gs(),o=S.tasks.filter(t=>t.tmp&&t.st!="完成");
+ m.innerHTML=`<h3>召喚門</h3><div class="gc ${st||g.pend?"b":""}"><i></i><i></i><i></i><i></i></div><div class="box" style="margin-bottom:12px"><h3>召喚門狀態</h3><div id="gst">${gStatus()}</div><div style="color:var(--mu);font-size:12px;margin-top:6px">召喚門會在不定時自動出現（只在 App 開啟時；每天 23:00–07:00 不打擾）。出現後有 3 分鐘考慮是否進入，拒絕或逾時會冷卻 8 小時。進入可能獲得召喚任務、HP、經驗結晶或暗影士兵，沒有任何懲罰。</div><div style="margin-top:8px;color:var(--mu);font-size:12px">累計進入 ${g.acc||0} 次・拒絕 ${g.dec||0} 次</div><button id="gtest" style="margin-top:8px">開發測試：立即觸發一次（不計冷卻）</button></div><div class="box" style="margin-bottom:12px"><h3>最近一次召喚結果</h3>${a.gs?tw(a.gs):'<div style="color:var(--mu)">尚無紀錄</div>'}</div>${o.length?"<h3>召喚任務</h3>":""}${o.map(qc).join("")}`;
+ m.querySelector("#gtest").onclick=()=>offerGate(true)}
 function weekView(m){const a=A(),CK=CATS.map(c=>c[0]),n={};CK.forEach(k=>n[k]=0);(S.hist||[]).filter(h=>h.ts>Date.now()-7*864e5).forEach(h=>n[CK.includes(h.k)?h.k:"self"]++);const mx=Math.max(1,...Object.values(n));
  m.innerHTML=`<h3>每週回顧 WEEKLY</h3><div class="box" style="margin-bottom:12px"><h3>近 7 天完成數</h3>${CATS.map(c=>{const v=n[c[0]],col=v?"#40a9ff":"#ff4759";return `<div class="row" style="justify-content:space-between;font-size:12px;margin-top:8px"><span>${c[1]} ${c[2]}</span><span style="color:${col}">${v}</span></div><div class="bar" style="--c:${col}"><i style="width:${v?v/mx*100:3}%"></i></div>`}).join("")}</div><div class="box"><h3>系統評估</h3>${a.wk?tw(a.wk):'<div style="color:var(--mu)">尚未生成</div>'}<br><button id="aiwk" ${a.on?"":"disabled"} style="margin-top:8px">產生本週回顧</button>${a.on?"":'<small style="color:var(--mu)">　請先到「系統 AI」啟用</small>'}</div>`;
  m.querySelector("#aiwk").onclick=week}
 const RCOL={E:"#8099bf",D:"#59d99a",C:"#40a9ff",B:"#8c59ff",A:"#ff8c40",S:"#ffc74d","國家級":"#ff5ca8","君主":"#b06bff"};
 function deco(){const r=document.getElementById("rk");if(r){const c=RCOL[r.textContent]||"#8099bf";r.style.cssText=`color:${c};text-shadow:0 0 12px ${c};font-size:${r.textContent.length>1?"15px":"34px"}`}
  const h=document.getElementById("hp");if(h){const v=Math.max(0,Math.min(10,S.hp==null?10:S.hp));h.innerHTML=`<div class="row" style="justify-content:space-between;font:12px ui-monospace,monospace"><span style="color:#ff4759">HP</span><span style="color:var(--mu)">${v} / 10</span></div><div class="bar" style="--c:#ff4759"><i style="width:${v*10}%"></i></div>`;h.querySelector(".bar").classList.toggle("low",v<=3)}
- const av=document.getElementById("av");if(av){av.classList.add("rg");av.classList.toggle("b",!!st)}const ab=document.querySelector("#alertbox .alert");if(ab&&!ab.querySelector(".ex"))ab.insertAdjacentHTML("beforeend",'<i class="ex"></i><i class="ex" style="animation-delay:1s"></i>');if(S.gate&&S.gate.how){const bb=document.querySelector("#alertbox b");if(bb&&!document.querySelector("#alertbox .hint"))bb.insertAdjacentHTML("afterend",'<div class="hint">做法：'+esc(S.gate.how)+'</div>')}const g=document.querySelector("#alertbox h3");if(g){const T=S.gate&&S.gate.tier!=null?TIERS[S.gate.tier]:null;g.textContent="警告："+(T?T.n:"")+"突發任務";const al=document.querySelector("#alertbox .alert");if(al&&T)al.style.setProperty("--a",T.c)}}
+ const av=document.getElementById("av");if(av){av.classList.add("rg");av.classList.toggle("b",!!st)}const ab=document.querySelector("#alertbox .alert");if(ab&&!ab.querySelector(".ex"))ab.insertAdjacentHTML("beforeend",'<i class="ex"></i><i class="ex" style="animation-delay:1s"></i>');if(S.gate&&S.gate.how){const bb=document.querySelector("#alertbox b");if(bb&&!document.querySelector("#alertbox .hint"))bb.insertAdjacentHTML("afterend",'<div class="hint">做法：'+esc(S.gate.how)+'</div>')}const nb=document.getElementById("na");if(nb&&nb.parentElement)nb.parentElement.remove();const gb=document.getElementById("gate");if(gb){const e=ecState();gb.textContent="緊急傳送門（今日 "+e.n+"/"+EC.cap+"）"}const g=document.querySelector("#alertbox h3");if(g){const T=S.gate&&S.gate.tier!=null?TIERS[S.gate.tier]:null;g.textContent="警告："+(T?T.n:"")+"突發任務";const al=document.querySelector("#alertbox .alert");if(al&&T)al.style.setProperty("--a",T.c)}}
 
 // ===== 更多 AI 元素 =====
 window.level=window.level||(x=>({lv:lvOf(x)[0]}));   // 修正原程式 die() 呼叫了未定義的 level()
@@ -470,12 +474,49 @@ window.render=function(){const T=tab,m=document.getElementById("main");
 // 本頁 → 捷徑：shortcuts://run-shortcut，把文字當成「捷徑輸入」傳過去
 function sendSC(text){if(!text)return toast("尚無內容可傳送");location.href=`shortcuts://run-shortcut?name=${encodeURIComponent(A().scn||"成長系統")}&input=text&text=${encodeURIComponent(text)}`}
 (function(){const P=new URLSearchParams(location.search),a=P.get("a");if(!a)return;history.replaceState(null,"",location.pathname);
- const act={sudden:()=>{tab="issues";render();window.spawn()},draw:()=>draw(P.get("c")||"",P.get("y")||"日常",""),week:()=>week(),
+ const act={sudden:()=>{tab="issues";render();window.spawn()},draw:()=>offerGate(true),week:()=>week(),
   brief:()=>brief().then(()=>{if(P.get("send"))sendSC(A().dg)}),
   done:()=>{const k=P.get("t")||"",t=S.tasks.find(x=>x.st!="完成"&&x.title.includes(k));t?done(t.id,""):toast("找不到任務："+k)},
   add:()=>{const t=(P.get("t")||"").trim();if(!t)return;S.tasks.push({id:S.nid++,cat:P.get("c")||"self",title:t,dr:1,xp:Math.min(50,Math.max(5,+P.get("xp")||15)),ty:"日常",st:"新建",pri:"一般",due:eod()});save();render();toast("已新增："+t)}};
  setTimeout(()=>act[a]?.(),300)})();
 setInterval(()=>{const ab=document.querySelector("#alertbox .alert");if(ab)ab.classList.toggle("urg",!!(S.gate&&S.gate.end-Date.now()<60000))},1000);
+// ===== 召喚門：系統不定時跳出，3 分鐘內決定是否進入；拒絕或逾時冷卻 8 小時 =====
+const gs=()=>{const a=A();return a.g=a.g||{next:0,cd:0,pend:null,acc:0,dec:0}};
+const rnd=(x,y)=>x+Math.floor(Math.random()*(y-x+1));
+const qAdj=ts=>{const d=new Date(ts),h=d.getHours();if(h>=23||h<7){if(h>=23)d.setDate(d.getDate()+1);d.setHours(7,rnd(0,60),0,0);return +d}return ts};
+const hms=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/3600)+":"+String(Math.floor(t%3600/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
+function gStatus(){const g=gs(),n=Date.now();return g.pend?"召喚門出現中！請在時限內決定":n<g.cd?"冷卻中：剩 "+hms(g.cd-n):"待機中：召喚門隨時可能降臨…"}
+let ofEl=null,ofTimer=null;
+function offerGate(test){if(ofEl||pgEl)return;gs().pend={exp:Date.now()+180000,test:test?1:0};save();showOffer()}
+function showOffer(){const g=gs();if(!g.pend||ofEl)return;const o=document.createElement("div");o.className="pg of t1";o.style.setProperty("--c","#8c59ff");
+ o.innerHTML=`<div class="pgw"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="vx"></i></div><div class="pgt"><b>召喚門出現了</b><span id="ofc"></span><div class="bar" style="--c:#8c59ff;margin:8px auto;max-width:240px"><i id="ofb"></i></div><div style="display:flex;gap:12px;justify-content:center;margin-top:10px"><button class="go" id="ofy">進入</button><button id="ofn">拒絕</button></div><div style="font-size:11px;opacity:.7;margin-top:8px">拒絕或逾時：8 小時內不再出現</div></div>`;
+ document.body.appendChild(o);ofEl=o;flash("#8c59ff");
+ const tk=()=>{const left=g.pend?g.pend.exp-Date.now():0;if(left<=0){closeOffer();declineGate(1);return}const t=Math.ceil(left/1000);o.querySelector("#ofc").textContent="剩餘 "+Math.floor(t/60)+":"+String(t%60).padStart(2,"0");o.querySelector("#ofb").style.width=left/1800+"%"};
+ tk();ofTimer=setInterval(tk,250);
+ o.querySelector("#ofy").onclick=()=>{closeOffer();acceptGate()};o.querySelector("#ofn").onclick=()=>{closeOffer();declineGate(0)}}
+function closeOffer(){clearInterval(ofTimer);if(ofEl){ofEl.remove();ofEl=null}}
+function declineGate(timeout){const g=gs(),test=g.pend&&g.pend.test;g.pend=null;
+ if(!test){g.dec=(g.dec||0)+1;g.cd=Date.now()+8*36e5;g.next=qAdj(Math.max(g.next||0,g.cd)+rnd(30,120)*6e4)}
+ save();toast(test?"測試結束":timeout?"召喚門消失了，8 小時後才會再出現":"召喚門關閉了，8 小時後才會再出現");render()}
+function acceptGate(){const g=gs(),test=g.pend&&g.pend.test;g.pend=null;if(!test){g.acc=(g.acc||0)+1;g.next=qAdj(Date.now()+rnd(60,180)*6e4)}save();
+ const t0=Date.now();portalOpen(1,"召喚門開啟");
+ run(async()=>{let r="";try{r=await resolveGate()}finally{const w=1700-(Date.now()-t0);if(w>0)await new Promise(x=>setTimeout(x,w));portalClose(1);render()}
+  A().gs=r;save();render();setTimeout(()=>pop("召喚門",r,"召喚成功"),500)})}
+async function resolveGate(){const x=Math.random()*100,ks=x<45?["q","x","h","s"]:x<70?["h","x","s","q"]:x<90?["x","h","s","q"]:["s","x","h","q"];let info="";
+ for(const k of ks){
+  if(k=="q"){const n=S.tasks.length;_dr("",Math.random()<.2?"副本":"日常","");if(S.tasks.length>n){const t=S.tasks[S.tasks.length-1];info=`獲得召喚任務【${{普通:"★",稀有:"★★",傳說:"★★★"}[t.pri]||t.pri}】${cn(t.cat)[2]}「${t.title}」`;break}}
+  else if(k=="h"){if(S.hp<10){heal(1,"召喚門");info=`HP +1（目前 ${Math.round(S.hp*10)/10}/10）`;break}}
+  else if(k=="x"){const v=30+rnd(0,30);gain(v,6);info=`經驗結晶 +${v} XP`;break}
+  else{const c=CATS[rnd(0,CATS.length-1)][0];recruit(c,1);info=`收服暗影士兵（${cn(c)[2]}領域）`;break}}
+ let st2="系統：召喚門已確認，獎賞已發放。";
+ if(A().on)st2=await ask(`事件：玩家進入召喚門，獲得：${info}。用 50 字內寫成系統風格的劇情，不要改動數值。`);
+ save();return info+"\n\n"+st2}
+setInterval(()=>{const g=gs(),n=Date.now(),e=document.getElementById("gst");if(e)e.textContent=gStatus();
+ if(!g.next){g.next=qAdj(n+rnd(20,90)*6e4);save();return}
+ if(g.pend||ofEl||pgEl||document.hidden||document.querySelector(".lvp"))return;
+ const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;
+ if(n>=g.next&&n>=g.cd&&qAdj(n)==n)offerGate()},1000);
+setTimeout(()=>{const g=gs();if(g.pend){if(g.pend.exp>Date.now())showOffer();else declineGate(1)}},1500);
 render();
 if(A().on&&A().dgDay!=ds(Date.now()))brief();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
