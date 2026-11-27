@@ -86,6 +86,22 @@ button,select,input{border-radius:0}.go{background:#40a9ff1f;border-color:#73def
 .hint{font-size:12px;color:var(--cy);margin-top:4px}
 
 
+
+/* ===== 傳送門開啟動畫（依難度變色：低階藍／中階紫／高階紅／頂級金）===== */
+.pg{position:fixed;inset:0;z-index:32;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 22%,#000d),#000e 70%);display:grid;place-items:center;animation:pgi .4s ease both}
+.pg.out{animation:pgo .7s ease forwards}@keyframes pgi{from{opacity:0}}@keyframes pgo{to{opacity:0;transform:scale(1.4)}}
+.pgw{position:relative;width:min(78vw,340px);aspect-ratio:1;display:grid;place-items:center;animation:pgop 1s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pgop{from{transform:scale(0) rotate(-180deg);opacity:0}}
+.pgw i{position:absolute;border-radius:50%;pointer-events:none}
+.pgw .r1{inset:0;border:3px solid var(--c);box-shadow:0 0 40px var(--c),inset 0 0 40px var(--c);animation:pgb 2s ease-in-out infinite}
+.pgw .r2{inset:12%;border:2px dashed var(--c);animation:sp 6s linear infinite}
+.pgw .r3{inset:24%;border:2px dotted var(--c);animation:sp 4s linear infinite reverse}
+.pgw .vx{inset:34%;background:conic-gradient(from 0deg,transparent,var(--c),transparent 40%,var(--c),transparent);filter:blur(6px);animation:sp 1.6s linear infinite}
+.pg.t3 .pgw::before{content:"";position:absolute;inset:-28%;border-radius:50%;background:repeating-conic-gradient(var(--c) 0 3deg,transparent 3deg 18deg);opacity:.22;filter:blur(2px);animation:sp 14s linear infinite}
+@keyframes pgb{50%{box-shadow:0 0 70px var(--c),inset 0 0 60px var(--c);transform:scale(1.04)}}
+.pgt{position:absolute;bottom:12%;left:0;right:0;text-align:center;font:700 14px ui-monospace,monospace;letter-spacing:3px;color:var(--c);text-shadow:0 0 10px var(--c)}
+.pgt b{display:block;font-size:22px;margin-bottom:4px}
+.alert{border-color:color-mix(in srgb,var(--a) 70%,transparent)!important;animation:ap 2s ease-in-out infinite}@keyframes ap{50%{box-shadow:0 0 26px var(--a)}}.alert h3{color:var(--a)}.ex{border-color:var(--a,#ff4759)!important}
 /* ===== 修正與更多動畫（第二輪）===== */
 .gc i{pointer-events:none}.lvp .box>*{position:relative;z-index:2}
 body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(circle at 20% 30%,#40a9ff26,transparent 40%),radial-gradient(circle at 80% 70%,#8c59ff22,transparent 40%);animation:aur 18s ease-in-out infinite alternate;pointer-events:none;z-index:0}
@@ -325,7 +341,7 @@ const typed=new Set(),qe=x=>esc(x).replace(/"/g,"&quot;");
 const tw=t=>`<div class="tw" data-t="${qe(t)}" style="white-space:pre-wrap"></div>`;
 function twAll(r){(r||document).querySelectorAll(".tw").forEach(el=>{const t=el.dataset.t;if(typed.has(t)){el.textContent=t;return}typed.add(t);el.classList.add("typing");let i=0;const h=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(h);el.classList.remove("typing")}},22)})}
 function pop(t,x,big){const o=document.createElement("div");o.className="lvp";o.innerHTML=`<div class="box"><h3>${t}</h3><i class="px"></i><i class="px" style="animation-delay:.7s"></i><i class="px" style="animation-delay:1.4s"></i><div class="gc b" style="height:120px;margin-bottom:-90px;opacity:.7"><i></i><i></i><i></i><i></i></div>${big?`<h2>${big}</h2>`:""}${tw(x)}<button class="go" id="aok" style="margin-top:12px">確認</button></div>`;document.body.appendChild(o);twAll(o);if(big){const c=big=="HP 0"?"#ff4759":"#73deff";burst(innerWidth/2,innerHeight*.4,c);flash(c)}const cl=()=>{o.remove();document.removeEventListener("keydown",kd)},kd=e=>{if(e.key=="Escape")cl()};o.querySelector("#aok").onclick=cl;o.onclick=e=>{if(e.target==o)cl()};document.addEventListener("keydown",kd)}
-function paint(){const a=A(),b=document.getElementById("aibox");document.querySelectorAll(".gc:not(.lvp .gc)").forEach(e=>e.classList.toggle("b",!!st));const av=document.getElementById("av");if(av)av.classList.toggle("b",!!st);if(!b)return;let h="";
+function paint(){const a=A(),b=document.getElementById("aibox"),pe=document.getElementById("pgs");if(pe)pe.textContent=st||"系統運行中…";document.querySelectorAll(".gc:not(.lvp .gc)").forEach(e=>e.classList.toggle("b",!!st));const av=document.getElementById("av");if(av)av.classList.toggle("b",!!st);if(!b)return;let h="";
  if(st)h+=`<div class="box" style="margin-bottom:14px;color:var(--cy)"><span class="spin"></span>⟦ 系統 ⟧ ${esc(st)}</div>`;
  if(a.on&&a.dg&&a.dgDay==ds(Date.now()))h+=`<div class="box" style="margin-bottom:14px"><h3>系統通知 DAILY BRIEF</h3>${tw(a.dg)}</div>`;b.innerHTML=h;twAll(b)}
 
@@ -336,14 +352,26 @@ const ph=t=>!t||/字內|任務名|JSON|例如/.test(t),bad=t=>ph(t)||t.length<4;
 function pickC(){const lc=A().lc||[],last={};(S.hist||[]).forEach(h=>last[h.k]=Math.max(last[h.k]||0,h.ts));
  const pool=CATS.filter(c=>!lc.includes(c[0])),w=pool.map(c=>1+((last[c[0]]||0)<Date.now()-3*864e5?1:0));
  let r=Math.random()*w.reduce((x,y)=>x+y,0);for(let i=0;i<pool.length;i++){if((r-=w[i])<=0)return pool[i][0]}return pool[0][0]}
-window.spawn=function(){if(S.gate)return;if(!A().on)return _sp();
- run(async()=>{const c=pickC(),nm=cn(c)[2],ex=EX[nm]||"完成一件 15 分鐘內能做完的小事";
-  const d=jx(await ask(`請為「${nm}」領域設計一個限時的突發任務，必須具體、可立刻行動、15 分鐘內完成。玩家 Lv.${lvOf(S.xp)[0]}。範例任務：「${ex}」（請想出不同的內容）。只輸出 JSON，格式：{"title":"任務內容","how":"做法與完成標準","min":15}。title 要在 15 字內，how 要在 40 字內。`));
-  if(bad(d.title)){_sp();return}
-  const dr=nm=="個人關係"&&Math.random()<.5?4:[1,6,7][Math.floor(Math.random()*3)],min=Math.min(30,Math.max(10,+d.min||15));
-  if(S.gate)return;S.gate={cat:c,title:String(d.title).slice(0,40),how:ph(d.how)?"":String(d.how).slice(0,60),dr,xp:35+Math.floor(Math.random()*20),end:Date.now()+min*60000};
+const TIERS=[{n:"低階",c:"#40a9ff",m:1,w:50,min:15,lv:"簡單"},{n:"中階",c:"#8c59ff",m:1.5,w:30,min:20,lv:"中等"},{n:"高階",c:"#ff4759",m:2,w:15,min:25,lv:"困難"},{n:"頂級",c:"#ffc74d",m:3,w:5,min:30,lv:"極限"}];
+const DIFF=["很輕鬆的小事，幾分鐘就能做完","需要一點專注的普通任務","有挑戰性、需要明確投入的任務","極具挑戰、需要突破舒適圈的任務"];
+const rollT=()=>{let r=Math.random()*100;for(let i=0;i<4;i++){if((r-=TIERS[i].w)<=0)return i}return 0};
+let pgEl=null;
+function portalOpen(t){const T=TIERS[t],o=document.createElement("div");o.className="pg t"+t;o.style.setProperty("--c",T.c);
+ o.innerHTML=`<div class="pgw"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="vx"></i></div><div class="pgt"><b>${T.n}傳送門</b><span id="pgs">系統運行中…</span></div>`;
+ document.body.appendChild(o);pgEl=o;if(t>=1)flash(T.c);if(t>=2)shake();
+ setTimeout(()=>{if(pgEl===o)portalClose(t)},300000)}
+function portalClose(t){const o=pgEl;if(!o)return;pgEl=null;const c=TIERS[t].c;o.classList.add("out");burst(innerWidth/2,innerHeight*.45,c);flash(c);if(t==3){setTimeout(()=>burst(innerWidth/2,innerHeight*.45,c),250)}setTimeout(()=>o.remove(),700)}
+window.spawn=function(){if(S.gate||pgEl)return;const t=rollT(),T=TIERS[t],t0=Date.now();portalOpen(t);
+ const fin=async()=>{const w=1700-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));portalClose(t)};
+ const fallback=()=>{_sp();if(S.gate){S.gate.tier=t;S.gate.xp=Math.round(S.gate.xp*T.m);save();render()}};
+ if(!A().on){setTimeout(async()=>{fallback();await fin()},300);return}
+ run(async()=>{try{const c=pickC(),nm=cn(c)[2],ex=EX[nm]||"完成一件 15 分鐘內能做完的小事";
+  const d=jx(await ask(`請為「${nm}」領域設計一個「${T.n}」難度（${T.lv}）的限時突發任務，必須具體、可立刻行動、${T.min} 分鐘內完成。難度說明：${DIFF[t]}。玩家 Lv.${lvOf(S.xp)[0]}。範例任務（僅供參考格式，請想出不同的內容）：「${ex}」。只輸出 JSON，格式：{"title":"任務內容","how":"做法與完成標準"}。title 要在 15 字內，how 要在 40 字內。`));
+  if(bad(d.title)){fallback();return}
+  const dr=nm=="個人關係"&&Math.random()<.5?4:[1,6,7][Math.floor(Math.random()*3)];
+  if(S.gate)return;S.gate={cat:c,title:String(d.title).slice(0,40),how:ph(d.how)?"":String(d.how).slice(0,60),dr,xp:Math.round((35+Math.floor(Math.random()*20))*T.m),end:Date.now()+T.min*60000,tier:t};
   const lc=A().lc=A().lc||[];lc.push(c);if(lc.length>3)lc.shift();
-  addLog("⚠ 突發任務出現："+S.gate.title);save();render()})};
+  addLog("⚠ "+T.n+"突發任務出現："+S.gate.title);save();render()}finally{await fin()}})};
 document.getElementById("gate").onclick=()=>window.spawn();
 
 // 2. 召喚門／隨機抽任務：結果顯示在「召喚門」分頁，AI 寫劇情
@@ -395,7 +423,7 @@ function weekView(m){const a=A(),CK=CATS.map(c=>c[0]),n={};CK.forEach(k=>n[k]=0)
 const RCOL={E:"#8099bf",D:"#59d99a",C:"#40a9ff",B:"#8c59ff",A:"#ff8c40",S:"#ffc74d","國家級":"#ff5ca8","君主":"#b06bff"};
 function deco(){const r=document.getElementById("rk");if(r){const c=RCOL[r.textContent]||"#8099bf";r.style.cssText=`color:${c};text-shadow:0 0 12px ${c};font-size:${r.textContent.length>1?"15px":"34px"}`}
  const h=document.getElementById("hp");if(h){const v=Math.max(0,Math.min(10,S.hp==null?10:S.hp));h.innerHTML=`<div class="row" style="justify-content:space-between;font:12px ui-monospace,monospace"><span style="color:#ff4759">HP</span><span style="color:var(--mu)">${v} / 10</span></div><div class="bar" style="--c:#ff4759"><i style="width:${v*10}%"></i></div>`;h.querySelector(".bar").classList.toggle("low",v<=3)}
- const av=document.getElementById("av");if(av){av.classList.add("rg");av.classList.toggle("b",!!st)}const ab=document.querySelector("#alertbox .alert");if(ab&&!ab.querySelector(".ex"))ab.insertAdjacentHTML("beforeend",'<i class="ex"></i><i class="ex" style="animation-delay:1s"></i>');if(S.gate&&S.gate.how){const bb=document.querySelector("#alertbox b");if(bb&&!document.querySelector("#alertbox .hint"))bb.insertAdjacentHTML("afterend",'<div class="hint">做法：'+esc(S.gate.how)+'</div>')}const g=document.querySelector("#alertbox h3");if(g)g.textContent="警告 WARNING：突發任務"}
+ const av=document.getElementById("av");if(av){av.classList.add("rg");av.classList.toggle("b",!!st)}const ab=document.querySelector("#alertbox .alert");if(ab&&!ab.querySelector(".ex"))ab.insertAdjacentHTML("beforeend",'<i class="ex"></i><i class="ex" style="animation-delay:1s"></i>');if(S.gate&&S.gate.how){const bb=document.querySelector("#alertbox b");if(bb&&!document.querySelector("#alertbox .hint"))bb.insertAdjacentHTML("afterend",'<div class="hint">做法：'+esc(S.gate.how)+'</div>')}const g=document.querySelector("#alertbox h3");if(g){const T=S.gate&&S.gate.tier!=null?TIERS[S.gate.tier]:null;g.textContent="警告："+(T?T.n:"")+"突發任務";const al=document.querySelector("#alertbox .alert");if(al&&T)al.style.setProperty("--a",T.c)}}
 
 // ===== 更多 AI 元素 =====
 window.level=window.level||(x=>({lv:lvOf(x)[0]}));   // 修正原程式 die() 呼叫了未定義的 level()
