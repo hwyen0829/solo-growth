@@ -84,6 +84,39 @@ button,select,input{border-radius:0}.go{background:#40a9ff1f;border-color:#73def
 .in>*{animation:fi .45s ease}@keyframes fi{from{opacity:0;transform:translateY(8px)}}
 .spin{display:inline-block;width:14px;height:14px;border:2px dashed #73deff;border-radius:50%;animation:sp 1.2s linear infinite;margin-right:8px;vertical-align:-2px}
 .hint{font-size:12px;color:var(--cy);margin-top:4px}
+
+
+/* ===== 修正與更多動畫（第二輪）===== */
+.gc i{pointer-events:none}.lvp .box>*{position:relative;z-index:2}
+body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(circle at 20% 30%,#40a9ff26,transparent 40%),radial-gradient(circle at 80% 70%,#8c59ff22,transparent 40%);animation:aur 18s ease-in-out infinite alternate;pointer-events:none;z-index:0}
+@keyframes aur{to{transform:translate(6%,-4%) scale(1.15)}}
+body::after{content:"";position:fixed;left:0;right:0;top:0;height:120px;background:linear-gradient(transparent,#40a9ff14,transparent);animation:scan 7s linear infinite;pointer-events:none;z-index:1}
+@keyframes scan{from{transform:translateY(-120px)}to{transform:translateY(100vh)}}
+.box::before,.box::after{animation:cp 3s ease-in-out infinite}@keyframes cp{50%{width:20px;height:20px}}
+#radar svg{filter:drop-shadow(0 0 6px #40a9ff);animation:rdr 5s ease-in-out infinite}@keyframes rdr{50%{filter:drop-shadow(0 0 14px #73deff);transform:scale(1.03)}}
+.alert.urg{animation:urg .6s ease-in-out infinite}@keyframes urg{50%{box-shadow:0 0 34px #ff4759;background:#2a0a14}}
+.go:active,button:active{transform:scale(.95)}
+.qc{transition:transform .2s,box-shadow .2s}.qc:hover{transform:translateX(3px)}
+/* ===== 更多動畫 ===== */
+@keyframes bl{50%{opacity:0}}.typing::after{content:"▌";color:#73deff;animation:bl .8s steps(1) infinite}
+@keyframes gp{50%{box-shadow:0 0 18px #73deffaa}}.go{animation:gp 2.6s ease-in-out infinite}
+.box:not(.alert){background:linear-gradient(100deg,transparent 42%,#73deff17 50%,transparent 58%) 0 0/300% 100% no-repeat,#0a1224e6;animation:bs 9s linear infinite}
+@keyframes bs{from{background-position:150% 0}to{background-position:-150% 0}}
+@keyframes rp{50%{box-shadow:0 0 26px currentColor}}.rank{animation:rp 3s ease-in-out infinite}
+#xpb{background:linear-gradient(90deg,#40a9ff,#73deff,#40a9ff);background-size:200% 100%;animation:xs 2.5s linear infinite;transition:width .8s}@keyframes xs{to{background-position:-200% 0}}
+.bar.low{animation:hb 1s ease-in-out infinite}@keyframes hb{50%{box-shadow:0 0 16px #ff4759;transform:scaleY(1.5)}}
+.top a{transition:color .25s,border-color .25s,text-shadow .25s}.top a.on{text-shadow:0 0 10px #73deff}
+@keyframes fk{0%,91%,100%{opacity:1}93%{opacity:.35}95%{opacity:.9}97%{opacity:.45}}.logo{animation:fk 6s infinite}
+.in .qc{animation:fi .5s both}.in .qc:nth-child(2){animation-delay:.06s}.in .qc:nth-child(3){animation-delay:.12s}.in .qc:nth-child(4){animation-delay:.18s}.in .qc:nth-child(5){animation-delay:.24s}.in .qc:nth-child(n+6){animation-delay:.3s}
+.fx{position:fixed;left:50%;top:40%;font:900 28px ui-monospace,monospace;color:#ffc74d;text-shadow:0 0 12px #ffc74d;pointer-events:none;z-index:40;animation:fxu 1.3s ease-out forwards}
+@keyframes fxu{from{transform:translate(-50%,0)}to{transform:translate(-50%,-90px);opacity:0}}
+.fl{position:fixed;inset:0;pointer-events:none;z-index:35;background:radial-gradient(ellipse at center,transparent 40%,var(--c) 135%);animation:fl .9s ease-out forwards}@keyframes fl{from{opacity:.9}to{opacity:0}}
+@keyframes sk{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}.sk{animation:sk .5s}
+.bt{position:fixed;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);pointer-events:none;z-index:40;animation:bt .9s ease-out forwards}@keyframes bt{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.px{position:absolute;left:50%;top:60px;width:80px;height:80px;margin:-40px 0 0 -40px;border:2px solid #73deff;border-radius:50%;animation:ex 2.2s ease-out infinite;pointer-events:none}
+.gc.fire{animation:gf .9s}@keyframes gf{50%{transform:scale(1.18);filter:brightness(1.8)}}
+@keyframes sn{from{transform:translateX(-30px);opacity:0;box-shadow:0 0 30px #8c59ff}}.sn{animation:sn .7s ease-out}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="top"><span class="logo">⟦ 系統 ⟧</span>
 <a data-t="issues" class="on">任務</a><a data-t="gate">召喚門</a><a data-t="octa">八角框架</a><a data-t="army">軍團副本</a><a data-t="idn">身分</a><a data-t="exp">實驗備份</a><a data-t="act">系統</a></div>
@@ -290,33 +323,38 @@ async function ask(p){st="載入模型…";paint();try{
  return r.choices[0].message.content.replace(/<think>[\s\S]*?<\/think>/g,"").trim()}finally{st="";paint()}}
 const typed=new Set(),qe=x=>esc(x).replace(/"/g,"&quot;");
 const tw=t=>`<div class="tw" data-t="${qe(t)}" style="white-space:pre-wrap"></div>`;
-function twAll(r){(r||document).querySelectorAll(".tw").forEach(el=>{const t=el.dataset.t;if(typed.has(t)){el.textContent=t;return}typed.add(t);let i=0;const h=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(h)},22)})}
-function pop(t,x,big){const o=document.createElement("div");o.className="lvp";o.innerHTML=`<div class="box"><h3>${t}</h3><div class="gc b" style="height:120px;margin-bottom:-90px;opacity:.7"><i></i><i></i><i></i><i></i></div>${big?`<h2>${big}</h2>`:""}${tw(x)}<button class="go" id="aok" style="margin-top:12px">確認</button></div>`;document.body.appendChild(o);twAll(o);o.querySelector("#aok").onclick=()=>o.remove()}
+function twAll(r){(r||document).querySelectorAll(".tw").forEach(el=>{const t=el.dataset.t;if(typed.has(t)){el.textContent=t;return}typed.add(t);el.classList.add("typing");let i=0;const h=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(h);el.classList.remove("typing")}},22)})}
+function pop(t,x,big){const o=document.createElement("div");o.className="lvp";o.innerHTML=`<div class="box"><h3>${t}</h3><i class="px"></i><i class="px" style="animation-delay:.7s"></i><i class="px" style="animation-delay:1.4s"></i><div class="gc b" style="height:120px;margin-bottom:-90px;opacity:.7"><i></i><i></i><i></i><i></i></div>${big?`<h2>${big}</h2>`:""}${tw(x)}<button class="go" id="aok" style="margin-top:12px">確認</button></div>`;document.body.appendChild(o);twAll(o);if(big){const c=big=="HP 0"?"#ff4759":"#73deff";burst(innerWidth/2,innerHeight*.4,c);flash(c)}const cl=()=>{o.remove();document.removeEventListener("keydown",kd)},kd=e=>{if(e.key=="Escape")cl()};o.querySelector("#aok").onclick=cl;o.onclick=e=>{if(e.target==o)cl()};document.addEventListener("keydown",kd)}
 function paint(){const a=A(),b=document.getElementById("aibox");document.querySelectorAll(".gc:not(.lvp .gc)").forEach(e=>e.classList.toggle("b",!!st));const av=document.getElementById("av");if(av)av.classList.toggle("b",!!st);if(!b)return;let h="";
  if(st)h+=`<div class="box" style="margin-bottom:14px;color:var(--cy)"><span class="spin"></span>⟦ 系統 ⟧ ${esc(st)}</div>`;
  if(a.on&&a.dg&&a.dgDay==ds(Date.now()))h+=`<div class="box" style="margin-bottom:14px"><h3>系統通知 DAILY BRIEF</h3>${tw(a.dg)}</div>`;b.innerHTML=h;twAll(b)}
 
 // 1. 突發任務：依各領域最近完成狀況，挑最久沒動的領域，由 AI 寫任務內容
 const _sp=window.spawn;
+const EX={"閱讀":"讀 10 頁書，寫下一句心得","健身":"做 20 下深蹲","語言學習":"背 5 個新單字並各造一句","個人關係":"傳訊息向一位久未聯絡的朋友問好","活出真實的自我":"寫下今天最想做的一件事，並立刻做 10 分鐘","旅遊":"查一個想去的景點並收藏路線","收聽Podcast":"聽一集 15 分鐘的 Podcast 並記下一個重點"};
+const ph=t=>!t||/字內|任務名|JSON|例如/.test(t),bad=t=>ph(t)||t.length<4;
+function pickC(){const lc=A().lc||[],last={};(S.hist||[]).forEach(h=>last[h.k]=Math.max(last[h.k]||0,h.ts));
+ const pool=CATS.filter(c=>!lc.includes(c[0])),w=pool.map(c=>1+((last[c[0]]||0)<Date.now()-3*864e5?1:0));
+ let r=Math.random()*w.reduce((x,y)=>x+y,0);for(let i=0;i<pool.length;i++){if((r-=w[i])<=0)return pool[i][0]}return pool[0][0]}
 window.spawn=function(){if(S.gate)return;if(!A().on)return _sp();
- run(async()=>{const last={};(S.hist||[]).forEach(h=>last[h.k]=Math.max(last[h.k]||0,h.ts));
-  const c=CATS.map(x=>x[0]).sort((a,b)=>(last[a]||0)-(last[b]||0))[0],rec=(S.hist||[]).slice(0,5).map(h=>h.t).join("、")||"無";
-  const d=jx(await ask(`請為「${cn(c)[2]}」領域設計一個限時的突發任務，必須能在 15 分鐘內完成。玩家 Lv.${lvOf(S.xp)[0]}，最近完成：${rec}，不要重複。只輸出 JSON：{"title":"30字內任務","min":15}`));
-  if(!d.title){_sp();return}
-  const dr=c=="rel"?4:c=="self"?0:[1,6,7][Math.floor(Math.random()*3)],min=Math.min(30,Math.max(10,+d.min||15));
-  if(S.gate)return;S.gate={cat:c,title:String(d.title).slice(0,40),dr,xp:35+Math.floor(Math.random()*20),end:Date.now()+min*60000};
+ run(async()=>{const c=pickC(),nm=cn(c)[2],ex=EX[nm]||"完成一件 15 分鐘內能做完的小事";
+  const d=jx(await ask(`請為「${nm}」領域設計一個限時的突發任務，必須具體、可立刻行動、15 分鐘內完成。玩家 Lv.${lvOf(S.xp)[0]}。範例任務：「${ex}」（請想出不同的內容）。只輸出 JSON，格式：{"title":"任務內容","how":"做法與完成標準","min":15}。title 要在 15 字內，how 要在 40 字內。`));
+  if(bad(d.title)){_sp();return}
+  const dr=nm=="個人關係"&&Math.random()<.5?4:[1,6,7][Math.floor(Math.random()*3)],min=Math.min(30,Math.max(10,+d.min||15));
+  if(S.gate)return;S.gate={cat:c,title:String(d.title).slice(0,40),how:ph(d.how)?"":String(d.how).slice(0,60),dr,xp:35+Math.floor(Math.random()*20),end:Date.now()+min*60000};
+  const lc=A().lc=A().lc||[];lc.push(c);if(lc.length>3)lc.shift();
   addLog("⚠ 突發任務出現："+S.gate.title);save();render()})};
 document.getElementById("gate").onclick=()=>window.spawn();
 
 // 2. 召喚門／隨機抽任務：結果顯示在「召喚門」分頁，AI 寫劇情
 const _dr=window.draw;
 window.draw=function(c,ty,dv){const n=S.tasks.length;_dr(c,ty,dv);if(S.tasks.length==n)return;const t=S.tasks[S.tasks.length-1],a=A();
- a.gs=`抽到【${t.pri}】${cn(t.cat)[2]}任務：「${t.title}」`;save();if(!a.on)return;
+ a.gs=`抽到【${t.pri}】${cn(t.cat)[2]}任務：「${t.title}」`;save();portal();if(!a.on)return;
  run(async()=>{const s=await ask(`事件：玩家從隨機傳送門抽到一個【${t.pri}】${cn(t.cat)[2]}任務「${t.title}」。用 50 字內寫成系統風格的劇情，點出獎勵的期待，不要改動數值。`);a.gs+="\n\n"+s;addLog("📜 "+s);save();render()})};
 
 // 3. 升級／轉生：全螢幕【升級通知】；進化階段改變時由 AI 寫覺醒文字
 const _g=window.gain;
-window.gain=function(x,d){const b=lvOf(S.xp)[0];_g(x,d);const a=lvOf(S.xp)[0];if(a<=b)return;
+window.gain=function(x,d){const b=lvOf(S.xp)[0];_g(x,d);if(x)fx(x);const a=lvOf(S.xp)[0];if(a<=b)return;
  const base=`Lv.${b} → Lv.${a}　階級 ${rankOf(a)}`;
  if(A().on&&stageOf(a)>stageOf(b))run(async()=>{const s=await ask(`事件：玩家升到 Lv.${a}，進化為「${STG[stageOf(a)]}」，階級 ${rankOf(a)}。寫一段 80 字內的覺醒文字，不要改動數值。`);addLog("⚡ "+s);pop("升級通知",base+"\n\n"+s,"LEVEL UP")});
  else pop("升級通知",base,"LEVEL UP")};
@@ -329,12 +367,12 @@ window.rebirth=function(){const r0=S.rb;_rb();if(S.rb<=r0)return;const base=`第
 const _rc=window.recruit;
 window.recruit=function(c,n){_rc(c,n);if(!A().on)return;
  run(async()=>{const d=jx(await ask(`玩家剛在「${cn(c)[2]}」領域收服了 ${n} 名暗影，目前該領域共 ${S.army[c]||n} 名。為其中一名命名。只輸出 JSON：{"n":"4字內名字","t":"6字內稱號","s":"40字內來歷"}`));
-  const x={c,n:d.n||"無名影兵",t:d.t||"暗影",s:d.s||"從戰場的影子中站起。",ts:Date.now()};A().sh.push(x);save();render();toast("🌑 "+x.n+"「"+x.t+"」加入")})};
-const shList=()=>{const s=A().sh||[];return `<h3 style="margin-top:16px">暗影名冊 ROSTER　<span style="color:var(--mu);font-weight:400">${s.length} 名</span></h3>`+(s.length?s.slice().reverse().map(x=>`<div class="box" style="margin-bottom:8px"><span class="rg" style="display:inline-block;width:20px;height:20px;margin:0 16px 0 8px;vertical-align:middle;text-align:center;line-height:20px">${cn(x.c)?cn(x.c)[1]:"🌑"}</span><b style="color:var(--pu)">${esc(x.n)}「${esc(x.t)}」</b><br><small style="color:var(--mu)">${esc(x.s)}</small></div>`).join(""):'<p style="color:var(--mu);font-size:12px">啟用 AI 後，收服暗影時會生成專屬名字與來歷。</p>')};
+  const x={c,n:ph(d.n)?"無名影兵":d.n,t:ph(d.t)?"暗影":d.t,s:ph(d.s)?"從戰場的影子中站起。":d.s,ts:Date.now()};A().sh.push(x);save();render();toast("🌑 "+x.n+"「"+x.t+"」加入")})};
+const shList=()=>{const s=A().sh||[];return `<h3 style="margin-top:16px">暗影名冊 ROSTER　<span style="color:var(--mu);font-weight:400">${s.length} 名</span></h3>`+(s.length?s.slice().reverse().map(x=>`<div class="box${Date.now()-x.ts<6000?" sn":""}" style="margin-bottom:8px"><span class="rg" style="display:inline-block;width:20px;height:20px;margin:0 16px 0 8px;vertical-align:middle;text-align:center;line-height:20px">${cn(x.c)?cn(x.c)[1]:"🌑"}</span><b style="color:var(--pu)">${esc(x.n)}「${esc(x.t)}」</b><br><small style="color:var(--mu)">${esc(x.s)}</small></div>`).join(""):'<p style="color:var(--mu);font-size:12px">啟用 AI 後，收服暗影時會生成專屬名字與來歷。</p>')};
 
 // 5. 每日早報、每週回顧
 function brief(){return run(async()=>{const a=A(),l=lvOf(S.xp)[0],open=S.tasks.filter(t=>t.st!="完成"&&t.core).map(t=>t.title).slice(0,6).join("、")||"無",stl=S.settle&&!S.settle.seen?`昨日未完成核心任務：${(S.settle.missed||[]).join("、")||"無"}。`:"";
- a.dg=await ask(`請寫今天的早報。數據：Lv.${l}、階級 ${rankOf(l)}、HP ${S.hp}/10。今日核心任務：${open}。${stl}規則：以「【系統通知】」開頭，100 字內，點名最多 3 項任務；HP ≤ 3 要發出警告。`);a.dgDay=ds(Date.now());save();render()})}
+ a.dg=await ask(`請寫今天的早報。數據：Lv.${l}、階級 ${rankOf(l)}、HP ${S.hp}/10（${S.hp<=3?"偏低":"正常"}）。今日核心任務：${open}。${stl}規則：以「【系統通知】」開頭，100 字內，點名最多 3 項任務；${S.hp<=3?"HP 偏低，請提醒玩家補充。":"HP 正常，絕對不要提到 HP、補血或警告。"}`);a.dgDay=ds(Date.now());save();render()})}
 function week(){return run(async()=>{const a=A(),H=(S.hist||[]).filter(h=>h.ts>Date.now()-7*864e5),I=allId(),ks=Object.keys(I),n={};ks.forEach(k=>n[k]=H.filter(h=>h.k==k).length);
  const stuck=ks.filter(k=>!n[k]).map(k=>I[k]).join("、")||"無";
  a.wk=await ask(`請寫每週回顧。過去 7 天數據：\n${ks.map(k=>`${I[k]}：完成 ${n[k]} 次`).join("\n")}\n目前 HP ${S.hp}/10，累計歸零 ${(S.deaths||[]).length} 次。完全沒動的項目：${stuck}。\n規則：以「【週報】」開頭，先一句總評，再針對卡關項目各給一個具體小行動，150 字內。`);a.wkDay=ds(Date.now());save();render()})}
@@ -346,7 +384,7 @@ function view(m){const a=A();m.innerHTML=`<h3>系統 AI　<span style="color:var
  m.querySelector("#aibr").onclick=brief;m.querySelector("#scn").onchange=e=>{a.scn=e.target.value;save()};m.querySelector("#scs").onclick=()=>sendSC(a.dg||"");m.querySelector("#aqb").onclick=()=>{const q=m.querySelector("#aq").value.trim();if(q)advise(q)}}
 const qc=t=>{const k=t.tmp?["u","召喚任務"]:t.ty=="副本"?["v","副本任務"]:["","每日任務"],dn=t.st=="完成";
  return `<div class="qc ${k[0]} ${dn?"dn":""}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${k[1]} 】</span><span class="qk">#${t.id}　${t.pri}</span></div><b>${cn(t.cat)[1]} ${t.core?"❤ "+esc(t.title)+cueTxt(t):eas(t.title)}</b>${t.hint?`<div class="hint">💡 ${esc(t.hint)}</div>`:""}<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><small style="color:var(--mu)">${DS[t.dr]}｜${dueTxt(t)}｜<span style="color:var(--gd)">+${Math.round(t.xp*sc())} XP</span></small><span>${dn?"":`${t.ty=="副本"?`<select data-s="${t.id}">${["新建","進行中"].map(o=>`<option${o==t.st?" selected":""}>${o}</option>`).join("")}</select> `:""}<button data-hint="${t.id}">💡</button> <button class="go" data-dn="${t.id}">完成</button>`}</span></div></div>`};
-document.addEventListener("click",e=>{const b=e.target.closest("[data-dn]");if(b)done(+b.dataset.dn)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-dn]");if(b){burst(e.clientX,e.clientY,"#73deff");done(+b.dataset.dn)}});
 function cards(m){const w=m.querySelector(".scroll");if(!w)return;w.innerHTML=S.tasks.filter(t=>cat=="all"||t.cat==cat).sort((a,b)=>(a.st=="完成")-(b.st=="完成")||a.due-b.due).map(qc).join("")}
 function gateView(m){const a=A(),o=S.tasks.filter(t=>t.tmp&&t.st!="完成");
  m.innerHTML=`<h3>召喚門 GATE</h3><div class="gc ${st?"b":""}"><i></i><i></i><i></i><i></i></div><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px"><select id="gc2"><option value="">隨機領域</option>${CATS.map(c=>`<option value="${c[0]}">${c[2]}</option>`).join("")}</select><select id="gy2"><option>日常</option><option>副本</option></select><button class="go" id="gdr">🎲 隨機抽任務</button></div><div class="box" style="margin-bottom:12px"><h3>召喚結果</h3>${a.gs?tw(a.gs):'<div style="color:var(--mu)">召喚門尚未開啟</div>'}</div>${o.length?"<h3>召喚任務</h3>":""}${o.map(qc).join("")}`;
@@ -356,8 +394,8 @@ function weekView(m){const a=A(),CK=CATS.map(c=>c[0]),n={};CK.forEach(k=>n[k]=0)
  m.querySelector("#aiwk").onclick=week}
 const RCOL={E:"#8099bf",D:"#59d99a",C:"#40a9ff",B:"#8c59ff",A:"#ff8c40",S:"#ffc74d","國家級":"#ff5ca8","君主":"#b06bff"};
 function deco(){const r=document.getElementById("rk");if(r){const c=RCOL[r.textContent]||"#8099bf";r.style.cssText=`color:${c};text-shadow:0 0 12px ${c};font-size:${r.textContent.length>1?"15px":"34px"}`}
- const h=document.getElementById("hp");if(h){const v=Math.max(0,Math.min(10,S.hp==null?10:S.hp));h.innerHTML=`<div class="row" style="justify-content:space-between;font:12px ui-monospace,monospace"><span style="color:#ff4759">HP</span><span style="color:var(--mu)">${v} / 10</span></div><div class="bar" style="--c:#ff4759"><i style="width:${v*10}%"></i></div>`}
- const av=document.getElementById("av");if(av){av.classList.add("rg");av.classList.toggle("b",!!st)}const ab=document.querySelector("#alertbox .alert");if(ab&&!ab.querySelector(".ex"))ab.insertAdjacentHTML("beforeend",'<i class="ex"></i><i class="ex" style="animation-delay:1s"></i>');const g=document.querySelector("#alertbox h3");if(g)g.textContent="警告 WARNING：突發任務"}
+ const h=document.getElementById("hp");if(h){const v=Math.max(0,Math.min(10,S.hp==null?10:S.hp));h.innerHTML=`<div class="row" style="justify-content:space-between;font:12px ui-monospace,monospace"><span style="color:#ff4759">HP</span><span style="color:var(--mu)">${v} / 10</span></div><div class="bar" style="--c:#ff4759"><i style="width:${v*10}%"></i></div>`;h.querySelector(".bar").classList.toggle("low",v<=3)}
+ const av=document.getElementById("av");if(av){av.classList.add("rg");av.classList.toggle("b",!!st)}const ab=document.querySelector("#alertbox .alert");if(ab&&!ab.querySelector(".ex"))ab.insertAdjacentHTML("beforeend",'<i class="ex"></i><i class="ex" style="animation-delay:1s"></i>');if(S.gate&&S.gate.how){const bb=document.querySelector("#alertbox b");if(bb&&!document.querySelector("#alertbox .hint"))bb.insertAdjacentHTML("afterend",'<div class="hint">做法：'+esc(S.gate.how)+'</div>')}const g=document.querySelector("#alertbox h3");if(g)g.textContent="警告 WARNING：突發任務"}
 
 // ===== 更多 AI 元素 =====
 window.level=window.level||(x=>({lv:lvOf(x)[0]}));   // 修正原程式 die() 呼叫了未定義的 level()
@@ -365,17 +403,30 @@ const ctx=()=>{const H=(S.hist||[]).filter(h=>h.ts>Date.now()-7*864e5),n={};CATS
  const weak=CATS.filter(c=>!n[c[0]]).map(c=>c[2]).join("、")||"無";return `Lv.${lvOf(S.xp)[0]}、HP ${S.hp}/10、未完成核心任務：${S.tasks.filter(t=>t.core&&t.st!="完成").map(t=>t.title).slice(0,6).join("、")||"無"}、近 7 天完全沒動的領域：${weak}`};
 function advise(q){run(async()=>{const a=A();a.qa=await ask(`玩家問：「${q}」\n數據：${ctx()}\n用 120 字內以系統口吻回答，給具體可執行的建議，不要編造數值。`);save();render()})}
 const _vt=window.vote;
-window.vote=function(t,note){_vt(t,note);if(A().on&&note&&note.length>=4)run(async()=>{const s=await ask(`玩家完成任務「${t.title}」並留下心得：「${note}」。用 40 字內以系統口吻給一句點評與鼓勵，不要改動數值。`);addLog("💬 "+s);save();toast("💬 "+s)})};
+window.vote=function(t,note){_vt(t,note);burst(innerWidth/2,innerHeight*.45,"#ffc74d");if(A().on&&note&&note.length>=4)run(async()=>{const s=await ask(`玩家完成任務「${t.title}」並留下心得：「${note}」。用 40 字內以系統口吻給一句點評與鼓勵，不要改動數值。`);addLog("💬 "+s);save();toast("💬 "+s)})};
 const react=(g,ok)=>{if(A().on&&g)run(async()=>{const s=await ask(`突發任務「${g.title}」${ok?"成功完成":"失敗（逾時或放棄）"}。用 40 字內以系統口吻評論，${ok?"給予肯定":"提醒下次改進"}，不要改動數值。`);addLog("💬 "+s);save();toast("💬 "+s)})};
 const _gd=window.gateDone;window.gateDone=function(){const g=S.gate;_gd();react(g,1)};
 const _gf=window.gateFail;window.gateFail=function(a){const g=S.gate;_gf(a);react(g,0)};
 const _die=window.die;
-window.die=function(){const x=S.xp,l=lvOf(S.xp)[0];_die();const base=`HP 歸零。經驗與等級已重置（原本 Lv.${l}，${x} XP），HP 回復為 10。`;
+window.die=function(){const x=S.xp,l=lvOf(S.xp)[0];_die();flash("#ff4759");shake();const base=`HP 歸零。經驗與等級已重置（原本 Lv.${l}，${x} XP），HP 回復為 10。`;
  if(A().on)run(async()=>{const s=await ask(`事件：玩家 HP 歸零，經驗與等級重置為 0，但身分投票與暗影軍團保留。用 80 字內以系統口吻寫一段嚴肅但帶希望的重啟訊息，不要改動數值。`);addLog("☠ "+s);pop("系統警告",base+"\n\n"+s,"HP 0")});else pop("系統警告",base,"HP 0")};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hint]");if(!b)return;const t=S.tasks.find(x=>x.id==b.dataset.hint);if(!t)return;
  if(!A().on)return toast("請先到「系統 AI」啟用");
  run(async()=>{t.hint=await ask(`任務：「${t.title}」。給玩家一個 30 字內、現在就能開始的具體第一步，系統口吻。`);save();render()})});
 document.addEventListener("click",e=>{if(e.target.closest(".top a")){const m=document.getElementById("main");m.classList.remove("in");void m.offsetWidth;m.classList.add("in")}});
+
+// ===== 動畫工具 =====
+function fx(n){const e=document.createElement("div");e.className="fx";e.textContent=(n>0?"+":"")+Math.round(n)+" XP";if(n<0){e.style.color="#ff4759";e.style.textShadow="0 0 12px #ff4759"}document.body.appendChild(e);setTimeout(()=>e.remove(),1400)}
+function flash(c){const e=document.createElement("div");e.className="fl";e.style.setProperty("--c",c);document.body.appendChild(e);setTimeout(()=>e.remove(),950)}
+function shake(){const w=document.querySelector(".wrap");if(!w)return;w.classList.remove("sk");void w.offsetWidth;w.classList.add("sk")}
+function burst(x,y,c){for(let i=0;i<16;i++){const e=document.createElement("i"),a=Math.random()*6.28,d=60+Math.random()*90;e.className="bt";e.style.cssText=`left:${x}px;top:${y}px;--c:${c};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;document.body.appendChild(e);setTimeout(()=>e.remove(),950)}}
+function portal(){const g=document.querySelector(".gc");if(g){g.classList.add("fire");setTimeout(()=>g.classList.remove("fire"),900);const r=g.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,"#8c59ff")}flash("#8c59ff")}
+let lastGate=null,lastHp=null;
+function fxCheck(){const g=S.gate?S.gate.title:"";if(lastGate!=null&&g&&g!==lastGate){flash("#ff4759");shake()}lastGate=g;if(lastHp!=null&&S.hp<lastHp){flash("#ff4759");shake()}if(lastHp!=null&&S.hp>lastHp)flash("#59d99a");lastHp=S.hp}
+(function(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const c=document.createElement("canvas");c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5";document.body.prepend(c);const x=c.getContext("2d");let W,H;
+ const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener("resize",rs);
+ const P=Array.from({length:innerWidth<700?26:46},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.4,v:Math.random()*.4+.15,d:Math.random()*6.28,p:Math.random()<.3}));
+ (function f(){if(!document.hidden){x.clearRect(0,0,W,H);P.forEach(q=>{q.y-=q.v;q.x+=Math.sin(q.d+=.01)*.3;if(q.y<-5){q.y=H+5;q.x=Math.random()*W}x.fillStyle=q.p?"rgba(140,89,255,.4)":"rgba(115,222,255,.35)";x.shadowColor=x.fillStyle;x.shadowBlur=8;x.beginPath();x.arc(q.x,q.y,q.r,0,6.28);x.fill()})}requestAnimationFrame(f)})()})();
 const _r=window.render;
 // 合併分頁：軍團副本＝暗影軍團＋S 級副本；實驗備份＝實驗＋備份；系統＝週報＋系統 AI＋活動
 const SUBS={army:["army","hard"],exp:["exp","bak"],act:["wk","ai","act"]};
@@ -383,7 +434,7 @@ function build(t,m){tab=t;_r();if(t=="ai")view(m);else if(t=="wk")weekView(m);el
 const noEn=()=>document.querySelectorAll("h3").forEach(h=>{const w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=n.nodeValue.replace(/\s*\b[A-Z]{3,}(?:\s+[A-Z]{3,})*\b/g,"");if(v!==n.nodeValue)n.nodeValue=v}});
 window.render=function(){const T=tab,m=document.getElementById("main");
  if(SUBS[T]){const fr=document.createDocumentFragment();SUBS[T].forEach(t=>{build(t,m);const d=document.createElement("div");d.style.marginBottom="18px";while(m.firstChild)d.appendChild(m.firstChild);fr.appendChild(d)});m.innerHTML="";m.appendChild(fr)}else build(T,m);
- tab=T;document.querySelector(".wrap").classList.toggle("ni",T!="issues");document.getElementById("alertbox").style.display=T=="issues"?"":"none";
+ tab=T;fxCheck();document.querySelector(".wrap").classList.toggle("ni",T!="issues");document.getElementById("alertbox").style.display=T=="issues"?"":"none";
  deco();noEn();paint();twAll(m)};
 
 // ===== 與 iPhone「捷徑」串聯 =====
@@ -396,6 +447,7 @@ function sendSC(text){if(!text)return toast("尚無內容可傳送");location.hr
   done:()=>{const k=P.get("t")||"",t=S.tasks.find(x=>x.st!="完成"&&x.title.includes(k));t?done(t.id,""):toast("找不到任務："+k)},
   add:()=>{const t=(P.get("t")||"").trim();if(!t)return;S.tasks.push({id:S.nid++,cat:P.get("c")||"self",title:t,dr:1,xp:Math.min(50,Math.max(5,+P.get("xp")||15)),ty:"日常",st:"新建",pri:"一般",due:eod()});save();render();toast("已新增："+t)}};
  setTimeout(()=>act[a]?.(),300)})();
+setInterval(()=>{const ab=document.querySelector("#alertbox .alert");if(ab)ab.classList.toggle("urg",!!(S.gate&&S.gate.end-Date.now()<60000))},1000);
 render();
 if(A().on&&A().dgDay!=ds(Date.now()))brief();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
