@@ -109,7 +109,7 @@ button,select,input{border-radius:0}.go{background:#40a9ff1f;border-color:#73def
 .fog i{position:absolute;width:90vmax;height:90vmax;border-radius:50%;background:radial-gradient(circle,var(--fc,#e3e6ea) 0,transparent 68%);opacity:.65;animation:fdr 6s ease-in-out infinite alternate}
 .fog i:nth-child(1){left:-20%;top:-10%}.fog i:nth-child(2){right:-25%;top:10%;animation-delay:-2s}.fog i:nth-child(3){left:10%;bottom:-30%;animation-delay:-4s}.fog i:nth-child(4){right:-10%;bottom:-20%;animation-delay:-1s;--fc:#a9aeb6}.fog i:nth-child(5){left:30%;top:20%;animation-delay:-3s;--fc:#b8bcc3}
 @keyframes fdr{to{transform:translate(12%,-8%) scale(1.2)}}
-.run.enter .rrun{left:90%!important;transform:scale(.15);opacity:0;transition:left .6s ease-in,transform .6s ease-in,opacity .6s ease-in}
+.run.enter .rrun{left:80%!important;transform:scale(.15);opacity:0;transition:left .6s ease-in,transform .6s ease-in,opacity .6s ease-in}
 body.lite::before,body.lite::after{display:none}body.lite #main *,body.lite .top *,body.lite aside *{animation:none!important}body.lite svg{filter:none!important}
 .run.clear{background:transparent}.run.clear>:not(.fog){display:none}
 /* ===== 傳送門開啟動畫（依難度變色：低階藍／中階紫／高階紅／頂級金）===== */
@@ -128,6 +128,34 @@ body.lite::before,body.lite::after{display:none}body.lite #main *,body.lite .top
 .pgt b{display:block;font-size:22px;margin-bottom:4px}
 .alert{border-color:color-mix(in srgb,var(--a) 70%,transparent)!important;animation:ap 2s ease-in-out infinite}@keyframes ap{50%{box-shadow:0 0 26px var(--a)}}.alert h3{color:var(--a)}.ex{border-color:var(--a,#ff4759)!important}
 button:disabled{opacity:.4;filter:grayscale(.6);box-shadow:none!important}
+
+/* ===== 跑步小人 v2 ===== */
+.rrun{width:170px;height:200px;bottom:30px!important}.rtrack{height:250px!important}.rfx{position:relative;width:100%;height:100%}.rfx>div{position:absolute;inset:0}.rmn .rsv,.rai .rsv{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 8px currentColor)}
+.rai{opacity:.3}.rai.a1{transform:translateX(-22px);opacity:.34}.rai.a2{transform:translateX(-44px);opacity:.2}.rai.a3{transform:translateX(-66px);opacity:.1}.rai .rsv{filter:blur(1.2px) drop-shadow(0 0 6px currentColor)}
+.n-th,.n-sh,.n-ua,.n-fa{animation-duration:.6s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+.n-th{animation-name:nth;transform-origin:52px 72px}.n-sh{animation-name:nsh;transform-origin:52px 92px}.n-ua{animation-name:nua;transform-origin:52px 48px}.n-fa{animation-name:nfa;transform-origin:52px 63px}
+.n-l2 .n-th,.n-l2 .n-sh{animation-delay:-.3s}.n-a1 .n-ua,.n-a1 .n-fa{animation-delay:-.3s}
+@keyframes nth{0%{transform:rotate(-40deg)}25%{transform:rotate(-5deg)}50%{transform:rotate(38deg)}75%{transform:rotate(-15deg)}100%{transform:rotate(-40deg)}}
+@keyframes nsh{0%{transform:rotate(5deg)}25%{transform:rotate(35deg)}50%{transform:rotate(18deg)}75%{transform:rotate(100deg)}100%{transform:rotate(5deg)}}
+@keyframes nua{0%{transform:rotate(50deg)}50%{transform:rotate(-45deg)}100%{transform:rotate(50deg)}}
+@keyframes nfa{0%{transform:rotate(-60deg)}50%{transform:rotate(-95deg)}100%{transform:rotate(-60deg)}}
+.n-bd{animation:nbd .3s ease-in-out infinite alternate}@keyframes nbd{to{transform:translateY(-5px)}}
+.n-cp{transform-origin:50px 46px;animation:ncp .3s ease-in-out infinite alternate}@keyframes ncp{to{transform:skewY(-9deg) scaleX(1.08)}}
+.n-sc{transform-origin:50px 46px;animation:nsc .25s ease-in-out infinite alternate}@keyframes nsc{to{transform:skewY(10deg) scaleX(1.12)}}
+.n-ring{transform-origin:52px 72px;animation:sp 3s linear infinite}
+.spd{pointer-events:none}.spd i{position:absolute;left:-30px;height:2px;background:linear-gradient(90deg,transparent,var(--c));animation:spl .5s linear infinite}
+@keyframes spl{from{transform:translateX(40px);opacity:0}30%{opacity:.9}to{transform:translateX(-110px);opacity:0}}
+.rsh{position:absolute;left:14px;bottom:-6px;width:84px;height:12px;border-radius:50%;background:radial-gradient(#000b,transparent 70%);animation:shd .3s ease-in-out infinite alternate}@keyframes shd{to{transform:scaleX(.82);opacity:.7}}
+.dst i{position:absolute;bottom:2px;left:24px;width:9px;height:9px;border-radius:50%;background:#cdb8ff66;animation:dst .5s ease-out infinite}@keyframes dst{from{transform:translate(0,0) scale(.6);opacity:.8}to{transform:translate(-46px,-14px) scale(1.6);opacity:0}}
+.rgate{transform-origin:50% 100%}.rgate b{position:absolute;inset:0;border:2px solid #8c59ff;border-radius:50%;animation:gp2 1.6s ease-out infinite;pointer-events:none}@keyframes gp2{from{transform:scale(1);opacity:.7}to{transform:scale(5);opacity:0}}
+
+/* ===== 角色圖版跑步（動畫風）===== */
+.run.im .rtrack{height:330px!important}.run.im .rrun{width:210px;height:290px;bottom:28px!important}
+.rim{position:absolute;inset:0}.rim.fl{transform:scaleX(-1)}
+.rim img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;filter:drop-shadow(0 0 8px var(--c)) drop-shadow(0 0 20px var(--c));animation:rimb .3s ease-in-out infinite alternate}
+@keyframes rimb{from{transform:rotate(6deg) translateY(0) scale(1.02,.97)}to{transform:rotate(10deg) translateY(-14px) scale(.98,1.03)}}
+.rim.fl img{animation-name:rimbf}@keyframes rimbf{from{transform:rotate(-6deg) translateY(0) scale(1.02,.97)}to{transform:rotate(-10deg) translateY(-14px) scale(.98,1.03)}}
+.rai .rim img{filter:blur(1.5px) brightness(1.7) saturate(1.5) drop-shadow(0 0 8px var(--c))}
 /* ===== 修正與更多動畫（第二輪）===== */
 .gc i{pointer-events:none}.lvp .box>*{position:relative;z-index:2}
 body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(circle at 20% 30%,#40a9ff26,transparent 40%),radial-gradient(circle at 80% 70%,#8c59ff22,transparent 40%);animation:aur 18s ease-in-out infinite alternate;pointer-events:none;z-index:0}
@@ -352,7 +380,7 @@ check();render();if(!S.gate&&!S.log.length)setTimeout(spawn,8000);dbInit();setIn
 // ===== 本地 AI 層（WebLLM，於瀏覽器內執行）。預設關閉，到「系統 AI」分頁啟用。遊戲規則仍由原程式決定，AI 只寫文字。 =====
 const MODELS={"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":"1.5B（品質較好）","Qwen2.5-0.5B-Instruct-q4f16_1-MLC":"0.5B（較省記憶體）"};
 const SYS="你是《我獨自升級》風格的「系統」AI，服務一位正在提升自己的玩家。語氣冷靜、簡短、帶熱血，像動漫系統提示。一律繁體中文。只能使用我提供的數據，不可編造數值。";
-const VER="2026-11-27 d";
+const VER="2026-11-28 a";
 const A=()=>S.ai=S.ai||{on:0,model:Object.keys(MODELS)[0],sh:[]};
 let eng,st="",q=Promise.resolve();
 const run=f=>q=q.then(async()=>{try{await f()}catch(e){st="";paint();toast("AI 錯誤："+e.message)}});
@@ -438,10 +466,10 @@ function week(){return run(async()=>{const a=A(),H=(S.hist||[]).filter(h=>h.ts>D
  a.wk=await ask(`請寫每週回顧。過去 7 天數據：\n${ks.map(k=>`${I[k]}：完成 ${n[k]} 次`).join("\n")}\n目前 HP ${S.hp}/10。真實指標（近 7 天）：${metricLine()}。完全沒動的項目：${stuck}。\n規則：以「【週報】」開頭，先一句總評，再針對卡關項目各給一個具體小行動，150 字內。`);a.wkDay=ds(Date.now());save();render()})}
 function view(m){const a=A();m.innerHTML=`<h3>系統 AI　<span style="color:var(--mu);font-weight:400">本地推論・資料不離開手機</span></h3>
 <div class="box" style="margin-bottom:12px"><b>${a.on?"✅ 已啟用":"尚未啟用"}</b><p style="color:var(--mu);font-size:12px">啟用後第一次使用時會下載模型（數百 MB，請連 Wi-Fi），之後存在手機中可離線使用。需要 iOS 26 以上的 Safari。</p><select id="aim">${Object.entries(MODELS).map(([k,v])=>`<option value="${k}"${k==a.model?" selected":""}>${v}</option>`).join("")}</select> <button class="go" id="aion">${a.on?"關閉 AI":"啟用 AI"}</button><div style="font-size:11px;color:var(--mu);margin-top:6px">介面版本：${VER}</div></div>
-<div class="box" style="margin-bottom:12px"><h3>系統顧問 ADVISOR</h3><input id="aq" placeholder="例如：今天該先做什麼？" style="width:100%;margin-bottom:8px"><button class="go" id="aqb" ${a.on?"":"disabled"}>詢問系統</button>${a.qa?`<div style="margin-top:8px">${tw(a.qa)}</div>`:""}</div><div class="box"><h3>今日早報</h3>${a.dgDay==ds(Date.now())&&a.dg?tw(a.dg):"尚未生成"}<br><button id="aibr" ${a.on?"":"disabled"}>生成今日早報</button></div><div class="box" style="margin-top:12px"><h3>捷徑串聯 SHORTCUTS</h3><input id="scn" value="${qe(a.scn||"成長系統")}" placeholder="捷徑名稱" style="width:100%"><button class="go" id="scs">傳送今日早報到捷徑</button><div style="font-size:12px;color:var(--mu);margin-top:8px;word-break:break-all">在「捷徑」App 用「打開 URL」呼叫：<br>${location.origin+location.pathname}<br>?a=sudden　突發任務<br>?a=brief&send=1　生成早報並傳給捷徑<br>?a=done&t=關鍵字　完成任務<br>?a=add&t=名稱&c=read&xp=15　新增任務</div></div>`;
+<div class="box" style="margin-bottom:12px"><h3>系統顧問 ADVISOR</h3><input id="aq" placeholder="例如：今天該先做什麼？" style="width:100%;margin-bottom:8px"><button class="go" id="aqb" ${a.on?"":"disabled"}>詢問系統</button>${a.qa?`<div style="margin-top:8px">${tw(a.qa)}</div>`:""}</div><div class="box"><h3>今日早報</h3>${a.dgDay==ds(Date.now())&&a.dg?tw(a.dg):"尚未生成"}<br><button id="aibr" ${a.on?"":"disabled"}>生成今日早報</button></div><div class="box" style="margin-top:12px"><h3>跑步角色圖</h3><div style="font-size:12px;color:var(--mu);margin-bottom:8px">上傳透明背景的全身 PNG（角色朝右、全身入鏡）。一次選多張＝逐格跑步動畫（每張尺寸要相同）。沒有透明背景但背景是單色時，會自動去背。</div><select id="rst" style="width:100%"><option value="all">全部階段共用</option>${STG.map((n,i)=>`<option value="${i}">${n}</option>`).join("")}</select><div id="rpv" style="margin:8px 0;overflow-x:auto;white-space:nowrap"></div><input id="rfi" type="file" accept="image/*" multiple hidden><button class="go" id="rup">上傳圖片</button> <button id="rdel">刪除</button> <button id="rprev">預覽動畫</button><label style="display:block;margin-top:8px;font-size:13px"><input id="rfl" type="checkbox" ${FLIP?"checked":""} style="width:auto;margin:0 6px 0 0">角色原圖朝左（水平翻轉）</label><div id="rinfo" style="font-size:12px;color:var(--mu);margin-top:6px"></div></div><div class="box" style="margin-top:12px"><h3>捷徑串聯 SHORTCUTS</h3><input id="scn" value="${qe(a.scn||"成長系統")}" placeholder="捷徑名稱" style="width:100%"><button class="go" id="scs">傳送今日早報到捷徑</button><div style="font-size:12px;color:var(--mu);margin-top:8px;word-break:break-all">在「捷徑」App 用「打開 URL」呼叫：<br>${location.origin+location.pathname}<br>?a=sudden　突發任務<br>?a=brief&send=1　生成早報並傳給捷徑<br>?a=done&t=關鍵字　完成任務<br>?a=add&t=名稱&c=read&xp=15　新增任務</div></div>`;
  m.querySelector("#aim").onchange=e=>{a.model=e.target.value;eng=null;save()};
  m.querySelector("#aion").onclick=()=>{a.on=a.on?0:1;save();render()};
- m.querySelector("#aibr").onclick=brief;m.querySelector("#scn").onchange=e=>{a.scn=e.target.value;save()};m.querySelector("#scs").onclick=()=>sendSC(a.dg||"");m.querySelector("#aqb").onclick=()=>{const q=m.querySelector("#aq").value.trim();if(q)advise(q)}}
+ m.querySelector("#aibr").onclick=brief;m.querySelector("#scn").onchange=e=>{a.scn=e.target.value;save()};m.querySelector("#scs").onclick=()=>sendSC(a.dg||"");rimgSetup(m);m.querySelector("#aqb").onclick=()=>{const q=m.querySelector("#aq").value.trim();if(q)advise(q)}}
 const qc=t=>{const k=t.tmp?["u","召喚任務"]:t.ty=="副本"?["v","副本任務"]:["","每日任務"],dn=t.st=="完成";
  return `<div class="qc ${k[0]} ${dn?"dn":""}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${k[1]} 】</span><span class="qk">#${t.id}　${t.tmp?({普通:"★",稀有:"★★",傳說:"★★★"}[t.pri]||t.pri):t.pri}</span></div><b>${cn(t.cat)[1]} ${t.core?"❤ "+esc(t.title)+cueTxt(t):eas(t.title)}</b>${t.hint?`<div class="hint">💡 ${esc(t.hint)}</div>`:""}${t.bonus&&!t.bonusDone?`<div class="hint">🎁 完成獎勵：${bonTxt(t.bonus)}</div>`:""}<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><small style="color:var(--mu)">${DS[t.dr]}｜${dueTxt(t)}｜<span style="color:var(--gd)">+${Math.round(t.xp*(t.core&&!t.mlx?1.5:1)*sc())} XP${t.core?" ⭐主線":""}</span></small><span>${dn?"":`${t.ty=="副本"?`<select data-s="${t.id}">${["新建","進行中"].map(o=>`<option${o==t.st?" selected":""}>${o}</option>`).join("")}</select> `:""}<button data-hint="${t.id}">💡</button> <button class="go" data-dn="${t.id}">完成</button>`}</span></div></div>`};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dn]");if(b){burst(e.clientX,e.clientY,"#73deff");done(+b.dataset.dn)}});
@@ -559,26 +587,66 @@ function closeOffer(){clearInterval(ofTimer);if(ofEl){ofEl.remove();ofEl=null}}
 function declineGate(timeout){const g=gs(),test=g.pend&&g.pend.test;g.pend=null;
  if(!test){g.dec=(g.dec||0)+1;g.cd=Date.now()+8*36e5;g.next=qAdj(Math.max(g.next||0,g.cd)+rnd(30,120)*6e4)}
  save();toast(test?"測試結束":timeout?"召喚門消失了，8 小時後才會再出現":"召喚門關閉了，8 小時後才會再出現");render()}
+// ===== 跑步角色圖：上傳透明背景 PNG（可多張＝逐格動畫），存在手機的 IndexedDB =====
+const PAL=['#7f93bd','#6fb0d8','#4fd2ff','#4f8cff','#8a5cff','#4fd2ff','#a070ff','#c06bff'],RI={};let FLIP=localStorage.getItem("sg_runflip")=="1",RFR=null,RFi=0;
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("sg_run",1);r.onupgradeneeded=()=>r.result.createObjectStore("i");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function idbSet(k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction("i","readwrite"),o=t.objectStore("i");v==null?o.delete(k):o.put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function idbLoad(){try{const d=await idb();await new Promise(res=>{const q=d.transaction("i").objectStore("i").openCursor();q.onsuccess=()=>{const c=q.result;if(c){RI[c.key]=c.value;c.continue()}else res()};q.onerror=res})}catch(e){}}
+function frames(sg){for(let k=sg;k>=0;k--)if(RI[k]&&RI[k].length)return RI[k];return RI.all&&RI.all.length?RI.all:null}
+function rmBg(c){const x=c.getContext("2d"),W=c.width,H=c.height,im=x.getImageData(0,0,W,H),d=im.data;let tr=0;for(let i=3;i<d.length;i+=4)if(d[i]<250)tr++;if(tr>W*H*.01)return;
+ const px=(X,Y)=>(Y*W+X)*4,cs=[[0,0],[W-1,0],[0,H-1],[W-1,H-1]].map(([a,b])=>[d[px(a,b)],d[px(a,b)+1],d[px(a,b)+2]]),ref=[0,1,2].map(k=>cs.reduce((a,v)=>a+v[k],0)/4);
+ const near=i=>Math.abs(d[i]-ref[0])+Math.abs(d[i+1]-ref[1])+Math.abs(d[i+2]-ref[2])<90,seen=new Uint8Array(W*H),st=[];
+ const push=(X,Y)=>{if(X<0||Y<0||X>=W||Y>=H)return;const q=Y*W+X;if(seen[q]||!near(q*4))return;seen[q]=1;st.push(q)};
+ for(let X=0;X<W;X++){push(X,0);push(X,H-1)}for(let Y=0;Y<H;Y++){push(0,Y);push(W-1,Y)}
+ while(st.length){const q=st.pop(),X=q%W,Y=(q-X)/W;d[q*4+3]=0;push(X+1,Y);push(X-1,Y);push(X,Y+1);push(X,Y-1)}
+ x.putImageData(im,0,0)}
+async function procImgs(files){const ims=await Promise.all([...files].map(f=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(Error("無法讀取圖片"));im.src=URL.createObjectURL(f)})));
+ const cs=ims.map(im=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c});
+ cs.forEach(rmBg);let x0=1e9,y0=1e9,x1=-1,y1=-1;
+ cs.forEach(c=>{const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data,w=c.width;for(let y=0;y<c.height;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}});
+ if(x1<0)throw Error("找不到角色（圖片全透明）");
+ const bw=x1-x0+1,bh=y1-y0+1,k=Math.min(1,520/bh);
+ return cs.map(c=>{const o=document.createElement("canvas");o.width=Math.max(1,Math.round(bw*k));o.height=Math.max(1,Math.round(bh*k));o.getContext("2d").drawImage(c,x0,y0,bw,bh,0,0,o.width,o.height);return o.toDataURL("image/png")})}
+function imgRunner(fr,sg){RFR=fr;RFi=0;const c=PAL[sg],sp=[...Array(6)].map((_,i)=>`<i style="top:${12+i*15}%;width:${40+i*9}px;animation-delay:${-i*.11}s"></i>`).join(""),dt=[0,1,2,3].map(i=>`<i style="animation-delay:${-i*.13}s"></i>`).join(""),im=`<div class="rim${FLIP?" fl":""}"><img class="rf" src="${fr[0]}" alt=""></div>`;
+ return `<div class="rfx" style="--c:${c}"><div class="spd">${sp}</div><i class="rsh"></i><div class="dst">${dt}</div><div class="rai a3">${im}</div><div class="rai a2">${im}</div><div class="rai a1">${im}</div><div class="rmn">${im}</div></div>`}
+function rimgSetup(m){const sel=m.querySelector("#rst"),fi=m.querySelector("#rfi"),pv=m.querySelector("#rpv"),info=m.querySelector("#rinfo");
+ const show=()=>{const f=RI[sel.value]||[];pv.innerHTML=f.length?f.map(u=>`<img src="${u}" style="height:70px;margin-right:6px;background:#1a2238">`).join(""):'<span style="color:var(--mu)">尚未設定</span>';info.textContent="已設定："+(Object.keys(RI).filter(k=>RI[k]&&RI[k].length).map(k=>(k=="all"?"全部共用":STG[k])+"（"+RI[k].length+" 格）").join("、")||"無")};show();
+ sel.onchange=show;m.querySelector("#rup").onclick=()=>fi.click();
+ fi.onchange=async()=>{const fs=[...fi.files].slice(0,8);fi.value="";if(!fs.length)return;try{toast("處理圖片中…");const out=await procImgs(fs);RI[sel.value]=out;await idbSet(sel.value,out);toast("✅ 已儲存 "+out.length+" 格");show()}catch(e){toast("圖片處理失敗："+e.message)}};
+ m.querySelector("#rdel").onclick=async()=>{delete RI[sel.value];await idbSet(sel.value,null);show();toast("已刪除")};
+ m.querySelector("#rfl").onchange=e=>{FLIP=e.target.checked;localStorage.setItem("sg_runflip",FLIP?"1":"0")};
+ m.querySelector("#rprev").onclick=()=>{if(rsc)return;const R=runScene();R.finish().then(()=>R.clear())}}
+idbLoad();
+setInterval(()=>{if(!RFR||RFR.length<2)return;RFi=(RFi+1)%RFR.length;document.querySelectorAll("img.rf").forEach(i=>i.src=RFR[RFi])},110);
 let rsc=null;
-function runnerSVG(s){const c=['#7f93bd','#6fb0d8','#4fd2ff','#4f8cff','#8a5cff','#4fd2ff','#a070ff','#c06bff'][s],k=`stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"`;
- let o=`<svg viewBox="0 0 90 110" class="rsv" style="color:${c}">`;
- if(s>=2)o+=`<ellipse class="raura" cx="45" cy="58" rx="${20+s*2}" ry="${34+s*2}" fill="${c}" opacity=".2"/>`;
- if(s==7)o+=`<g class="rmist"><circle cx="6" cy="70" r="12" fill="#2b1646" opacity=".7"/><circle cx="-8" cy="84" r="16" fill="#2b1646" opacity=".5"/><circle cx="14" cy="94" r="10" fill="#2b1646" opacity=".6"/></g>`;
- if(s>=4)o+=`<path class="rcape" d="M42 42 Q${24-s} 54 ${14-s*1.5} 80 Q30 68 44 58 Z" fill="${c}" opacity=".55"/>`;
- o+=`<g class="rb"><g class="lg l1" ${k}><line x1="45" y1="62" x2="45" y2="94"/></g><g class="lg l2" ${k}><line x1="45" y1="62" x2="45" y2="94"/></g><g transform="rotate(12 45 62)"><line x1="45" y1="42" x2="45" y2="62" ${k}/>`;
- o+=`<g class="ar a1" ${k}><line x1="45" y1="42" x2="45" y2="64"/></g><g class="ar a2" ${k}><line x1="45" y1="42" x2="45" y2="64"/>${s>=1?`<line x1="45" y1="64" x2="${s>=4?64:57}" y2="${s>=4?44:52}" stroke="${s>=2?"#ffffff":c}" stroke-width="${s>=4?4:3}"/>`:""}</g>`;
- if(s>=3)o+=`<rect x="38" y="38" width="14" height="6" rx="3" fill="${c}"/>`;
- o+=`<circle cx="45" cy="28" r="9" fill="#0b1020" stroke="${c}" stroke-width="4"/>`;
- if(s==7)o+=`<circle cx="49" cy="27" r="2" fill="#ff4d6d"/><circle cx="43" cy="27" r="2" fill="#ff4d6d"/>`;
- if(s>=6)o+=`<path d="M36 16 L40 7 L45 14 L50 7 L54 16 Z" fill="#ffc74d"/>`;
- else if(s==5)o+=`<ellipse cx="45" cy="13" rx="11" ry="3" fill="none" stroke="${c}" stroke-width="2"/>`;
- return o+`</g></g></svg>`}
-function runScene(){const sg=stageOf(lvOf(S.xp)[0]),o=document.createElement("div");o.className="run";
- o.innerHTML=`<div class="rt"><b>進入召喚門</b><span id="rcap">穿越中…</span></div><div class="rtrack"><div class="rground"></div><div class="rrun" id="rrun">${runnerSVG(sg)}</div><div class="rgate"><i></i><i></i><i></i></div></div><div class="rpct"><b id="rp">0%</b><div class="bar" style="--c:#8c59ff"><i id="rbar"></i></div></div><div class="fog" id="fog"><i></i><i></i><i></i><i></i><i></i></div>`;
+function runnerSVG(s,uid){const C=['#7f93bd','#6fb0d8','#4fd2ff','#4f8cff','#8a5cff','#4fd2ff','#a070ff','#c06bff'][s],D='#0b1020',im=imgFor(s);
+ const L=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C}" stroke-width="${w+3}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${D}" stroke-width="${w}" stroke-linecap="round"/>`;
+ const leg=n=>`<g class="n-l${n}"><g class="n-th">${L(52,74,52,93,12)}<g class="n-sh">${L(52,93,52,112,9)}<path d="M47 110 L63 112 L66 119 L45 119 Z" fill="${D}" stroke="${C}" stroke-width="2"/></g></g></g>`;
+ const arm=n=>`<g class="n-a${n}"><g class="n-ua">${L(52,49,52,64,9)}<g class="n-fa">${L(52,64,52,78,7)}<circle cx="52" cy="80" r="4" fill="${C}"/>${s>=1&&n==1?`<path d="M52 80 L${s>=4?64:58} ${s>=4?108:96}" stroke="${C}" stroke-width="6" stroke-linecap="round" opacity=".5"/><path d="M52 80 L${s>=4?64:58} ${s>=4?108:96}" stroke="#fff" stroke-width="${s>=4?3.4:2.6}" stroke-linecap="round"/>`:""}</g></g></g>`;
+ let o=`<svg viewBox="0 0 120 140" class="rsv" style="color:${C}">`;
+ if(s>=2)o+=`<ellipse class="raura" cx="52" cy="72" rx="${28+s*2}" ry="${52+s*2}" fill="${C}" opacity=".16"/>`;
+ if(s>=5)o+=`<circle class="n-ring" cx="52" cy="72" r="${48+s}" fill="none" stroke="${C}" stroke-width="1.6" stroke-dasharray="6 8" opacity=".6"/>`;
+ if(s==7)o+=`<g class="rmist"><circle cx="0" cy="92" r="17" fill="#2b1646" opacity=".7"/><circle cx="-18" cy="104" r="21" fill="#2b1646" opacity=".5"/><circle cx="14" cy="114" r="14" fill="#2b1646" opacity=".6"/></g>`;
+ o+=`<g class="n-bd">`;
+ if(s>=4)o+=`<path class="n-cp" d="M48 46 Q${28-s*2} 58 ${4-s*3} 100 Q26 86 52 72 Z" fill="${C}" opacity=".5"/>`;
+ o+=leg(2)+arm(2);
+ o+=`<g transform="rotate(14 52 72)"><path d="M38 45 L66 45 L60 76 L45 76 Z" fill="${D}" stroke="${C}" stroke-width="2.4" stroke-linejoin="round"/><path d="M52 50 L52 72" stroke="${C}" stroke-width="1.6" opacity=".9"/><path d="M42 53 L62 53 M45 62 L59 62" stroke="${C}" stroke-width="1.2" opacity=".6"/><rect x="44" y="72" width="16" height="5" rx="2" fill="${C}" opacity=".85"/>${s>=3?`<path d="M34 44 L48 40 L50 50 L36 52 Z" fill="${C}" opacity=".9"/><path d="M56 40 L70 44 L68 52 L54 50 Z" fill="${C}" opacity=".6"/>`:""}`;
+ o+=`<path class="n-sc" d="M48 44 Q26 38 6 54 Q28 58 46 51 Z" fill="${C}" opacity=".9"/>`;
+ if(s>=2)o+=`<path class="n-sc" d="M46 24 Q22 14 4 30 Q26 32 44 33 Z" fill="${C}" opacity=".75"/>`;
+ if(im){o+=`<defs><clipPath id="hc${uid}"><circle cx="55" cy="31" r="13"/></clipPath></defs><image href="${im}" x="42" y="18" width="26" height="26" preserveAspectRatio="xMidYMin slice" clip-path="url(#hc${uid})"/><circle cx="55" cy="31" r="13" fill="none" stroke="${C}" stroke-width="2.6"/>`}
+ else{o+=`<circle cx="55" cy="31" r="13" fill="${D}" stroke="${C}" stroke-width="2.6"/><path d="M52 28 L69 26 L69 34 L52 35 Z" fill="#fff" opacity=".95"/><path d="M52 28 L69 26 L69 34 L52 35 Z" fill="${s==7?"#ff4d6d":C}" opacity=".55"/>${s>=4?`<path d="M47 20 L42 3 L53 16 Z" fill="${C}"/><path d="M62 19 L70 3 L67 20 Z" fill="${C}"/>`:""}`}
+ if(s>=6)o+=`<path d="M43 17 L48 3 L55 13 L62 3 L68 17 Z" fill="#ffc74d" stroke="#fff3" stroke-width="1"/>`;else if(s==5)o+=`<ellipse cx="55" cy="12" rx="16" ry="4" fill="none" stroke="${C}" stroke-width="2.4"/>`;
+ o+=`</g>`+leg(1)+arm(1)+`</g></svg>`;return o}
+function runnerHTML(sg){const FR=frames(sg);if(FR)return imgRunner(FR,sg);const im=(S.imgs||{})[sg]&&0;let x="";
+ const c=['#7f93bd','#6fb0d8','#4fd2ff','#4f8cff','#8a5cff','#4fd2ff','#a070ff','#c06bff'][sg];
+ const sp=[...Array(6)].map((_,i)=>`<i style="top:${12+i*15}%;width:${40+i*9}px;animation-delay:${-i*.11}s"></i>`).join(""),dt=[0,1,2,3].map(i=>`<i style="animation-delay:${-i*.13}s"></i>`).join("");
+ return `<div class="rfx" style="--c:${c}"><div class="spd">${sp}</div><i class="rsh"></i><div class="dst">${dt}</div><div class="rai a3">${runnerSVG(sg,"c")}</div><div class="rai a2">${runnerSVG(sg,"b")}</div><div class="rai a1">${runnerSVG(sg,"a")}</div><div class="rmn">${runnerSVG(sg,"m")}</div></div>`}
+function runScene(){const sg=stageOf(lvOf(S.xp)[0]),o=document.createElement("div");o.className="run"+(frames(sg)?" im":"");
+ o.innerHTML=`<div class="rt"><b>進入召喚門</b><span id="rcap">穿越中…</span></div><div class="rtrack"><div class="rground"></div><div class="rrun" id="rrun">${runnerHTML(sg)}</div><div class="rgate"><b></b><b style="animation-delay:-.5s"></b><b style="animation-delay:-1s"></b><i></i><i></i><i></i></div></div><div class="rpct"><b id="rp">0%</b><div class="bar" style="--c:#8c59ff"><i id="rbar"></i></div></div><div class="fog" id="fog"><i></i><i></i><i></i><i></i><i></i></div>`;
  document.body.appendChild(o);document.body.classList.add("lite");const t0=Date.now(),sleep=ms=>new Promise(r=>setTimeout(r,ms));let pct=0,fin=0,res;const done=new Promise(r=>res=r);
  const iv=setInterval(()=>{const t=(Date.now()-t0)/1000;
   if(!fin)pct=Math.max(pct,t<4.5?90*(1-Math.exp(-t/2)):80.5+Math.min(18,(t-4.5)*.4));else pct=Math.min(100,pct+(100-pct)*.2+.8);
-  o.querySelector("#rp").textContent=Math.floor(pct)+"%";o.querySelector("#rbar").style.width=pct+"%";o.querySelector("#rrun").style.left=(4+pct*.7)+"%";o.querySelector("#rcap").textContent=st||"穿越中…";
+  o.querySelector("#rp").textContent=Math.floor(pct)+"%";o.querySelector("#rbar").style.width=pct+"%";o.querySelector("#rrun").style.left=(pct*.5)+"%";const gt=o.querySelector(".rgate");gt.style.transform="scale("+(.75+pct*.006)+")";gt.style.filter="brightness("+(1+pct*.012)+")";o.querySelector("#rcap").textContent=st||"穿越中…";
   if(fin&&pct>=100){clearInterval(iv);res()}},50);
  return rsc={o,
   finish:async()=>{const w=4500-(Date.now()-t0);if(w>0)await sleep(w);fin=1;await done;o.classList.add("enter");await sleep(700);o.querySelector("#fog").classList.add("on");await sleep(1100)},
