@@ -156,6 +156,18 @@ button:disabled{opacity:.4;filter:grayscale(.6);box-shadow:none!important}
 @keyframes rimb{from{transform:rotate(6deg) translateY(0) scale(1.02,.97)}to{transform:rotate(10deg) translateY(-14px) scale(.98,1.03)}}
 .rim.fl img{animation-name:rimbf}@keyframes rimbf{from{transform:rotate(-6deg) translateY(0) scale(1.02,.97)}to{transform:rotate(-10deg) translateY(-14px) scale(.98,1.03)}}
 .rai .rim img{filter:blur(1.5px) brightness(1.7) saturate(1.5) drop-shadow(0 0 8px var(--c))}
+
+/* ===== 依領域設計的任務卡背景 ===== */
+.qc::before{content:attr(data-i);position:absolute;right:10px;top:2px;font-size:56px;opacity:.13;pointer-events:none;line-height:1.1}
+.qc.c-read{background:repeating-linear-gradient(0deg,transparent 0 21px,rgba(255,220,150,.07) 21px 22px),linear-gradient(135deg,#0f1530e6,#2a1f12cc)}
+.qc.c-fit{background:repeating-linear-gradient(115deg,transparent 0 14px,rgba(255,90,60,.09) 14px 20px),linear-gradient(135deg,#0f1020e6,#3a1214cc)}
+.qc.c-pod{background:repeating-linear-gradient(90deg,rgba(190,110,255,.16) 0 3px,transparent 3px 9px) bottom/100% 40% no-repeat,linear-gradient(135deg,#0f1030e6,#2a123fcc)}
+.qc.c-med{background:repeating-radial-gradient(circle at 85% 50%,transparent 0 16px,rgba(110,220,230,.1) 16px 18px),linear-gradient(135deg,#0a1a24e6,#0d2c33cc)}
+.qc.c-lang{background:radial-gradient(circle at 90% 20%,rgba(80,230,180,.18) 0 24px,transparent 25px),linear-gradient(135deg,#0a1a2ee6,#0c3040cc)}
+.qc.c-rel{background:radial-gradient(circle at 92% 30%,rgba(255,130,170,.22),transparent 45%),linear-gradient(135deg,#1a1024e6,#3a1530cc)}
+.qc.c-self{background:radial-gradient(circle at 90% 80%,rgba(255,170,60,.24),transparent 45%),linear-gradient(135deg,#1a1210e6,#3a2008cc)}
+.qc.c-trip{background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(255,255,255,.14) 10px 14px) 0 82%/100% 2px no-repeat,linear-gradient(135deg,#0a1a3ae6,#3a2a4acc)}
+.qc.c-nofap{background:repeating-linear-gradient(45deg,transparent 0 12px,rgba(170,190,220,.07) 12px 14px),linear-gradient(135deg,#0c1420e6,#1c2838cc)}
 /* ===== 修正與更多動畫（第二輪）===== */
 .gc i{pointer-events:none}.lvp .box>*{position:relative;z-index:2}
 body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(circle at 20% 30%,#40a9ff26,transparent 40%),radial-gradient(circle at 80% 70%,#8c59ff22,transparent 40%);animation:aur 18s ease-in-out infinite alternate;pointer-events:none;z-index:0}
@@ -380,7 +392,7 @@ check();render();if(!S.gate&&!S.log.length)setTimeout(spawn,8000);dbInit();setIn
 // ===== 本地 AI 層（WebLLM，於瀏覽器內執行）。預設關閉，到「系統 AI」分頁啟用。遊戲規則仍由原程式決定，AI 只寫文字。 =====
 const MODELS={"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":"1.5B（品質較好）","Qwen2.5-0.5B-Instruct-q4f16_1-MLC":"0.5B（較省記憶體）"};
 const SYS="你是《我獨自升級》風格的「系統」AI，服務一位正在提升自己的玩家。語氣冷靜、簡短、帶熱血，像動漫系統提示。一律繁體中文。只能使用我提供的數據，不可編造數值。";
-const VER="2026-11-28 a";
+const VER="2026-11-28 b";
 const A=()=>S.ai=S.ai||{on:0,model:Object.keys(MODELS)[0],sh:[]};
 let eng,st="",q=Promise.resolve();
 const run=f=>q=q.then(async()=>{try{await f()}catch(e){st="";paint();toast("AI 錯誤："+e.message)}});
@@ -471,7 +483,7 @@ function view(m){const a=A();m.innerHTML=`<h3>系統 AI　<span style="color:var
  m.querySelector("#aion").onclick=()=>{a.on=a.on?0:1;save();render()};
  m.querySelector("#aibr").onclick=brief;m.querySelector("#scn").onchange=e=>{a.scn=e.target.value;save()};m.querySelector("#scs").onclick=()=>sendSC(a.dg||"");rimgSetup(m);m.querySelector("#aqb").onclick=()=>{const q=m.querySelector("#aq").value.trim();if(q)advise(q)}}
 const qc=t=>{const k=t.tmp?["u","召喚任務"]:t.ty=="副本"?["v","副本任務"]:["","每日任務"],dn=t.st=="完成";
- return `<div class="qc ${k[0]} ${dn?"dn":""}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${k[1]} 】</span><span class="qk">#${t.id}　${t.tmp?({普通:"★",稀有:"★★",傳說:"★★★"}[t.pri]||t.pri):t.pri}</span></div><b>${cn(t.cat)[1]} ${t.core?"❤ "+esc(t.title)+cueTxt(t):eas(t.title)}</b>${t.hint?`<div class="hint">💡 ${esc(t.hint)}</div>`:""}${t.bonus&&!t.bonusDone?`<div class="hint">🎁 完成獎勵：${bonTxt(t.bonus)}</div>`:""}<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><small style="color:var(--mu)">${DS[t.dr]}｜${dueTxt(t)}｜<span style="color:var(--gd)">+${Math.round(t.xp*(t.core&&!t.mlx?1.5:1)*sc())} XP${t.core?" ⭐主線":""}</span></small><span>${dn?"":`${t.ty=="副本"?`<select data-s="${t.id}">${["新建","進行中"].map(o=>`<option${o==t.st?" selected":""}>${o}</option>`).join("")}</select> `:""}<button data-hint="${t.id}">💡</button> <button class="go" data-dn="${t.id}">完成</button>`}</span></div></div>`};
+ return `<div class="qc ${k[0]} ${dn?"dn":""} c-${t.cat}" data-i="${cn(t.cat)[1]}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${k[1]} 】</span><span class="qk">#${t.id}　${t.tmp?({普通:"★",稀有:"★★",傳說:"★★★"}[t.pri]||t.pri):t.pri}</span></div><b>${cn(t.cat)[1]} ${t.core?"❤ "+esc(t.title)+cueTxt(t):eas(t.title)}</b>${t.hint?`<div class="hint">💡 ${esc(t.hint)}</div>`:""}${t.bonus&&!t.bonusDone?`<div class="hint">🎁 完成獎勵：${bonTxt(t.bonus)}</div>`:""}${unitLine(t)}<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><small style="color:var(--mu)">${DS[t.dr]}｜${dueTxt(t)}｜<span style="color:var(--gd)">+${Math.round(t.xp*(t.core&&!t.mlx?1.5:1)*sc())} XP${t.core?" ⭐主線":""}</span></small><span>${unitBtn(t)}${dn?"":`${t.ty=="副本"?`<select data-s="${t.id}">${["新建","進行中"].map(o=>`<option${o==t.st?" selected":""}>${o}</option>`).join("")}</select> `:""}<button data-hint="${t.id}">💡</button> <button class="go" data-dn="${t.id}">完成</button>`}</span></div></div>`};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dn]");if(b){burst(e.clientX,e.clientY,"#73deff");done(+b.dataset.dn)}});
 function cards(m){const w=m.querySelector(".scroll");if(!w)return;w.innerHTML=S.tasks.filter(t=>cat=="all"||t.cat==cat).sort((a,b)=>(a.st=="完成")-(b.st=="完成")||a.due-b.due).map(qc).join("")}
 function gateView(m){const a=A(),g=gs(),o=S.tasks.filter(t=>t.tmp&&t.st!="完成");
@@ -563,12 +575,21 @@ function claim(k){const g=GOALS.find(x=>x.k==k);if(!g||!prog(g).ok)return;const 
 function goalView(m){const r=rcState();
  m.innerHTML=`<h3>主線目標</h3><div class="box" style="margin-bottom:12px"><div style="font-size:12px;color:var(--mu)">每日任務是小步伐，累積到目標就能挑戰 Boss，擊破可獲得 200 XP 與暗影士兵。每日主線任務經驗 ×1.5；隨機任務（突發＋召喚）每天只有前 ${RC} 個給經驗（今日 ${r.n}/${RC}）。</div></div>`
  +GOALS.map(g=>{const p=prog(g),b=g.b,pc=Math.min(100,p.cur/b.goal*100),sx=g.k=="nofap"?"":"";
-  return `<div class="qc ${p.ok?"v":""}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${g.n}　${PER[b.per]} 】</span><span class="qk">${p.cur} / ${b.goal} ${b.u}</span></div><b>${g.i} ${g.t}</b><div class="bar" style="--c:${p.ok?"#ffc74d":"#40a9ff"};margin-top:6px"><i style="width:${pc}%"></i></div>${b.per=="idn"?`<div class="hint">完成每日對應任務即累積連續天數</div>`:""}<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:flex-start">${(g.q||[]).map(([l,mm,v])=>`<button data-lg="${mm}|${v}">${l}</button>`).join("")}<button class="go" data-boss="${g.k}" ${p.ok?"":"disabled"} style="--a:${p.ok?"#ffc74d":"#73deff"}">⚔ 挑戰 Boss：${g.boss}</button></div></div>`}).join("")}
+  return `<div class="qc ${p.ok?"v":""} c-${g.k}" data-i="${g.i}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${g.n}　${PER[b.per]} 】</span><span class="qk">${p.cur} / ${b.goal} ${b.u}</span></div><b>${g.i} ${g.t}</b><div class="bar" style="--c:${p.ok?"#ffc74d":"#40a9ff"};margin-top:6px"><i style="width:${pc}%"></i></div>${b.per=="idn"?`<div class="hint">完成每日對應任務即累積連續天數</div>`:""}<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:flex-start">${(g.q||[]).map(([l,mm,v])=>`<button data-lg="${mm}|${v}">${l}</button>`).join("")}<button class="go" data-boss="${g.k}" ${p.ok?"":"disabled"} style="--a:${p.ok?"#ffc74d":"#73deff"}">⚔ 挑戰 Boss：${g.boss}</button></div></div>`}).join("")}
 document.addEventListener("click",e=>{const l=e.target.closest("[data-lg]");if(l){const[mm,v]=l.dataset.lg.split("|");logM(mm,+v);return}const b=e.target.closest("[data-boss]");if(b)claim(b.dataset.boss)});
 const H7=k=>(S.hist||[]).filter(h=>h.k==k&&h.ts>Date.now()-7*864e5).length,M7=mm=>LG().filter(e=>e.m==mm&&e.ts>Date.now()-7*864e5).reduce((a,e)=>a+e.v,0);
-const metrics=()=>[["閱讀頁數",M7("pages")+" 頁"],["讀完書籍",M7("book")+" 本"],["運動次數",H7("fit")+" 次"],["冥想次數",H7("med")+" 次"],["Podcast",H7("pod")+" 部"],["英文對話",M7("talk")+" 次"],["主動關心",M7("care")+" 人次"],["作品／真實的事",M7("real")+" 件"],["旅行",M7("trip")+" 次"]];
+const metrics=()=>[["閱讀頁數",M7("pages")+" 頁"],["讀完書籍",M7("book")+" 本"],["運動",H7("fit")+" 次／"+M7("fitmin")+" 分鐘"],["冥想",H7("med")+" 次／"+M7("medmin")+" 分鐘"],["Podcast",(H7("pod")+M7("podn"))+" 部"],["英文對話",M7("talk")+" 次"],["主動關心",M7("care")+" 人次"],["作品／真實的事",M7("real")+" 件"],["旅行",M7("trip")+" 次"]];
 const metricLine=()=>metrics().map(x=>x[0]+" "+x[1]).join("、");
 const metricsBox=()=>`<div class="box" style="margin-bottom:12px"><h3>真實指標（近 7 天）</h3>${metrics().map(x=>`<div class="row" style="justify-content:space-between;font-size:13px;margin-top:4px"><span>${x[0]}</span><b style="color:var(--cy)">${x[1]}</b></div>`).join("")}</div>`;
+// ===== 每日任務的最小單位：當天投入更多時，一鍵累加 =====
+const UNIT={read:["pages",10,"頁",0],fit:["fitmin",10,"分鐘",40],pod:["podn",1,"部",1],med:["medmin",5,"分鐘",30]};
+const dayTot=m=>LG().filter(e=>e.m==m&&ds(e.ts)==ds(Date.now())).reduce((a,e)=>a+e.v,0);
+const unitBtn=t=>{const u=t.core&&UNIT[t.cat];return u?`<button data-unit="${t.cat}" title="最小單位">＋${u[1]} ${u[2]}</button> `:""};
+const unitLine=t=>{const u=t.core&&UNIT[t.cat];if(!u)return"";const n=dayTot(u[0]);return `<div class="hint">今日已記錄 ${n}${u[3]?" / "+u[3]:""} ${u[2]}${u[3]&&n>=u[3]?" ✅ 達標":""}</div>`};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-unit]");if(!b)return;const u=UNIT[b.dataset.unit],before=dayTot(u[0]);
+ LG().push({ts:Date.now(),m:u[0],v:u[1]});save();floatTxt("+"+u[1]+" "+u[2],"#73deff");
+ if(u[3]&&before<u[3]&&before+u[1]>=u[3]){burst(innerWidth/2,innerHeight*.45,"#ffc74d");toast("🎯 今日目標達標，可以按「完成」了")}render()});
+function floatTxt(t,c){const e=document.createElement("div");e.className="flx";e.style.color=c;e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1500)}
 // ===== 召喚門：系統不定時跳出，3 分鐘內決定是否進入；拒絕或逾時冷卻 8 小時 =====
 const gs=()=>{const a=A();return a.g=a.g||{next:0,cd:0,pend:null,acc:0,dec:0}};
 const rnd=(x,y)=>x+Math.floor(Math.random()*(y-x+1));
