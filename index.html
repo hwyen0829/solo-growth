@@ -399,7 +399,13 @@ check();render();if(!S.gate&&!S.log.length)setTimeout(spawn,8000);dbInit();setIn
 // ===== 本地 AI 層（WebLLM，於瀏覽器內執行）。預設關閉，到「系統 AI」分頁啟用。遊戲規則仍由原程式決定，AI 只寫文字。 =====
 const MODELS={"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":"1.5B（品質較好）","Qwen2.5-0.5B-Instruct-q4f16_1-MLC":"0.5B（較省記憶體）"};
 const SYS="你是《我獨自升級》風格的「系統」AI，服務一位正在提升自己的玩家。語氣冷靜、簡短、帶熱血，像動漫系統提示。一律繁體中文。只能使用我提供的數據，不可編造數值。";
-const VER="2026-11-29 b";
+const VER="2026-11-30 b";
+const PUBLIC_BUILD=false;   // 公用版部署時改成 true：沒有設定就先進入問卷
+const CFG=(()=>{try{return JSON.parse(localStorage.getItem("sg_config"))}catch{return null}})();
+const PUB=!!(CFG&&CFG.areas&&CFG.areas.length);
+if(PUBLIC_BUILD&&!PUB)location.replace("onboarding.html");
+const AK=t=>t.ck&&t.ck.startsWith("u_")?t.ck.slice(2):t.cat;           // 任務所屬領域（自訂習慣以 u_ 開頭）
+const IK=a=>["read","fit","pod","med"].includes(a.key)?a.key:"u_"+a.key;   // 領域對應的身分／連續天數 key
 const A=()=>S.ai=S.ai||{on:0,model:Object.keys(MODELS)[0],sh:[]};
 let eng,st="",q=Promise.resolve();
 const run=f=>q=q.then(async()=>{try{await f()}catch(e){st="";paint();toast("AI 錯誤："+e.message)}});
@@ -485,14 +491,14 @@ function week(){return run(async()=>{const a=A(),H=(S.hist||[]).filter(h=>h.ts>D
  a.wk=await ask(`請寫每週回顧。過去 7 天數據：\n${ks.map(k=>`${I[k]}：完成 ${n[k]} 次`).join("\n")}\n目前 HP ${S.hp}/10。真實指標（近 7 天）：${metricLine()}。完全沒動的項目：${stuck}。\n規則：以「【週報】」開頭，先一句總評，再針對卡關項目各給一個具體小行動，150 字內。`);a.wkDay=ds(Date.now());save();render()})}
 function view(m){const a=A();m.innerHTML=`<h3>系統 AI　<span style="color:var(--mu);font-weight:400">本地推論・資料不離開手機</span></h3>
 <div class="box" style="margin-bottom:12px"><b>${a.on?"✅ 已啟用":"尚未啟用"}</b><p style="color:var(--mu);font-size:12px">啟用後第一次使用時會下載模型（數百 MB，請連 Wi-Fi），之後存在手機中可離線使用。需要 iOS 26 以上的 Safari。</p><select id="aim">${Object.entries(MODELS).map(([k,v])=>`<option value="${k}"${k==a.model?" selected":""}>${v}</option>`).join("")}</select> <button class="go" id="aion">${a.on?"關閉 AI":"啟用 AI"}</button><div style="font-size:11px;color:var(--mu);margin-top:6px">介面版本：${VER}</div></div>
-<div class="box" style="margin-bottom:12px"><h3>系統顧問 ADVISOR</h3><input id="aq" placeholder="例如：今天該先做什麼？" style="width:100%;margin-bottom:8px"><button class="go" id="aqb" ${a.on?"":"disabled"}>詢問系統</button>${a.qa?`<div style="margin-top:8px">${tw(a.qa)}</div>`:""}</div><div class="box"><h3>今日早報</h3>${a.dgDay==ds(Date.now())&&a.dg?tw(a.dg):"尚未生成"}<br><button id="aibr" ${a.on?"":"disabled"}>生成今日早報</button></div><div class="box" style="margin-top:12px"><h3>跑步角色圖</h3><div style="font-size:12px;color:var(--mu);margin-bottom:8px">上傳透明背景的全身 PNG（角色朝右、全身入鏡）。一次選多張＝逐格跑步動畫（每張尺寸要相同）。沒有透明背景但背景是單色時，會自動去背。</div><select id="rst" style="width:100%"><option value="all">全部階段共用</option>${STG.map((n,i)=>`<option value="${i}">${n}</option>`).join("")}</select><div id="rpv" style="margin:8px 0;overflow-x:auto;white-space:nowrap"></div><input id="rfi" type="file" accept="image/*" multiple hidden><button class="go" id="rup">上傳圖片</button> <button id="rdel">刪除</button> <button id="rprev">預覽動畫</button><label style="display:block;margin-top:8px;font-size:13px"><input id="rfl" type="checkbox" ${FLIP?"checked":""} style="width:auto;margin:0 6px 0 0">角色原圖朝左（水平翻轉）</label><div id="rinfo" style="font-size:12px;color:var(--mu);margin-top:6px"></div></div><div class="box" style="margin-top:12px"><h3>捷徑串聯 SHORTCUTS</h3><input id="scn" value="${qe(a.scn||"成長系統")}" placeholder="捷徑名稱" style="width:100%"><button class="go" id="scs">傳送今日早報到捷徑</button><div style="font-size:12px;color:var(--mu);margin-top:8px;word-break:break-all">在「捷徑」App 用「打開 URL」呼叫：<br>${location.origin+location.pathname}<br>?a=sudden　突發任務<br>?a=brief&send=1　生成早報並傳給捷徑<br>?a=done&t=關鍵字　完成任務<br>?a=add&t=名稱&c=read&xp=15　新增任務</div></div>`;
+<div class="box" style="margin-bottom:12px"><h3>系統顧問 ADVISOR</h3><input id="aq" placeholder="例如：今天該先做什麼？" style="width:100%;margin-bottom:8px"><button class="go" id="aqb" ${a.on?"":"disabled"}>詢問系統</button>${a.qa?`<div style="margin-top:8px">${tw(a.qa)}</div>`:""}</div><div class="box"><h3>今日早報</h3>${a.dgDay==ds(Date.now())&&a.dg?tw(a.dg):"尚未生成"}<br><button id="aibr" ${a.on?"":"disabled"}>生成今日早報</button></div><div class="box" style="margin-top:12px"><h3>我的系統設定</h3><div style="font-size:12px;color:var(--mu);margin-bottom:8px">${PUB?"目前使用問卷產生的設定："+CFG.areas.map(a=>a.name).join("、")+"。":"目前使用內建的個人設定。"}</div><button class="go" id="onb">${PUB?"重新做問卷":"用問卷建立我的系統"}</button></div><div class="box" style="margin-top:12px"><h3>跑步角色圖</h3><div style="font-size:12px;color:var(--mu);margin-bottom:8px">上傳透明背景的全身 PNG（角色朝右、全身入鏡）。一次選多張＝逐格跑步動畫（每張尺寸要相同）。沒有透明背景但背景是單色時，會自動去背。</div><select id="rst" style="width:100%"><option value="all">全部階段共用</option>${STG.map((n,i)=>`<option value="${i}">${n}</option>`).join("")}</select><div id="rpv" style="margin:8px 0;overflow-x:auto;white-space:nowrap"></div><input id="rfi" type="file" accept="image/*" multiple hidden><button class="go" id="rup">上傳圖片</button> <button id="rdel">刪除</button> <button id="rprev">預覽動畫</button><label style="display:block;margin-top:8px;font-size:13px"><input id="rfl" type="checkbox" ${FLIP?"checked":""} style="width:auto;margin:0 6px 0 0">角色原圖朝左（水平翻轉）</label><div id="rinfo" style="font-size:12px;color:var(--mu);margin-top:6px"></div></div><div class="box" style="margin-top:12px"><h3>捷徑串聯 SHORTCUTS</h3><input id="scn" value="${qe(a.scn||"成長系統")}" placeholder="捷徑名稱" style="width:100%"><button class="go" id="scs">傳送今日早報到捷徑</button><div style="font-size:12px;color:var(--mu);margin-top:8px;word-break:break-all">在「捷徑」App 用「打開 URL」呼叫：<br>${location.origin+location.pathname}<br>?a=sudden　突發任務<br>?a=brief&send=1　生成早報並傳給捷徑<br>?a=done&t=關鍵字　完成任務<br>?a=add&t=名稱&c=read&xp=15　新增任務</div></div>`;
  m.querySelector("#aim").onchange=e=>{a.model=e.target.value;eng=null;save()};
  m.querySelector("#aion").onclick=()=>{a.on=a.on?0:1;save();render()};
- m.querySelector("#aibr").onclick=brief;m.querySelector("#scn").onchange=e=>{a.scn=e.target.value;save()};m.querySelector("#scs").onclick=()=>sendSC(a.dg||"");rimgSetup(m);m.querySelector("#aqb").onclick=()=>{const q=m.querySelector("#aq").value.trim();if(q)advise(q)}}
+ m.querySelector("#aibr").onclick=brief;m.querySelector("#scn").onchange=e=>{a.scn=e.target.value;save()};m.querySelector("#scs").onclick=()=>sendSC(a.dg||"");rimgSetup(m);m.querySelector("#onb").onclick=()=>{location.href="onboarding.html"};m.querySelector("#aqb").onclick=()=>{const q=m.querySelector("#aq").value.trim();if(q)advise(q)}}
 const qc=t=>{const k=t.tmp?["u","召喚任務"]:t.ty=="副本"?["v","副本任務"]:["","每日任務"],dn=t.st=="完成";
- return `<div class="qc ${k[0]} ${dn?"dn":""} c-${t.ck=="diary"?"diary":t.cat}" data-i="${t.ck=="diary"?"📔":cn(t.cat)[1]}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${k[1]} 】</span><span class="qk">#${t.id}　${t.tmp?({普通:"★",稀有:"★★",傳說:"★★★"}[t.pri]||t.pri):t.pri}</span></div><b>${t.zone?`<span class="qk" style="letter-spacing:1px">【${esc(t.zone)}】</span> `:""}${t.ck=="diary"?"📔":cn(t.cat)[1]} ${t.core?"❤ "+esc(t.title)+cueTxt(t):eas(t.title)}</b>${t.aff?`<div class="hint">✨ ${esc(t.aff)}</div>`:""}${t.hint?`<div class="hint">💡 ${esc(t.hint)}</div>`:""}${t.bonus&&!t.bonusDone?`<div class="hint">🎁 完成獎勵：${bonTxt(t.bonus)}</div>`:""}${unitLine(t)}<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><small style="color:var(--mu)">${DS[t.dr]}｜${dueTxt(t)}｜<span style="color:var(--gd)">+${Math.round(t.xp*(t.core&&!t.mlx?1.5:1)*sc())} XP${t.core?" ⭐主線":""}</span></small><span>${unitBtn(t)}${dn?"":`${t.ty=="副本"?`<select data-s="${t.id}">${["新建","進行中"].map(o=>`<option${o==t.st?" selected":""}>${o}</option>`).join("")}</select> `:""}<button data-hint="${t.id}">💡</button> <button class="go" data-dn="${t.id}">完成</button>`}</span></div></div>`};
+ return `<div class="qc ${k[0]} ${dn?"dn":""} c-${t.ck=="diary"?"diary":AK(t)}" data-i="${t.ck=="diary"?"📔":cn(AK(t))[1]}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${k[1]} 】</span><span class="qk">#${t.id}　${t.tmp?({普通:"★",稀有:"★★",傳說:"★★★"}[t.pri]||t.pri):t.pri}</span></div><b>${t.zone?`<span class="qk" style="letter-spacing:1px">【${esc(t.zone)}】</span> `:""}${t.ck=="diary"?"📔":cn(AK(t))[1]} ${t.core?"❤ "+esc(t.title)+cueTxt(t):eas(t.title)}</b>${t.aff?`<div class="hint">✨ ${esc(t.aff)}</div>`:""}${t.hint?`<div class="hint">💡 ${esc(t.hint)}</div>`:""}${t.bonus&&!t.bonusDone?`<div class="hint">🎁 完成獎勵：${bonTxt(t.bonus)}</div>`:""}${unitLine(t)}<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><small style="color:var(--mu)">${DS[t.dr]}｜${dueTxt(t)}｜<span style="color:var(--gd)">+${Math.round(t.xp*(t.core&&!t.mlx?1.5:1)*sc())} XP${t.core?" ⭐主線":""}</span></small><span>${unitBtn(t)}${dn?"":`${t.ty=="副本"?`<select data-s="${t.id}">${["新建","進行中"].map(o=>`<option${o==t.st?" selected":""}>${o}</option>`).join("")}</select> `:""}<button data-hint="${t.id}">💡</button> <button class="go" data-dn="${t.id}">完成</button>`}</span></div></div>`};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dn]");if(b){burst(e.clientX,e.clientY,"#73deff");done(+b.dataset.dn)}});
-function cards(m){const w=m.querySelector(".scroll");if(!w)return;w.innerHTML=S.tasks.filter(t=>cat=="all"||t.cat==cat).sort((a,b)=>(a.st=="完成")-(b.st=="完成")||a.due-b.due).map(qc).join("")}
+function cards(m){const w=m.querySelector(".scroll");if(!w)return;w.innerHTML=S.tasks.filter(t=>cat=="all"||AK(t)==cat).sort((a,b)=>(a.st=="完成")-(b.st=="完成")||a.due-b.due).map(qc).join("")}
 function gateView(m){const a=A(),g=gs(),o=S.tasks.filter(t=>t.tmp&&t.st!="完成");
  m.innerHTML=`<h3>召喚門</h3><div class="gc ${st||g.pend?"b":""}"><i></i><i></i><i></i><i></i></div><div class="box" style="margin-bottom:12px"><h3>召喚門狀態</h3><div id="gst">${gStatus()}</div><div style="color:var(--mu);font-size:12px;margin-top:6px">召喚門會在不定時自動出現（只在 App 開啟時；每天 23:00–07:00 不打擾）。出現後有 3 分鐘考慮是否進入；不論進入或拒絕（逾時視同拒絕），之後 8 小時內都不會再出現。進入一定會得到一個召喚任務，完成後還有額外獎勵（HP、經驗結晶或暗影士兵），沒有任何懲罰。</div><div style="margin-top:8px;color:var(--mu);font-size:12px">累計進入 ${g.acc||0} 次・拒絕 ${g.dec||0} 次</div></div><div class="box" style="margin-bottom:12px"><h3>最近一次召喚結果</h3>${a.gs?tw(a.gs):'<div style="color:var(--mu)">尚無紀錄</div>'}</div>${o.length?"<h3>召喚任務</h3>":""}${o.map(qc).join("")}`;
  }
@@ -502,7 +508,7 @@ function weekView(m){const a=A(),CK=CATS.map(c=>c[0]),n={};CK.forEach(k=>n[k]=0)
 const RCOL={E:"#8099bf",D:"#59d99a",C:"#40a9ff",B:"#8c59ff",A:"#ff8c40",S:"#ffc74d","國家級":"#ff5ca8","君主":"#b06bff"};
 function deco(){const r=document.getElementById("rk");if(r){const c=RCOL[r.textContent]||"#8099bf";r.style.cssText=`color:${c};text-shadow:0 0 12px ${c};font-size:${r.textContent.length>1?"15px":"34px"}`}
  const h=document.getElementById("hp");if(h){const v=Math.max(0,Math.min(10,S.hp==null?10:S.hp));h.innerHTML=`<div class="row" style="justify-content:space-between;font:12px ui-monospace,monospace"><span style="color:#ff4759">HP</span><span style="color:var(--mu)">${v} / 10</span></div><div class="bar" style="--c:#ff4759"><i style="width:${v*10}%"></i></div>`;h.querySelector(".bar").classList.toggle("low",v<=3)}
- const av=document.getElementById("av");if(av){av.classList.add("rg");av.classList.toggle("b",!!st)}const ab=document.querySelector("#alertbox .alert");if(ab&&!ab.querySelector(".ex"))ab.insertAdjacentHTML("beforeend",'<i class="ex"></i><i class="ex" style="animation-delay:1s"></i>');if(S.gate&&(S.gate.how||S.gate.need)){const bb=document.querySelector("#alertbox b");if(bb&&!document.querySelector("#alertbox .hint"))bb.insertAdjacentHTML("afterend",'<div class="hint">'+(S.gate.how?'做法：'+esc(S.gate.how)+'　':'')+(S.gate.need?'（'+esc(eas("預估 "+S.gate.need+" 分鐘"))+'｜限時 '+S.gate.lim+' 分鐘）':'')+'</div>')}const nb=document.getElementById("na");if(nb&&nb.parentElement)nb.parentElement.remove();const gb=document.getElementById("gate");if(gb){const e=ecState();gb.textContent="緊急傳送門（今日 "+e.n+"/"+EC.cap+"）"}const g=document.querySelector("#alertbox h3");if(g){const T=S.gate&&S.gate.tier!=null?TIERS[S.gate.tier]:null;g.textContent="警告："+(T?T.n:"")+"突發任務";const al=document.querySelector("#alertbox .alert");if(al&&T)al.style.setProperty("--a",T.c)}}
+ const av=document.getElementById("av");if(av){av.classList.add("rg");av.classList.toggle("b",!!st)}const ab=document.querySelector("#alertbox .alert");if(ab&&!ab.querySelector(".ex"))ab.insertAdjacentHTML("beforeend",'<i class="ex"></i><i class="ex" style="animation-delay:1s"></i>');if(S.gate&&(S.gate.how||S.gate.need)){const bb=document.querySelector("#alertbox b");if(bb&&!document.querySelector("#alertbox .hint"))bb.insertAdjacentHTML("afterend",'<div class="hint">'+(S.gate.how?'做法：'+esc(S.gate.how)+'　':'')+(S.gate.need?'（'+esc(eas("預估 "+S.gate.need+" 分鐘"))+'｜限時 '+S.gate.lim+' 分鐘）':'')+'</div>')}const nb=document.getElementById("na");if(nb&&nb.parentElement)nb.parentElement.remove();const gb=document.getElementById("gate");if(gb){const e=ecState();gb.textContent="緊急傳送門（今日 "+e.n+"/"+EC.cap+"）"}if(PUB){const sel=new Set(CFG.areas.map(a=>a.key)),cnt={};S.tasks.forEach(t=>{const k=AK(t);cnt[k]=(cnt[k]||0)+1});document.querySelectorAll("#projs .proj").forEach(e=>{const c=e.dataset.c;if(c=="all")return;const n=cnt[c]||0,sm=e.querySelector("small");if(sm)sm.textContent=n;if(!sel.has(c)&&!n)e.style.display="none"})}const g=document.querySelector("#alertbox h3");if(g){const T=S.gate&&S.gate.tier!=null?TIERS[S.gate.tier]:null;g.textContent="警告："+(T?T.n:"")+"突發任務";const al=document.querySelector("#alertbox .alert");if(al&&T)al.style.setProperty("--a",T.c)}}
 
 // ===== 更多 AI 元素 =====
 window.level=window.level||(x=>({lv:lvOf(x)[0]}));   // 修正原程式 die() 呼叫了未定義的 level()
@@ -539,7 +545,8 @@ const _r=window.render;
 const SUBS={army:["army","hard"],exp:["exp","bak"],act:["wk","ai","act"]};
 function build(t,m){tab=t;_r();if(t=="ai")view(m);else if(t=="wk"){weekView(m);m.insertAdjacentHTML("afterbegin",metricsBox())}else if(t=="goal")goalView(m);else if(t=="gate")gateView(m);else if(t=="issues"){cards(m);m.insertAdjacentHTML("afterbegin",healthBox())}else if(t=="army")m.insertAdjacentHTML("beforeend",shList())}
 const noEn=()=>document.querySelectorAll("h3").forEach(h=>{const w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=n.nodeValue.replace(/\s*\b[A-Z]{3,}(?:\s+[A-Z]{3,})*\b/g,"");if(v!==n.nodeValue)n.nodeValue=v}});
-window.render=function(){const T=tab,m=document.getElementById("main");
+function cleanTmp(){const a=A(),k=ds(Date.now());if(a.ctd==k)return;a.ctd=k;const n=S.tasks.length;S.tasks=S.tasks.filter(t=>!(t.tmp&&t.st=="完成"));if(S.tasks.length!=n)save()}   // 每天第一次畫面更新時，清掉前一天以前已完成的召喚任務
+window.render=function(){const T=tab,m=document.getElementById("main");cleanTmp();
  if(SUBS[T]){const fr=document.createDocumentFragment();SUBS[T].forEach(t=>{build(t,m);const d=document.createElement("div");d.style.marginBottom="18px";while(m.firstChild)d.appendChild(m.firstChild);fr.appendChild(d)});m.innerHTML="";m.appendChild(fr)}else build(T,m);
  tab=T;fxCheck();document.querySelector(".wrap").classList.toggle("ni",T!="issues");document.getElementById("alertbox").style.display=T=="issues"?"":"none";
  deco();paint();noEn();twAll(m)};
@@ -560,7 +567,7 @@ const RC=3;
 function rcState(){const a=A(),d=ds(Date.now());return a.rc=a.rc&&a.rc.d==d?a.rc:{d,n:0}}
 function wound(){return Math.max(0,(A().wd||0)-Date.now())}
 const LG=()=>A().lg=A().lg||[];
-const GOALS=[
+const GOALS_L=[
  {k:"read",n:"閱讀",i:"📖",t:"每月讀完 1 本書",q:[["+10 頁","pages",10],["+30 頁","pages",30],["✔ 讀完一本書","book",1]],b:{m:"book",per:"month",goal:1,u:"本"},boss:"書之守門者"},
  {k:"nofap",n:"NOFAP",i:"🛡",t:"連續完成 1 個月",b:{per:"idn",goal:30,u:"天"},boss:"意志之塔"},
  {k:"fit",n:"運動",i:"💪",t:"連續運動，每天 40 分鐘",b:{per:"idn",goal:30,u:"天"},boss:"鋼鐵巨像"},
@@ -570,9 +577,17 @@ const GOALS=[
  {k:"rel",n:"關係",i:"🤝",t:"主動關心，增加與人的連結",q:[["+1 人主動關心","care",1]],b:{m:"care",per:"month",goal:10,u:"人次"},boss:"孤島之主"},
  {k:"self",n:"真實的事",i:"🔥",t:"想做的事，行動最重要",q:[["+1 次行動","act",1],["✔ 完成一件作品／事","real",1]],b:{m:"real",per:"month",goal:1,u:"件"},boss:"拖延之影"},
  {k:"trip",n:"旅行",i:"✈️",t:"每季旅遊一次",q:[["+1 項規劃","plan",1],["✔ 完成一次旅行","trip",1]],b:{m:"trip",per:"quarter",goal:1,u:"次"},boss:"遠方之門"}];
-const PER={month:"本月",quarter:"本季",all:"累計",idn:"連續"};
+function goalsFromCfg(){const QK={read:[["+10 頁","pages",10],["✔ 讀完一本書","book",1]],lang:[["+20 分鐘練習","langmin",20],["+1 次實戰對話","talk",1]],rel:[["+1 人次主動關心","care",1]],self:[["+1 次行動","act",1],["✔ 完成一件想做的事","real",1]],trip:[["+1 項規劃","plan",1],["✔ 完成一次旅行","trip",1]]},
+ GM={read:{month:"book"},lang:{all:"talk"},rel:{month:"care"},self:{month:"real"},trip:{quarter:"trip"}};
+ return CFG.areas.map(a=>{const g=a.goal,k=a.key,per=g.per,ik=IK(a);let b;
+  if(per=="streak")b={per:"idn",goal:g.target,u:g.unit};else if(per=="week")b={per:"week",src:"hist",goal:g.target,u:g.unit};
+  else if(GM[k]&&GM[k][per])b={m:GM[k][per],per,goal:g.target,u:g.unit};else b={m:"c_"+k,per:"all",goal:g.target||1,u:g.unit||"次"};
+  const q=b.m=="c_"+k?[["＋1 進度",b.m,1]]:(QK[k]||[]).slice();return{k,ik,n:a.name,i:a.icon,t:g.title,q,b,boss:g.boss}})}
+const GOALS=PUB?goalsFromCfg():GOALS_L;
+const PER={month:"本月",quarter:"本季",week:"本週",all:"累計",idn:"連續"};
 function prog(g){const b=g.b,cl=A().cl=A().cl||{},c=cl[g.k]||0;
- if(b.per=="idn"){const x=(S.idn&&S.idn[g.k])||{},alive=x.last==ds(Date.now())||x.last==ds(Date.now()-864e5),s=alive?(x.s||0):0,cur=s>=c?s-c:s;return{cur,ok:cur>=b.goal}}
+ if(b.per=="idn"){const x=(S.idn&&S.idn[g.ik||g.k])||{},alive=x.last==ds(Date.now())||x.last==ds(Date.now()-864e5),s=alive?(x.s||0):0,cur=s>=c?s-c:s;return{cur,ok:cur>=b.goal}}
+ if(b.src=="hist"){const d=new Date(),ws=Math.max(c,+new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7))),cur=(S.hist||[]).filter(h=>h.k==(g.ik||g.k)&&h.ts>=ws).length;return{cur,ok:cur>=b.goal}}
  const n=new Date();let st=c;if(b.per=="month")st=Math.max(c,+new Date(n.getFullYear(),n.getMonth(),1));else if(b.per=="quarter")st=Math.max(c,+new Date(n.getFullYear(),Math.floor(n.getMonth()/3)*3,1));
  const cur=LG().filter(e=>e.m==b.m&&e.ts>=st).reduce((a,e)=>a+e.v,0);return{cur,ok:cur>=b.goal}}
 function logM(m,v){const L=LG();L.push({ts:Date.now(),m,v});if(L.length>1500)L.splice(0,L.length-1500);save();toast("已記錄 +"+v);render()}
@@ -585,30 +600,52 @@ function goalView(m){const r=rcState();
   return `<div class="qc ${p.ok?"v":""} c-${g.k}" data-i="${g.i}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${g.n}　${PER[b.per]} 】</span><span class="qk">${p.cur} / ${b.goal} ${b.u}</span></div><b>${g.i} ${g.t}</b><div class="bar" style="--c:${p.ok?"#ffc74d":"#40a9ff"};margin-top:6px"><i style="width:${pc}%"></i></div>${b.per=="idn"?`<div class="hint">完成每日對應任務即累積連續天數</div>`:""}<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:flex-start">${(g.q||[]).map(([l,mm,v])=>`<button data-lg="${mm}|${v}">${l}</button>`).join("")}<button class="go" data-boss="${g.k}" ${p.ok?"":"disabled"} style="--a:${p.ok?"#ffc74d":"#73deff"}">⚔ 挑戰 Boss：${g.boss}</button></div></div>`}).join("")}
 document.addEventListener("click",e=>{const l=e.target.closest("[data-lg]");if(l){const[mm,v]=l.dataset.lg.split("|");logM(mm,+v);return}const b=e.target.closest("[data-boss]");if(b)claim(b.dataset.boss)});
 const H7=k=>(S.hist||[]).filter(h=>h.k==k&&h.ts>Date.now()-7*864e5).length,M7=mm=>LG().filter(e=>e.m==mm&&e.ts>Date.now()-7*864e5).reduce((a,e)=>a+e.v,0);
-const metrics=()=>[["閱讀頁數",M7("pages")+" 頁"],["讀完書籍",M7("book")+" 本"],["運動",H7("fit")+" 次／"+M7("fitmin")+" 分鐘"],["冥想",H7("med")+" 次／"+M7("medmin")+" 分鐘"],["Podcast",(H7("pod")+M7("podn"))+" 部"],["英文對話",M7("talk")+" 次"],["主動關心",M7("care")+" 人次"],["作品／真實的事",M7("real")+" 件"],["旅行",M7("trip")+" 次"],["日記",H7("diary")+" 天"],["喝水",hl7().filter(x=>x.wx).length+" 天達標／日均 "+Math.round(hAvg("w")/HT.water.cup*10)/10+" 杯"],["睡眠",hl7().filter(x=>x.sx).length+" 天達標／平均 "+hAvg("s")+" 小時"]];
+function pubMetrics(){const r=CFG.areas.map(a=>{const u=a.daily.unit,tot=u?M7(u.metric):0;return[a.icon+" "+a.name,H7(IK(a))+" 天完成"+(tot?"／"+tot+" "+u.label:"")]}),ex=CFG.extras||{};
+ if(ex.diary)r.push(["日記",H7("diary")+" 天"]);
+ if(ex.water)r.push(["喝水",hl7().filter(x=>x.wx).length+" 天達標／日均 "+Math.round(hAvg("w")/HT.water.cup*10)/10+" 杯"]);
+ if(ex.sleep)r.push(["睡眠",hl7().filter(x=>x.sx).length+" 天達標／平均 "+hAvg("s")+" 小時"]);return r}
+const metrics=()=>PUB?pubMetrics():[["閱讀頁數",M7("pages")+" 頁"],["讀完書籍",M7("book")+" 本"],["運動",H7("fit")+" 次／"+M7("fitmin")+" 分鐘"],["冥想",H7("med")+" 次／"+M7("medmin")+" 分鐘"],["Podcast",(H7("pod")+M7("podn"))+" 部"],["英文對話",M7("talk")+" 次"],["主動關心",M7("care")+" 人次"],["作品／真實的事",M7("real")+" 件"],["旅行",M7("trip")+" 次"],["日記",H7("diary")+" 天"],["喝水",hl7().filter(x=>x.wx).length+" 天達標／日均 "+Math.round(hAvg("w")/HT.water.cup*10)/10+" 杯"],["睡眠",hl7().filter(x=>x.sx).length+" 天達標／平均 "+hAvg("s")+" 小時"]];
 const metricLine=()=>metrics().map(x=>x[0]+" "+x[1]).join("、");
 const metricsBox=()=>`<div class="box" style="margin-bottom:12px"><h3>真實指標（近 7 天）</h3>${metrics().map(x=>`<div class="row" style="justify-content:space-between;font-size:13px;margin-top:4px"><span>${x[0]}</span><b style="color:var(--cy)">${x[1]}</b></div>`).join("")}</div>`;
 // ===== 每日任務的最小單位：當天投入更多時，一鍵累加 =====
 const UNIT={read:["pages",10,"頁",0],fit:["fitmin",10,"分鐘",40],pod:["podn",1,"部",1],med:["medmin",5,"分鐘",30]};
+if(PUB){for(const k in UNIT)delete UNIT[k];CFG.areas.forEach(a=>{const u=a.daily.unit;if(u)UNIT[a.key]=[u.metric,u.step,u.label,a.daily.target||0]})}
 const dayTot=m=>LG().filter(e=>e.m==m&&ds(e.ts)==ds(Date.now())).reduce((a,e)=>a+e.v,0);
-const unitBtn=t=>{const u=t.core&&UNIT[t.cat];return u?`<button data-unit="${t.cat}" title="最小單位">＋${u[1]} ${u[2]}</button> `:""};
-const unitLine=t=>{const u=t.core&&UNIT[t.cat];if(!u)return"";const n=dayTot(u[0]);return `<div class="hint">今日已記錄 ${n}${u[3]?" / "+u[3]:""} ${u[2]}${u[3]&&n>=u[3]?" ✅ 達標":""}</div>`};
+const unitBtn=t=>{const u=t.core&&UNIT[AK(t)];return u?`<button data-unit="${AK(t)}" title="最小單位">＋${u[1]} ${u[2]}</button> `:""};
+const unitLine=t=>{const u=t.core&&UNIT[AK(t)];if(!u)return"";const n=dayTot(u[0]);return `<div class="hint">今日已記錄 ${n}${u[3]?" / "+u[3]:""} ${u[2]}${u[3]&&n>=u[3]?" ✅ 達標":""}</div>`};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-unit]");if(!b)return;const u=UNIT[b.dataset.unit],before=dayTot(u[0]);
  LG().push({ts:Date.now(),m:u[0],v:u[1]});save();floatTxt("+"+u[1]+" "+u[2],"#73deff");
  if(u[3]&&before<u[3]&&before+u[1]>=u[3]){burst(innerWidth/2,innerHeight*.45,"#ffc74d");toast("🎯 今日目標達標，可以按「完成」了")}render()});
 function floatTxt(t,c){const e=document.createElement("div");e.className="flx";e.style.color=c;e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1500)}
+// ===== 公用版：把問卷設定套用到每日任務、身分、主線、最小單位與健康追蹤 =====
+function applyCfg(){if(!PUB)return;
+ const base=["read","fit","pod","med"],dr0={read:1,fit:7,pod:6,med:0},ar=CFG.areas,ex=CFG.extras||{},IDD=Object.assign({},IDN);
+ base.forEach(k=>{const a=ar.find(x=>x.key==k);if(a)CORE[k]=[a.daily.title,dr0[k],[10,15,20][a.daily.tier]||15];else delete CORE[k]});
+ Object.keys(IDN).forEach(k=>{if(!base.includes(k)||!ar.some(a=>a.key==k))delete IDN[k]});
+ if(ex.water){HT.water.cup=ex.water.cup;HT.water.t=ex.water.cup*ex.water.cups}if(ex.sleep)HT.sleep.t=ex.sleep.hours;
+ window.qHTML=()=>"";
+ S.grad=S.grad||{};if(!S.grad.nofap)S.grad.nofap={ts:Date.now(),hidden:1};
+ const cust=(S.custom||[]).filter(c=>!/^u_/.test(c.k)&&c.k!="diary");
+ ar.filter(a=>!base.includes(a.key)).forEach(a=>cust.push({k:"u_"+a.key,title:a.daily.title,idn:IDD[a.key]||"我是持續成長的人"}));
+ if(ex.diary)cust.push({k:"diary",title:ex.diary.title,idn:"我是持續記錄自己的人"});
+ S.custom=cust;S.cue=S.cue||{};ar.forEach(a=>{S.cue[IK(a)]=a.daily.cue});if(ex.diary)S.cue.diary=ex.diary.cue||"睡前";S.quota=[];
+ S.tasks=S.tasks.filter(t=>t.title!="NOFAP"&&!(t.gen&&!t.ck&&!CORE[t.cat])&&!(t.ck&&!cust.some(c=>c.k==t.ck)));
+ S.tasks.forEach(t=>{if(!t.gen)return;if(t.ck){const c=cust.find(x=>x.k==t.ck);if(c)t.title=c.title}else if(CORE[t.cat]){t.title=CORE[t.cat][0];t.xp=CORE[t.cat][2]}});
+ CATS.forEach((c,i)=>{if(CORE[c[0]]&&!(S.grad&&S.grad[c[0]])&&!S.tasks.some(t=>t.gen&&!t.ck&&t.cat==c[0]))S.tasks.push({id:i+11,gen:1,core:1,cat:c[0],title:CORE[c[0]][0],dr:CORE[c[0]][1],xp:CORE[c[0]][2],ty:"日常",st:"新建",pri:"一般",due:eod()})});
+ cust.forEach((c,i)=>{if(!S.tasks.some(t=>t.ck==c.k))S.tasks.push(ctask(c,i))});
+ save()}
 // ===== 日記（每日任務）與健康追蹤（喝水／睡眠：達標給經驗，不扣 HP）=====
-function ensureDiary(){if((S.custom||[]).some(c=>c.k=="diary"))return;S.custom=S.custom||[];const n=S.custom.length,c={k:"diary",title:"寫日記（一句話也算）",idn:"我是持續記錄自己的人"};
+function ensureDiary(){if(PUB||(S.custom||[]).some(c=>c.k=="diary"))return;S.custom=S.custom||[];const n=S.custom.length,c={k:"diary",title:"寫日記（一句話也算）",idn:"我是持續記錄自己的人"};
  S.custom.push(c);S.tasks.push(ctask(c,n));S.cue=S.cue||{};if(!S.cue.diary)S.cue.diary="睡前，躺上床之前";addLog("📔 新增每日任務：寫日記");save()}
 const HT={water:{t:2000,cup:400,xp:15},sleep:{t:7,xp:15}};   // 喝水：一杯 400 ml，目標 5 杯
 function hday(){const a=A();a.hl=a.hl||{};const k=ds(Date.now());if(!a.hl[k]){a.hl[k]={w:0,s:0,wx:0,sx:0};const ks=Object.keys(a.hl);if(ks.length>90)delete a.hl[ks[0]]}return a.hl[k]}
 function hDone(kind,txt){gain(HT[kind].xp,1);toast(txt+" +"+HT[kind].xp+" XP");burst(innerWidth/2,innerHeight*.45,kind=="water"?"#4fb4ff":"#a0a8ff")}
 function hAdd(v){const h=hday();h.w=Math.max(0,h.w+v);if(h.w>=HT.water.t&&!h.wx){h.wx=1;hDone("water","💧 今日喝水達標")}save();render()}
 function hSet(v){const h=hday();h.s=Math.max(0,Math.min(14,v));if(h.s>=HT.sleep.t&&!h.sx){h.sx=1;hDone("sleep","😴 睡眠達標")}save();render()}
-function healthBox(){const h=hday(),T=HT;
+function healthBox(){const h=hday(),T=HT,ex=PUB?(CFG.extras||{}):{water:1,sleep:1};if(!ex.water&&!ex.sleep)return"";
  return `<div class="box" style="margin-bottom:12px"><h3>今日健康追蹤</h3><div style="font-size:12px;color:var(--mu)">達標給經驗，沒達標不扣 HP。</div>
-<div class="hrow w"><div class="row" style="justify-content:space-between"><b>💧 喝水</b><span style="font-size:13px;color:var(--mu)">${Math.round(h.w/T.water.cup*10)/10} / ${T.water.t/T.water.cup} 杯（${h.w} / ${T.water.t} ml）${h.wx?" ✅":""}</span></div><div class="bar" style="--c:#4fb4ff;margin:6px 0"><i style="width:${Math.min(100,h.w/T.water.t*100)}%"></i></div><button data-h="${T.water.cup}">＋1 杯（${T.water.cup} ml）</button><button data-h="-${T.water.cup}">−1 杯</button></div>
-<div class="hrow s"><div class="row" style="justify-content:space-between"><b>😴 昨晚睡眠</b><span style="font-size:13px;color:var(--mu)">${h.s?h.s+" / "+T.sleep.t+" 小時":"未記錄"}${h.sx?" ✅":""}</span></div><div style="margin-top:6px">${[5,6,7,8,9].map(n=>`<button data-hs="${n}"${h.s==n?' class="go"':""}>${n}</button>`).join("")}<button data-hs="${Math.max(0,h.s-.5)}">−0.5</button><button data-hs="${h.s+.5}">＋0.5</button></div></div></div>`}
+${ex.water?`<div class="hrow w"><div class="row" style="justify-content:space-between"><b>💧 喝水</b><span style="font-size:13px;color:var(--mu)">${Math.round(h.w/T.water.cup*10)/10} / ${T.water.t/T.water.cup} 杯（${h.w} / ${T.water.t} ml）${h.wx?" ✅":""}</span></div><div class="bar" style="--c:#4fb4ff;margin:6px 0"><i style="width:${Math.min(100,h.w/T.water.t*100)}%"></i></div><button data-h="${T.water.cup}">＋1 杯（${T.water.cup} ml）</button><button data-h="-${T.water.cup}">−1 杯</button></div>`:""}
+${ex.sleep?`<div class="hrow s"><div class="row" style="justify-content:space-between"><b>😴 昨晚睡眠</b><span style="font-size:13px;color:var(--mu)">${h.s?h.s+" / "+T.sleep.t+" 小時":"未記錄"}${h.sx?" ✅":""}</span></div><div style="margin-top:6px">${[5,6,7,8,9].map(n=>`<button data-hs="${n}"${h.s==n?' class="go"':""}>${n}</button>`).join("")}<button data-hs="${Math.max(0,h.s-.5)}">−0.5</button><button data-hs="${h.s+.5}">＋0.5</button></div></div>`:""}</div>`}
 document.addEventListener("click",e=>{const w=e.target.closest("[data-h]");if(w){hAdd(+w.dataset.h);return}const s2=e.target.closest("[data-hs]");if(s2)hSet(+s2.dataset.hs)});
 const hl7=()=>{const a=A().hl||{},o=[];for(let i=0;i<7;i++){const x=a[ds(Date.now()-i*864e5)];if(x)o.push(x)}return o};
 const hAvg=(k)=>{const v=hl7().filter(x=>x[k]>0);return v.length?Math.round(v.reduce((a,x)=>a+x[k],0)/v.length*10)/10:0};
@@ -733,6 +770,7 @@ setInterval(()=>{const g=gs(),n=Date.now(),e=document.getElementById("gst");if(e
  const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;
  if(n>=g.next&&n>=g.cd&&qAdj(n)==n){if(!dueAt)dueAt=n+rnd(15,90)*1000;else if(n>=dueAt){dueAt=0;offerGate()}}else dueAt=0},1000);
 setTimeout(()=>{const g=gs();if(g.pend){if(g.pend.exp>Date.now())showOffer();else declineGate(1)}},1500);
+applyCfg();
 ensureDiary();
 render();
 if(A().on&&A().dgDay!=ds(Date.now()))brief();
