@@ -399,7 +399,7 @@ check();render();if(!S.gate&&!S.log.length)setTimeout(spawn,8000);dbInit();setIn
 // ===== 本地 AI 層（WebLLM，於瀏覽器內執行）。預設關閉，到「系統 AI」分頁啟用。遊戲規則仍由原程式決定，AI 只寫文字。 =====
 const MODELS={"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":"1.5B（品質較好）","Qwen2.5-0.5B-Instruct-q4f16_1-MLC":"0.5B（較省記憶體）"};
 const SYS="你是《我獨自升級》風格的「系統」AI，服務一位正在提升自己的玩家。語氣冷靜、簡短、帶熱血，像動漫系統提示。一律繁體中文。只能使用我提供的數據，不可編造數值。";
-const VER="2026-11-30 b";
+const VER="2026-11-30 c";
 const PUBLIC_BUILD=false;   // 公用版部署時改成 true：沒有設定就先進入問卷
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem("sg_config"))}catch{return null}})();
 const PUB=!!(CFG&&CFG.areas&&CFG.areas.length);
@@ -731,9 +731,9 @@ function runScene(){const sg=stageOf(lvOf(S.xp)[0]),o=document.createElement("di
  return rsc={o,
   finish:async()=>{const w=4500-(Date.now()-t0);if(w>0)await sleep(w);fin=1;await done;o.classList.add("enter");await sleep(700);o.querySelector("#fog").classList.add("on");await sleep(1100)},
   clear:()=>{o.classList.add("clear");const f=o.querySelector("#fog");f.classList.add("off");f.classList.remove("on");setTimeout(()=>{o.remove();if(rsc&&rsc.o===o)rsc=null;document.body.classList.toggle("lite",!!st)},1800)}}}
-function acceptGate(){const g=gs(),test=g.pend&&g.pend.test;g.pend=null;if(!test){g.acc=(g.acc||0)+1;g.cd=Date.now()+8*36e5;g.next=qAdj(g.cd+rnd(0,180)*6e4)}save();
- const R=runScene();
- run(async()=>{let r="",err;try{r=await resolveGate()}catch(e){err=e}try{await R.finish();render()}finally{R.clear()}if(err)throw err;A().gs=r;save();render();setTimeout(()=>pop("召喚門",r,"召喚成功"),700)})}
+function deliver(){const R=runScene();
+ run(async()=>{let r="",err;try{r=await resolveGate()}catch(e){err=e}try{await R.finish();render()}finally{R.clear()}gs().owe=0;save();if(err)throw err;A().gs=r;save();render();setTimeout(()=>pop("召喚門",r,"召喚成功"),700)})}
+function acceptGate(){const g=gs();g.pend=null;g.acc=(g.acc||0)+1;g.cd=Date.now()+8*36e5;g.next=qAdj(g.cd+rnd(0,180)*6e4);g.owe=1;save();deliver()}
 const BON={h:()=>"HP +1",x:b=>`經驗結晶 +${b.v} XP`,s:()=>"暗影士兵 +1"},bonTxt=b=>BON[b.k](b);
 const SQ={
 read:["讀 15 頁並寫下一句最有感的話","把一本書的目錄讀完，挑一章先翻開","用 5 分鐘複習昨天讀的內容","找一本想讀卻一直沒讀的書，讀完第一頁","在筆記寫下三個今天學到的新詞或新觀念","朗讀一頁書 3 分鐘","向一個人推薦你正在讀的書，並說一個理由","讀一篇長文章並寫 3 句摘要","整理書架，挑出下一本要讀的書","把今天的閱讀寫成一句社群貼文草稿"],
@@ -749,19 +749,20 @@ const DRM={read:1,fit:1,lang:1,rel:4,self:2,trip:6,pod:6,med:0};
 function sqPick(c,key){const a=A(),L=a[key]=a[key]||[],pool=SQ[c]||["完成一件 15 分鐘內能做完的小事"];let p=pool.filter(x=>!L.includes(x));if(!p.length)p=pool;const t=p[rnd(0,p.length-1)];L.push(t);if(L.length>30)L.shift();return t}
 function pickG(){const a=A(),last={};(S.hist||[]).forEach(h=>last[h.k]=Math.max(last[h.k]||0,h.ts));const pool=CATS.map(c=>c[0]).filter(k=>k!=a.lgc),w=pool.map(k=>1+((last[k]||0)<Date.now()-3*864e5?1:0));
  let r=Math.random()*w.reduce((x,y)=>x+y,0);for(let i=0;i<pool.length;i++){if((r-=w[i])<=0)return pool[i]}return pool[0]}
-async function mkSummon(){const a=A(),c=pickG(),nm=cn(c)[2],zone=(ZN[c]||["未知領域"])[rnd(0,2)];let title="";
- if(a.on&&Math.random()<.5){const d=jx(await ask(`請為「${nm}」領域，在「${zone}」設計一個今天能完成、具體可立刻行動、有創意的召喚任務。避免與這些相似：${(a.rq||[]).slice(-8).join("、")||"無"}。只輸出 JSON，格式：{"title":"任務內容"}。title 要在 25 字內。`));if(!bad(d.title)){title=String(d.title).slice(0,40);const L=a.rq=a.rq||[];L.push(title);if(L.length>30)L.shift()}}
- if(!title)title=sqPick(c,"rq");
+async function mkSummon(){const a=A(),c=pickG(),nm=cn(c)[2],zone=(ZN[c]||["未知領域"])[rnd(0,2)],title=sqPick(c,"rq");
  const r=Math.random(),rar=r<.06?["傳說",2]:r<.3?["稀有",1.5]:["普通",1];let aff="",due=eod();
  if(rar[0]=="傳說")aff="👑 傳說：經驗 ×2，保證額外獎勵";else if(rar[0]=="稀有"){if(Math.random()<.5){aff="⚡ 速戰：30 分鐘內完成，經驗 ×1.5";due=Date.now()+30*60000}else aff="🤝 結伴：找一個人一起做或分享給他，經驗 ×1.5"}
  const t={id:S.nid++,tmp:1,cat:c,title,zone,aff,dr:DRM[c]||1,xp:Math.round((15+rnd(0,15))*rar[1]),ty:"日常",st:"新建",pri:rar[0],due};
- a.lgc=c;S.tasks.push(t);addLog("🎲 抽到"+rar[0]+"任務："+zone+"・"+title);return t}
+ a.lgc=c;S.tasks.push(t);addLog("🎲 抽到"+rar[0]+"任務："+zone+"・"+title);gs().owe=0;save();   // 任務先存檔，之後即使 AI 或頁面出問題，任務也已經在清單裡
+ if(a.on&&Math.random()<.5){try{const d=jx(await ask(`請為「${nm}」領域，在「${zone}」設計一個今天能完成、具體可立刻行動、有創意的召喚任務。避免與這些相似：${(a.rq||[]).slice(-8).join("、")||"無"}。只輸出 JSON，格式：{"title":"任務內容"}。title 要在 25 字內。`));
+  if(!bad(d.title)){t.title=String(d.title).slice(0,40);const L=a.rq=a.rq||[];L.push(t.title);if(L.length>30)L.shift();save()}}catch(e){}}
+ return t}
 async function resolveGate(){const t=await mkSummon(),w=Math.random()*100;
  t.bonus=w<45||S.hp>=10&&w<75?{k:"x",v:20+rnd(0,20)}:w<75?{k:"h"}:{k:"s"};save();
  const info=`獲得召喚任務【${{普通:"★",稀有:"★★",傳說:"★★★"}[t.pri]||t.pri}】${t.zone}・${cn(t.cat)[2]}
 「${t.title}」${t.aff?"\n詞綴："+t.aff:""}\n完成後額外獎勵：${bonTxt(t.bonus)}`;
  let sy="系統：召喚門已確認，任務已降下。";
- if(A().on)sy=await ask(`事件：玩家進入召喚門，獲得召喚任務「${t.title}」，完成後有額外獎勵：${bonTxt(t.bonus)}。用 50 字內寫成系統風格的劇情，不要改動數值。`);
+ if(A().on){try{sy=await ask(`事件：玩家進入召喚門，獲得召喚任務「${t.title}」，完成後有額外獎勵：${bonTxt(t.bonus)}。用 50 字內寫成系統風格的劇情，不要改動數值。`)}catch(e){}}
  return info+"\n\n"+sy}
 let dueAt=0;{const g0=gs(),n0=Date.now();if(!g0.v2){g0.v2=1;g0.next=Math.max(g0.next||0,n0+rnd(60,240)*6e4);save()}}
 setInterval(()=>{const g=gs(),n=Date.now(),e=document.getElementById("gst");if(e)e.textContent=gStatus();
@@ -769,7 +770,7 @@ setInterval(()=>{const g=gs(),n=Date.now(),e=document.getElementById("gst");if(e
  if(g.pend||ofEl||pgEl||rsc||document.hidden||document.querySelector(".lvp"))return;
  const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;
  if(n>=g.next&&n>=g.cd&&qAdj(n)==n){if(!dueAt)dueAt=n+rnd(15,90)*1000;else if(n>=dueAt){dueAt=0;offerGate()}}else dueAt=0},1000);
-setTimeout(()=>{const g=gs();if(g.pend){if(g.pend.exp>Date.now())showOffer();else declineGate(1)}},1500);
+setTimeout(()=>{const g=gs();if(g.owe&&!rsc){deliver();return}if(g.pend){if(g.pend.exp>Date.now())showOffer();else declineGate(1)}},1500);
 applyCfg();
 ensureDiary();
 render();
