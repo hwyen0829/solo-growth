@@ -47,18 +47,23 @@ rel:{n:"人際",i:"🤝",tt:[1,1,1],goals:[{t:"每月主動關心 {n} 人次",ns
 self:{n:"真實的事",i:"🔥",tt:[1,1,1],goals:[{t:"每月完成 {n} 件想做的事",ns:[1,2,4],u:"件",per:"month"}],tiers:["每天為想做的事動 2 分鐘","每天為想做的事做 15 分鐘","每天為想做的事做 1 小時"],step:["act",1,"次"],boss:"拖延之影",cues:["早餐後","下班後","週末早上","睡前"]},
 trip:{n:"旅行",i:"✈️",tt:[0,0,0],goals:[{t:"每季旅行 {n} 次",ns:[1,2,3],u:"次",per:"quarter"}],tiers:["每天瀏覽 1 個想去的地方","每週 2 次，每次規劃 15 分鐘","每週 1 次，每次規劃 1 小時"],step:["plan",1,"項"],boss:"遠方之門",cues:["睡前","週末早上","午休時","通勤時"]}};
 const COST=[2,10,30];
+// 生命數字（月＋日各位數相加到個位數，即名日文化 It's An+ 文章所介紹的「制約數字」）
+const LNN={1:"開創者",2:"同理者",3:"快樂者",4:"穩定者",5:"冒險者",6:"守護者",7:"探索者",8:"領導者",9:"奉獻者"};
+const LTK={1:"簡短直接、先說重點",2:"語氣細膩、先接住情緒",3:"輕鬆愉快、帶玩心",4:"條理清楚、給明確步驟",5:"提供選擇與新鮮感",6:"先肯定付出、語氣溫暖",7:"給有深度的理由、尊重獨處",8:"用挑戰與目標的語氣",9:"溫暖包容、強調意義"};
+const dsum=x=>{let n=[...x].filter(c=>/\d/.test(c)).reduce((a,c)=>a+ +c,0);while(n>9)n=[...String(n)].reduce((a,c)=>a+ +c,0);return n};
+const life=()=>{if(!ST.birth)return null;const[y,m,d]=ST.birth.split("-");return{birth:ST.birth,n:dsum(m+d),full:dsum(y+m+d)}};
 const FU={start:"當你不想開始時，最常出現的藉口是什麼？",quit:"你通常做幾天就放棄？那時發生了什麼事？",forget:"一天中哪個時間點，你最不容易被打斷？",tired:"一天中你精力最好的時段是什麼時候？"};
 const ST={i:0,a:{aim:"all",min:30,stuck:"start"},sel:[],ex:{},ans:{},fuq:{},ai:0,cfg:null};
 let eng;const busy=m=>{const e=$("#busy");e.hidden=!m;e.textContent=m||""};
 async function ask(p){busy("AI 運算中…");try{
  if(!eng){if(!navigator.gpu)throw Error("此瀏覽器不支援 WebGPU");const{CreateMLCEngine}=await import("https://esm.run/@mlc-ai/web-llm");eng=await CreateMLCEngine("Qwen2.5-1.5B-Instruct-q4f16_1-MLC",{initProgressCallback:r=>busy("載入模型 "+Math.round(r.progress*100)+"%")})}
- const r=await eng.chat.completions.create({messages:[{role:"system",content:"你是個人成長教練。語氣溫暖簡短，一律使用繁體中文。"},{role:"user",content:p}],temperature:.7,max_tokens:250});
+ const r=await eng.chat.completions.create({messages:[{role:"system",content:"你是個人成長教練。語氣溫暖簡短，一律使用繁體中文。"+(life()?"說話風格請盡量："+LTK[life().n]+"。不要提到數字或命理。":"")},{role:"user",content:p}],temperature:.7,max_tokens:250});
  return r.choices[0].message.content.trim()}finally{busy()}}
 const jx=s=>{try{return JSON.parse(s.slice(s.indexOf("{"),s.lastIndexOf("}")+1))}catch{return{}}};
 const ph=t=>!t||/字內|例如|JSON/.test(t);
 
 // ===== 流程：先了解步調 → 選領域 → 每個領域 5 題 → 健康追蹤 → 產生設定 → 確認 =====
-function screens(){const s=[{t:"intro"},{t:"q",k:"aim"},{t:"q",k:"min"},{t:"q",k:"stuck"},{t:"areas"}];
+function screens(){const s=[{t:"intro"},{t:"q",k:"aim"},{t:"q",k:"min"},{t:"q",k:"stuck"},{t:"birth"},{t:"areas"}];
  ST.sel.filter(k=>AR[k]).forEach(a=>["goal","num","base","cue","fu"].forEach(k=>s.push({t:"aq",a,k})));
  if(ST.sel.includes("diary"))s.push({t:"diary"});if(ST.sel.includes("water"))s.push({t:"water"});if(ST.sel.includes("sleep"))s.push({t:"sleep"});
  s.push({t:"build"},{t:"review"},{t:"done"});return s}
@@ -70,6 +75,7 @@ const chips=(o,cur,attr)=>`<div class="chips">${o.map(([v,l])=>`<button class="c
 function R(){const sc=screens(),s=sc[ST.i],app=$("#app");$("#pb").style.width=(ST.i/(sc.length-1)*100)+"%";let h="",ok=true,nxt="下一步";
  if(s.t=="intro"){h=`<div class="win"><h1>建立你的成長系統</h1><p class="mu">回答幾個問題，我會幫你把「大目標」拆成每天做得到的小任務，並設計對應的 Boss 里程碑。大約 3 分鐘。</p><p class="mu">所有回答只存在你的手機裡。</p><label class="mu" style="display:block;margin-top:8px"><input type="checkbox" id="useai" ${ST.ai?"checked":""} style="width:auto"> 讓 AI 依你的回答追問與潤飾（第一次需下載模型，約數百 MB；不勾選也能完成）</label></div>`;nxt="開始"}
  else if(s.t=="q"){const q=QS[s.k];h=`<div class="win"><h3>了解你</h3><p class="q">${q.q}</p>${chips(q.o,ST.a[s.k],'data-set="'+s.k+'"')}${q.mu?`<p class="mu">${q.mu}</p>`:""}</div>`;ok=ST.a[s.k]!=null&&ST.a[s.k]!==""}
+ else if(s.t=="birth"){const L=life();h=`<div class="win"><h3>生命數字（選填）</h3><p class="q">你的生日是？</p><p class="mu">系統會用生日算出你的生命數字，讓角色用適合你的方式跟你說話。生日只存在這支手機裡，也可以略過。</p><input type="date" id="bd" value="${esc(ST.birth||"")}">${L?`<div class="note">你的生命數字：${L.n}（${LNN[L.n]}）</div>`:""}<div class="chips"><button class="chip" id="skipb">略過這題</button></div><p class="mu" style="font-size:12px">生命數字是自我探索的參考，不是科學結論，也不會拿來預測你的未來。</p></div>`}
  else if(s.t=="areas"){const L=[...Object.entries(AR).map(([k,v])=>[k,v.i+" "+v.n]),["diary","📔 寫日記"],["water","💧 喝水追蹤"],["sleep","😴 睡眠追蹤"]];
   h=`<div class="win"><h3>選擇領域</h3><p class="q">你想從哪些領域開始？</p><p class="mu">建議 3 到 5 個，太多反而容易放棄。（目前選 ${ST.sel.filter(k=>AR[k]).length} 個主領域）</p><div class="chips">${L.map(([k,l])=>`<button class="chip${ST.sel.includes(k)?" on":""}" data-tog="${k}">${l}</button>`).join("")}</div></div>`;ok=ST.sel.length>0}
  else if(s.t=="aq"){const m=AR[s.a],an=A(s.a),hd=`<h3>${m.i} ${m.n}</h3>`;
@@ -83,7 +89,7 @@ function R(){const sc=screens(),s=sc[ST.i],app=$("#app");$("#pb").style.width=(S
  else if(s.t=="sleep"){const a=A("sleep");h=`<div class="win"><h3>😴 睡眠追蹤</h3><p class="q">睡眠的目標是幾小時？</p>${chips([[6,"6 小時"],[7,"7 小時"],[8,"8 小時"]],a.h,'data-aq2="sleep:h"')}<p class="mu">睡眠只追蹤，不會因為沒睡滿而扣分。</p></div>`;ok=!!a.h}
  else if(s.t=="build"){h=`<div class="win"><h3>設計中</h3><p class="q">${ST.cfg?"設計完成":"正在為你設計每日任務與 Boss…"}</p><p class="mu">${ST.ai?"AI 會潤飾 Boss 名稱與卡關時的應對計畫。":"目前使用內建模板設計（未啟用 AI）。"}</p></div>`;nxt=ST.cfg?"查看結果":"開始設計";ok=true}
  else if(s.t=="review"){h=review();nxt="完成並儲存"}
- else{h=`<div class="win"><h1>設定完成 ✅</h1><p class="mu">已儲存在這支手機。正式版會自動把它套用成你的每日任務、主線 Boss 與最小單位按鈕。</p><pre id="cfgj">${esc(JSON.stringify(ST.cfg,null,1))}</pre><div class="row"><button class="ghost" id="cp">複製設定</button><button class="ghost" id="again">重新設計</button></div><div class="row"><span></span><a class="go" href="index.html" style="text-decoration:none">進入我的系統 ➜</a></div></div>`}
+ else{h=`<div class="win"><h1>設定完成 ✅</h1>${life()?`<p class="mu">你的生命數字：<b style="color:var(--gd)">${life().n}（${LNN[life().n]}）</b>，角色會用「${LTK[life().n]}」的方式跟你說話。</p>`:""}<p class="mu">已儲存在這支手機。正式版會自動把它套用成你的每日任務、主線 Boss 與最小單位按鈕。</p><pre id="cfgj">${esc(JSON.stringify(ST.cfg,null,1))}</pre><div class="row"><button class="ghost" id="cp">複製設定</button><button class="ghost" id="again">重新設計</button></div><div class="row"><span></span><a class="go" href="index.html" style="text-decoration:none">進入我的系統 ➜</a></div></div>`}
  app.innerHTML=h+(s.t=="done"?"":`<div class="row">${ST.i>0?'<button class="ghost" id="bk">上一步</button>':"<span></span>"}<button class="go" id="nx" ${ok?"":"disabled"}>${nxt}</button></div>`);
  if(s.t=="aq"&&s.k=="fu")fuGen(s.a)}
 async function fuGen(a){if(!ST.ai||ST.fuq[a]!==undefined)return;ST.fuq[a]="";try{const an=A(a),m=AR[a],g=an.gc||m.goals[an.g||0].t.replace("{n}",an.n);
@@ -102,7 +108,7 @@ async function build(){const ar=ST.sel.filter(k=>AR[k]),res=[];let tiers={};
   res.push({key:k,name:m.n,icon:m.i,goal:{title:gt,per:an.gc?"custom":g.per,target:+an.n,unit:g.u,boss},daily:{title:dt,tier:tiers[k],cue:an.c,target:m.tt[tiers[k]],unit:{metric:m.step[0],step:m.step[1],label:m.step[2]}},plan,plan2})}
  const x={};if(ST.sel.includes("diary")){x.diary={title:["寫一句日記","寫三句日記","寫一段日記"][A("diary").l],cue:"睡前"}}
  if(ST.sel.includes("water"))x.water={cup:A("water").cup,cups:A("water").cups};if(ST.sel.includes("sleep"))x.sleep={hours:A("sleep").h};
- ST.cfg={v:1,ts:Date.now(),pace:{minutes:ST.a.min,aim:ST.a.aim,stuck:ST.a.stuck},areas:res,extras:x,note:adj.length?"為了不超過每天 "+ST.a.min+" 分鐘，已把這些領域的起步份量調小："+adj.join("、"):""}}
+ const LF=life();ST.cfg={v:1,ts:Date.now(),life:LF?{n:LF.n,full:LF.full}:null,pace:{minutes:ST.a.min,aim:ST.a.aim,stuck:ST.a.stuck},areas:res,extras:x,note:adj.length?"為了不超過每天 "+ST.a.min+" 分鐘，已把這些領域的起步份量調小："+adj.join("、"):""}}
 function review(){const c=ST.cfg;return `<div class="win"><h3>你的系統</h3><p class="mu">可以直接修改文字。確認後會儲存。</p>${c.note?`<div class="note">${esc(c.note)}</div>`:""}
  ${c.areas.map((a,i)=>`<div class="card"><span class="tag">${a.icon} ${esc(a.name)}</span><p class="mu" style="margin:6px 0 2px">每日任務（最小單位按鈕：＋${a.daily.unit.step} ${a.daily.unit.label}）</p><input type="text" value="${esc(a.daily.title)}" data-ed="${i}:daily"><p class="mu" style="margin:8px 0 2px">大目標 ➜ Boss「${esc(a.goal.boss)}」</p><input type="text" value="${esc(a.goal.title)}" data-ed="${i}:goal"><p class="mu" style="margin:8px 0 0">📍 ${esc(a.plan)}<br>🛟 ${esc(a.plan2)}</p></div>`).join("")}
  ${Object.keys(c.extras).length?`<div class="card"><span class="tag">另外追蹤</span><p class="mu">${c.extras.diary?"📔 "+esc(c.extras.diary.title)+"　":""}${c.extras.water?"💧 每天 "+c.extras.water.cups+" 杯（"+c.extras.water.cup+" ml）　":""}${c.extras.sleep?"😴 睡 "+c.extras.sleep.hours+" 小時":""}</p></div>`:""}</div>`}
@@ -115,9 +121,11 @@ document.addEventListener("click",async e=>{const t=e.target,sc=screens(),s=sc[S
  const a2=t.closest("[data-aq2]");if(a2){const[k,f]=a2.dataset.aq2.split(":");A(k)[f]=+a2.dataset.v;R();return}
  if(t.id=="cp"){navigator.clipboard?.writeText($("#cfgj").textContent);t.textContent="已複製";return}
  if(t.id=="again"){ST.i=0;ST.cfg=null;ST.sel=[];ST.ans={};ST.fuq={};R();return}
+ if(t.id=="skipb"){ST.birth="";ST.i++;R();return}
  if(t.id=="bk"){ST.i=Math.max(0,ST.i-1);R();return}
  if(t.id=="nx"){if(s.t=="intro")ST.ai=$("#useai").checked?1:0;if(s.t=="build"){if(!ST.cfg){t.disabled=true;try{await build()}catch(err){alert("設計失敗："+err.message);t.disabled=false;return}R();return}}
-  if(s.t=="review"){localStorage.setItem("sg_config",JSON.stringify(ST.cfg))}ST.i++;R()}});
+  if(s.t=="review"){localStorage.setItem("sg_config",JSON.stringify(ST.cfg));const LF=life();if(LF)localStorage.setItem("sg_life",JSON.stringify(LF))}ST.i++;R()}});
+document.addEventListener("change",e=>{if(e.target.id=="bd"){ST.birth=e.target.value;R()}});
 document.addEventListener("input",e=>{const t=e.target,s=screens()[ST.i];
  if(t.dataset.aq&&t.tagName=="INPUT"){const an=A(s.a);if(t.dataset.aq=="gc"){an.gc=t.value;if(t.value)an.g=null}else if(t.dataset.aq=="n")an.n=t.value;else if(t.dataset.aq=="c")an.c=t.value;$("#nx").disabled=!( (s.k=="goal"&&(an.g!=null||an.gc)) || (s.k=="num"&&+an.n>0) || (s.k=="cue"&&an.c) )}
  else if(t.dataset.aq=="f")A(s.a).f=t.value;

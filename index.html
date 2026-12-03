@@ -409,7 +409,7 @@ check();render();if(!S.gate&&!S.log.length)setTimeout(spawn,8000);dbInit();setIn
 // ===== 本地 AI 層（WebLLM，於瀏覽器內執行）。預設關閉，到「系統 AI」分頁啟用。遊戲規則仍由原程式決定，AI 只寫文字。 =====
 const MODELS={"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":"1.5B（品質較好）","Qwen2.5-0.5B-Instruct-q4f16_1-MLC":"0.5B（較省記憶體）"};
 const SYS="你是《我獨自升級》風格的「系統」AI，服務一位正在提升自己的玩家。語氣冷靜、簡短、帶熱血，像動漫系統提示。一律繁體中文。只能使用我提供的數據，不可編造數值。";
-const VER="2026-12-02 a";
+const VER="2026-12-03 a";
 const PUBLIC_BUILD=false;   // 公用版部署時改成 true：沒有設定就先進入問卷
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem("sg_config"))}catch{return null}})();
 const PUB=!!(CFG&&CFG.areas&&CFG.areas.length);
@@ -425,7 +425,7 @@ async function ask(p){st="載入模型…";paint();try{
   const{CreateMLCEngine}=await import("https://esm.run/@mlc-ai/web-llm");
   eng=await CreateMLCEngine(A().model,{initProgressCallback:r=>{st="載入模型 "+Math.round(r.progress*100)+"%";paint()}})}
  st="系統運算中…";paint();
- const r=await eng.chat.completions.create({messages:[{role:"system",content:SYS},{role:"user",content:p}],temperature:.8,max_tokens:300});
+ const r=await eng.chat.completions.create({messages:[{role:"system",content:SYS+lifeHint()},{role:"user",content:p}],temperature:.8,max_tokens:300});
  return r.choices[0].message.content.replace(/<think>[\s\S]*?<\/think>/g,"").trim()}finally{st="";paint()}}
 const typed=new Set(),qe=x=>esc(x).replace(/"/g,"&quot;");
 const tw=t=>`<div class="tw" data-t="${qe(t)}" style="white-space:pre-wrap"></div>`;
@@ -480,7 +480,7 @@ const _g=window.gain;
 window.gain=function(x,d){if(x>0&&wound()>0)x=Math.round(x*.5);if(x>0&&(A().x2||0)>Date.now())x*=2;const b=lvOf(S.xp)[0];_g(x,d);if(x)fx(x);const a=lvOf(S.xp)[0];if(a<=b)return;
  const base=`Lv.${b} → Lv.${a}　階級 ${rankOf(a)}`;
  if(A().on&&stageOf(a)>stageOf(b))run(async()=>{const s=await ask(`事件：玩家升到 Lv.${a}，進化為「${STG[stageOf(a)]}」，階級 ${rankOf(a)}。寫一段 80 字內的覺醒文字，不要改動數值。`);addLog("⚡ "+s);pop("升級通知",base+"\n\n"+s,"LEVEL UP")});
- else pop("升級通知",base,"LEVEL UP")};
+ else pop("升級通知",base+(lifeNum()?`\n\n💬 「${charSay("done")}」`:""),"LEVEL UP")};
 const _rb=window.rebirth;
 window.rebirth=function(){const r0=S.rb;_rb();if(S.rb<=r0)return;const base=`第 ${S.rb} 次轉生完成，暗影軍團保留。`;
  if(A().on)run(async()=>{const s=await ask(`事件：玩家完成第 ${S.rb} 次轉生，等級歸零重新出發，暗影軍團保留。寫 80 字內的覺醒文字，不要改動數值。`);addLog("🌀 "+s);pop("升級通知",base+"\n\n"+s,"REBIRTH")});
@@ -501,10 +501,10 @@ function week(){return run(async()=>{const a=A(),H=(S.hist||[]).filter(h=>h.ts>D
  a.wk=await ask(`請寫每週回顧。過去 7 天數據：\n${ks.map(k=>`${I[k]}：完成 ${n[k]} 次`).join("\n")}\n目前 HP ${S.hp}/10。真實指標（近 7 天）：${metricLine()}。完全沒動的項目：${stuck}。\n規則：以「【週報】」開頭，先一句總評，再針對卡關項目各給一個具體小行動，150 字內。`);a.wkDay=ds(Date.now());save();render()})}
 function view(m){const a=A();m.innerHTML=`<h3>系統 AI　<span style="color:var(--mu);font-weight:400">本地推論・資料不離開手機</span></h3>
 <div class="box" style="margin-bottom:12px"><b>${a.on?"✅ 已啟用":"尚未啟用"}</b><p style="color:var(--mu);font-size:12px">啟用後第一次使用時會下載模型（數百 MB，請連 Wi-Fi），之後存在手機中可離線使用。需要 iOS 26 以上的 Safari。</p><select id="aim">${Object.entries(MODELS).map(([k,v])=>`<option value="${k}"${k==a.model?" selected":""}>${v}</option>`).join("")}</select> <button class="go" id="aion">${a.on?"關閉 AI":"啟用 AI"}</button><div style="font-size:11px;color:var(--mu);margin-top:6px">介面版本：${VER}</div></div>
-<div class="box" style="margin-bottom:12px"><h3>系統顧問 ADVISOR</h3><input id="aq" placeholder="例如：今天該先做什麼？" style="width:100%;margin-bottom:8px"><button class="go" id="aqb" ${a.on?"":"disabled"}>詢問系統</button>${a.qa?`<div style="margin-top:8px">${tw(a.qa)}</div>`:""}</div><div class="box"><h3>今日早報</h3>${a.dgDay==ds(Date.now())&&a.dg?tw(a.dg):"尚未生成"}<br><button id="aibr" ${a.on?"":"disabled"}>生成今日早報</button></div><div class="box" style="margin-top:12px"><h3>我的系統設定</h3><div style="font-size:12px;color:var(--mu);margin-bottom:8px">${PUB?"目前使用問卷產生的設定："+CFG.areas.map(a=>a.name).join("、")+"。":"目前使用內建的個人設定。"}</div><button class="go" id="onb">${PUB?"重新做問卷":"用問卷建立我的系統"}</button></div><div class="box" style="margin-top:12px"><h3>跑步角色圖</h3><div style="font-size:12px;color:var(--mu);margin-bottom:8px">上傳透明背景的全身 PNG（角色朝右、全身入鏡）。一次選多張＝逐格跑步動畫（每張尺寸要相同）。沒有透明背景但背景是單色時，會自動去背。</div><select id="rst" style="width:100%"><option value="all">全部階段共用</option>${STG.map((n,i)=>`<option value="${i}">${n}</option>`).join("")}</select><div id="rpv" style="margin:8px 0;overflow-x:auto;white-space:nowrap"></div><input id="rfi" type="file" accept="image/*" multiple hidden><button class="go" id="rup">上傳圖片</button> <button id="rdel">刪除</button> <button id="rprev">預覽動畫</button><label style="display:block;margin-top:8px;font-size:13px"><input id="rfl" type="checkbox" ${FLIP?"checked":""} style="width:auto;margin:0 6px 0 0">角色原圖朝左（水平翻轉）</label><div id="rinfo" style="font-size:12px;color:var(--mu);margin-top:6px"></div><div style="margin-top:10px;border-top:1px solid #40a9ff33;padding-top:10px"><div style="font-size:12px;color:var(--mu);margin-bottom:6px">想改回系統預設的角色圖：</div><button id="ravr">還原所選階段的頭像（狀態頁）</button> <button id="rall">全部還原為預設</button></div></div><div class="box" style="margin-top:12px"><h3>捷徑串聯 SHORTCUTS</h3><input id="scn" value="${qe(a.scn||"成長系統")}" placeholder="捷徑名稱" style="width:100%"><button class="go" id="scs">傳送今日早報到捷徑</button><div style="font-size:12px;color:var(--mu);margin-top:8px;word-break:break-all">在「捷徑」App 用「打開 URL」呼叫：<br>${location.origin+location.pathname}<br>?a=sudden　突發任務<br>?a=brief&send=1　生成早報並傳給捷徑<br>?a=done&t=關鍵字　完成任務<br>?a=add&t=名稱&c=read&xp=15　新增任務</div></div>`;
+<div class="box" style="margin-bottom:12px"><h3>與角色對話</h3><input id="aq" placeholder="例如：今天該先做什麼？" style="width:100%;margin-bottom:8px"><button class="go" id="aqb" ${a.on?"":"disabled"}>對話</button>${a.qa?`<div style="margin-top:8px">${tw(a.qa)}</div>`:""}</div><div class="box"><h3>今日早報</h3>${a.dgDay==ds(Date.now())&&a.dg?tw(a.dg):"尚未生成"}<br><button id="aibr" ${a.on?"":"disabled"}>生成今日早報</button></div><div class="box" style="margin-top:12px"><h3>我的系統設定</h3><div style="font-size:12px;color:var(--mu);margin-bottom:8px">${PUB?"目前使用問卷產生的設定："+CFG.areas.map(a=>a.name).join("、")+"。":"目前使用內建的個人設定。"}</div><button class="go" id="onb">${PUB?"重新做問卷":"用問卷建立我的系統"}</button></div><div class="box" style="margin-top:12px"><h3>生命數字</h3><div style="font-size:12px;color:var(--mu);margin-bottom:8px">輸入生日，角色會用適合你的方式跟你說話。生日只存在這支手機裡。</div><input type="date" id="lbd" value="${(lifeData()||{}).birth||""}"><button class="go" id="lcalc">計算</button> <button id="lclr">清除</button><div id="lres" style="margin-top:8px;font-size:13px">${lifeText()}</div><div style="font-size:11px;color:var(--mu);margin-top:6px">生命數字是自我探索的參考，不是科學結論，也不會拿來預測你的未來。</div></div><div class="box" style="margin-top:12px"><h3>狀態頁頭像</h3><button id="ravr">還原為系統預設頭像</button></div><div class="box" style="margin-top:12px"><h3>捷徑串聯 SHORTCUTS</h3><input id="scn" value="${qe(a.scn||"成長系統")}" placeholder="捷徑名稱" style="width:100%"><button class="go" id="scs">傳送今日早報到捷徑</button><div style="font-size:12px;color:var(--mu);margin-top:8px;word-break:break-all">在「捷徑」App 用「打開 URL」呼叫：<br>${location.origin+location.pathname}<br>?a=sudden　突發任務<br>?a=brief&send=1　生成早報並傳給捷徑<br>?a=done&t=關鍵字　完成任務<br>?a=add&t=名稱&c=read&xp=15　新增任務</div></div>`;
  m.querySelector("#aim").onchange=e=>{a.model=e.target.value;eng=null;save()};
  m.querySelector("#aion").onclick=()=>{a.on=a.on?0:1;save();render()};
- m.querySelector("#aibr").onclick=brief;m.querySelector("#scn").onchange=e=>{a.scn=e.target.value;save()};m.querySelector("#scs").onclick=()=>sendSC(a.dg||"");rimgSetup(m);m.querySelector("#onb").onclick=()=>{location.href="onboarding.html"};m.querySelector("#aqb").onclick=()=>{const q=m.querySelector("#aq").value.trim();if(q)advise(q)}}
+ m.querySelector("#aibr").onclick=brief;m.querySelector("#scn").onchange=e=>{a.scn=e.target.value;save()};m.querySelector("#scs").onclick=()=>sendSC(a.dg||"");lifeSetup(m);m.querySelector("#onb").onclick=()=>{location.href="onboarding.html"};m.querySelector("#aqb").onclick=()=>{const q=m.querySelector("#aq").value.trim();if(q)advise(q)}}
 const qc=t=>{const k=t.tmp?["u","召喚任務"]:t.ty=="副本"?["v","副本任務"]:["","每日任務"],dn=t.st=="完成";
  return `<div class="qc ${k[0]} ${dn?"dn":""} c-${t.ck=="diary"?"diary":AK(t)}" data-i="${t.ck=="diary"?"📔":cn(AK(t))[1]}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${k[1]} 】</span><span class="qk">#${t.id}　${t.tmp?({普通:"★",稀有:"★★",傳說:"★★★"}[t.pri]||t.pri):t.pri}</span></div><b>${t.zone?`<span class="qk" style="letter-spacing:1px">【${esc(t.zone)}】</span> `:""}${t.ck=="diary"?"📔":cn(AK(t))[1]} ${t.core?"❤ "+esc(t.title)+cueTxt(t):eas(t.title)}</b>${t.aff?`<div class="hint">✨ ${esc(t.aff)}</div>`:""}${t.hint?`<div class="hint">💡 ${esc(t.hint)}</div>`:""}${t.bonus&&!t.bonusDone?`<div class="hint">🎁 完成獎勵：${bonTxt(t.bonus)}</div>`:""}${unitLine(t)}<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><small style="color:var(--mu)">${DS[t.dr]}｜${dueTxt(t)}｜<span style="color:var(--gd)">+${Math.round(t.xp*(t.core&&!t.mlx?1.5:1)*sc())} XP${t.core?" ⭐主線":""}</span></small><span>${unitBtn(t)}${dn?"":`${t.ty=="副本"?`<select data-s="${t.id}">${["新建","進行中"].map(o=>`<option${o==t.st?" selected":""}>${o}</option>`).join("")}</select> `:""}<button data-st="${t.id}">▶ 2 分</button> <button data-hint="${t.id}">💡</button> <button class="go" data-dn="${t.id}">完成</button>`}</span></div></div>`};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dn]");if(b){burst(e.clientX,e.clientY,"#73deff");done(+b.dataset.dn)}});
@@ -524,7 +524,7 @@ function deco(){const r=document.getElementById("rk");if(r){const c=RCOL[r.textC
 window.level=window.level||(x=>({lv:lvOf(x)[0]}));   // 修正原程式 die() 呼叫了未定義的 level()
 const ctx=()=>{const H=(S.hist||[]).filter(h=>h.ts>Date.now()-7*864e5),n={};CATS.forEach(c=>n[c[0]]=0);H.forEach(h=>n[n[h.k]!=null?h.k:"self"]++);
  const weak=CATS.filter(c=>!n[c[0]]).map(c=>c[2]).join("、")||"無";return `Lv.${lvOf(S.xp)[0]}、HP ${S.hp}/10、未完成核心任務：${S.tasks.filter(t=>t.core&&t.st!="完成").map(t=>t.title).slice(0,6).join("、")||"無"}、近 7 天完全沒動的領域：${weak}`};
-function advise(q){run(async()=>{const a=A();a.qa=await ask(`玩家問：「${q}」\n數據：${ctx()}\n用 120 字內以系統口吻回答，給具體可執行的建議，不要編造數值。`);save();render()})}
+function advise(q){run(async()=>{const a=A();a.qa=await ask(`你是玩家的 RPG 角色「${STG[stageOf(lvOf(S.xp)[0])]}」，請用角色的口吻回答。玩家問：「${q}」\n數據：${ctx()}\n用 120 字內以系統口吻回答，給具體可執行的建議，不要編造數值。`);save();render()})}
 const _vt=window.vote;
 window.vote=function(t,note){if(t.core&&!t.mlx){t.mlx=1;t.xp=Math.round(t.xp*1.5)}if(t.tmp){const r=rcState();if(r.n>=RC){t.xp=0;toast("今日隨機任務經驗已達上限（"+RC+"）")}else{r.n++;save()}}if(!t.pm){t.pm=1;t.xp=Math.round(t.xp*xpMul(t))}onDone(t);_vt(t,note);if(t.bonus&&!t.bonusDone){t.bonusDone=1;const b=t.bonus;if(b.k=="h"){if(S.hp<10)heal(1,"召喚任務獎勵");else gain(20,6)}else if(b.k=="x"){gain(b.v,6);addLog("經驗結晶 +"+b.v+" XP（召喚任務獎勵）")}else recruit(t.cat,1);toast("🎁 召喚任務獎勵："+bonTxt(b))}burst(innerWidth/2,innerHeight*.45,"#ffc74d");if(A().on&&note&&note.length>=4)run(async()=>{const s=await ask(`玩家完成任務「${t.title}」並留下心得：「${note}」。用 40 字內以系統口吻給一句點評與鼓勵，不要改動數值。`);addLog("💬 "+s);save();toast("💬 "+s)})};
 const react=(g,ok)=>{if(A().on&&g)run(async()=>{const s=await ask(`突發任務「${g.title}」${ok?"成功完成":"失敗（逾時或放棄）"}。用 40 字內以系統口吻評論，${ok?"給予肯定":"提醒下次改進"}，不要改動數值。`);addLog("💬 "+s);save();toast("💬 "+s)})};
@@ -644,6 +644,40 @@ function applyCfg(){if(!PUB)return;
  CATS.forEach((c,i)=>{if(CORE[c[0]]&&!(S.grad&&S.grad[c[0]])&&!S.tasks.some(t=>t.gen&&!t.ck&&t.cat==c[0]))S.tasks.push({id:i+11,gen:1,core:1,cat:c[0],title:CORE[c[0]][0],dr:CORE[c[0]][1],xp:CORE[c[0]][2],ty:"日常",st:"新建",pri:"一般",due:eod()})});
  cust.forEach((c,i)=>{if(!S.tasks.some(t=>t.ck==c.k))S.tasks.push(ctask(c,i))});
  save()}
+// ===== 生命數字：依生日計算，把數字的「說話方式」帶進角色對話 =====
+// 算法：月＋日各位數相加到個位數（名日文化 It's An+ 文章所介紹的「制約數字」）；另外也算出全生日加總的數字供參考。
+const LN={
+1:{n:"開創者",talk:"簡短直接，先說重點與結論，給明確目標，不拖泥帶水",shadow:"為了證明自己而勉強、給自己的壓力太大",care:"提醒他適時放過自己，今天做到這樣就很夠了",
+ greet:["講重點：今天先完成一件，其他再說。","早。目標清楚，行動就快，從最短的那件開始。"],push:["別拖，現在就做最短的那一件。","目標還在等你，先給它兩分鐘。"],done:["很好，乾脆俐落，下一個。","完成了。你不需要向誰證明，這是為自己做的。"],care:["今天不必滿分，放過自己也是一種效率。","你已經很拚了，先休息一下再繼續。"]},
+2:{n:"同理者",talk:"語氣細膩溫柔，先接住情緒再談事情，多問感受，注意細節",shadow:"容易被別人的情緒牽動、想太多",care:"提醒他先照顧自己的情緒，別把別人的情緒當成自己的責任",
+ greet:["早安，今天心情怎麼樣？我們慢慢來。","先看看自己的感受，再決定今天做什麼。"],push:["不急，只要先踏出一小步就好。","我陪你，從最輕鬆的那件開始。"],done:["你做得很用心，我看到了。","一件一件完成，穩穩的，很棒。"],care:["先停一下，深呼吸。你的感受很重要。","不是所有情緒都是你的，先照顧好自己。"]},
+3:{n:"快樂者",talk:"語氣輕鬆愉快，帶一點玩心，不要沉重說教",shadow:"把壓力藏起來自己扛，很少開口求助",care:"提醒他可以說出來、可以求助，不必硬撐",
+ greet:["早啊！今天也來好好玩一場吧。","把任務當遊戲，玩得越認真，收穫越多！"],push:["來嘛，只要玩兩分鐘就好。","這關很輕鬆，開始就會發現沒那麼難。"],done:["耶！又過一關，開心嗎？","漂亮！保持這個節奏，好運自然來。"],care:["累了就說出來，不用一個人扛。","今天輕鬆一點也沒關係，我在這裡。"]},
+4:{n:"穩定者",talk:"條理清楚，給明確步驟與固定流程，避免臨時大幅更動",shadow:"太堅持而缺乏彈性、忽略身體的訊號",care:"提醒他留意身體的訊號，出門走走、接觸大自然",
+ greet:["今天的流程已排好，照著步驟走就行。","一步一步來，穩定比速度更重要。"],push:["按照計畫，下一個步驟是這一件。","照老規矩，現在是做這件的時間。"],done:["按部就班完成，很可靠。","又完成一項，進度紮實。"],care:["留意身體的提醒，該休息就休息。","去外面走走吧，大自然會幫你充電。"]},
+5:{n:"冒險者",talk:"提供選擇與新鮮感，多變化的玩法，不用死板的規定",shadow:"容易三分鐘熱度、懷念過去又擔憂未來",care:"提醒他活在當下，先做眼前這一小步",
+ greet:["今天想換個玩法嗎？你可以自己選順序。","新的一天，新的冒險，挑一件有趣的先開始！"],push:["換個方式試試看，說不定更好玩。","先挑一件最想做的，其他隨你。"],done:["太棒了，這次的玩法很有你的風格！","完成！下一個想挑戰什麼？"],care:["先回到當下，只做眼前這一小步就好。","不必想太遠，現在這一刻就夠了。"]},
+6:{n:"守護者",talk:"先肯定他的付出，語氣溫暖，重視公平與完整",shadow:"對自己要求太高、付出太多後容易抱怨",care:"提醒他設定界線，允許自己不完美",
+ greet:["早，你一直都很用心，今天也辛苦了。","今天也把自己放進你要照顧的名單裡吧。"],push:["做到八十分就很好了，先開始。","你值得被好好對待，先完成這一件。"],done:["你的付出我都看見了，很棒。","完成得很好，不完美也很可愛。"],care:["你已經付出很多了，今天輪到你被照顧。","設個界線沒關係，你也需要休息。"]},
+7:{n:"探索者",talk:"給有深度的理由與思考空間，簡潔有內容，尊重獨處",shadow:"想很多卻停在腦中、遲遲沒行動",care:"鼓勵先做再學，做了才知道和想像哪裡不同",
+ greet:["今天留一段安靜的時間給自己吧。","想法很多沒關係，挑一個今天就試試。"],push:["先做做看，實際做才會知道答案。","把想法變成一個小動作，現在就是時機。"],done:["做中學，這就是最好的理解。","完成，你剛剛把想法變成了現實。"],care:["不用想清楚才開始，先動一下就好。","給自己一點獨處的時間，然後再出發。"]},
+8:{n:"領導者",talk:"用挑戰與目標的語氣，自信有力，直接不囉嗦",shadow:"不服輸、起伏大、容易讓自己過度緊繃",care:"提醒他平衡與休息，休息是為了下一次更強",
+ greet:["今天的挑戰已就位，準備好了嗎？","站上場吧，今天要刷新你自己的紀錄。"],push:["挑戰就在眼前，現在就去拿下它。","跌倒的人才有資格爬起來，開始吧。"],done:["拿下！這就是你的氣場。","漂亮的一擊，下一個目標！"],care:["強者也需要補血，先休息一下。","平衡才是真正的力量，今天先穩住。"]},
+9:{n:"奉獻者",talk:"溫暖包容，用貢獻與意義來鼓勵",shadow:"總把別人放在前面而忽略自己",care:"提醒他把自己放在心上，存在本身就有價值",
+ greet:["早，今天也別忘了照顧自己。","把今天的努力，當成送給未來自己的禮物。"],push:["照顧好自己，你才有力量去幫助別人。","為了更好的你，先完成這一件。"],done:["你把自己照顧得很好，這也是一種貢獻。","完成了，世界因為你的努力更美好一點。"],care:["你不需要付出什麼才值得被愛。","先把自己放在心上，其他的可以等一等。"]}};
+function lifeData(){try{return JSON.parse(localStorage.getItem("sg_life"))}catch{return null}}
+const lifeNum=()=>{const d=lifeData();return d&&d.n>=1&&d.n<=9?d.n:0};
+const dsum=s=>{let n=[...s].filter(c=>/\d/.test(c)).reduce((a,c)=>a+ +c,0);while(n>9)n=[...String(n)].reduce((a,c)=>a+ +c,0);return n};
+function calcLife(b){const[y,m,d]=b.split("-");return{birth:b,n:dsum(m+d),full:dsum(y+m+d)}}
+function lifeHint(){const n=lifeNum();if(!n)return"";const L=LN[n];return `\n玩家的生命數字是 ${n}（${L.n}）。請自然地用這種風格說話：${L.talk}。他容易出現的狀態：${L.shadow}。他卡住或疲累時，${L.care}。不要提到數字、命理或算命，不要做任何預言。`}
+function charSay(k){const n=lifeNum();if(!n)return"";const L=LN[n][k];return k=="greet"?L[(Date.now()/864e5|0)%L.length]:L[rnd(0,L.length-1)]}
+function lifeText(){const d=lifeData();if(!d||!d.n)return '<span style="color:var(--mu)">尚未設定</span>';const L=LN[d.n];return `你的生命數字：<b style="color:var(--gd)">${d.n}　${L.n}</b><br>角色跟你說話的方式：${L.talk}。<br>需要留意：${L.shadow}。${d.full?`<br><span style="color:var(--mu)">（全生日加總的數字：${d.full}）</span>`:""}`}
+function sayBox(){const n=lifeNum();if(!n)return"";const open=S.tasks.some(t=>t.core&&t.ty=="日常"&&!t.tmp&&t.st!="完成"),h=new Date().getHours(),a=A();let t;
+ if(S.hp<=3||wound()>0)t=charSay("care");else if(a.say&&Date.now()-a.say.ts<3*36e5)t=a.say.t;else if(open&&h>=18)t=charSay("push");else t=charSay("greet");
+ return `<div class="note" style="border-left:3px solid var(--cy);background:#73deff10;color:var(--tx);margin:8px 0;padding:6px 10px;font-size:13px">💬 <b>${esc(STG[stageOf(lvOf(S.xp)[0])])}</b>：「${esc(t)}」</div>`}
+function lifeSetup(m){m.querySelector("#lcalc").onclick=()=>{const v=m.querySelector("#lbd").value;if(!v)return toast("請先選擇生日");localStorage.setItem("sg_life",JSON.stringify(calcLife(v)));m.querySelector("#lres").innerHTML=lifeText();toast("已設定，角色會用適合你的方式說話");render()};
+ m.querySelector("#lclr").onclick=()=>{localStorage.removeItem("sg_life");m.querySelector("#lres").innerHTML=lifeText();m.querySelector("#lbd").value="";render()};
+ m.querySelector("#ravr").onclick=()=>{if(!confirm("要把所有階段的頭像還原成系統預設嗎？"))return;S.imgs={};save();render();toast("已還原為系統預設頭像")}}
 // ===== 日記（每日任務）與健康追蹤（喝水／睡眠：達標給經驗，不扣 HP）=====
 function ensureDiary(){if(PUB||(S.custom||[]).some(c=>c.k=="diary"))return;S.custom=S.custom||[];const n=S.custom.length,c={k:"diary",title:"寫日記（一句話也算）",idn:"我是持續記錄自己的人"};
  S.custom.push(c);S.tasks.push(ctask(c,n));S.cue=S.cue||{};if(!S.cue.diary)S.cue.diary="睡前，躺上床之前";addLog("📔 新增每日任務：寫日記");save()}
@@ -669,7 +703,7 @@ const SKN=[["入門","+5% 經驗"],["熟練","+10% 經驗"],["專精","+15% 經�
 const skLv=k=>Math.floor(Math.sqrt((ADV().dx[k]||0)/30))+1;
 const perkBonus=k=>{const l=skLv(k);return SKL.filter(x=>l>=x).length*.05};
 function xpMul(t){let m=1;const e=evId();if(e=="focus"&&t.core)m*=1.2;if(e=="insp"&&t.tmp)m*=1.5;return m*(1+perkBonus(AK(t)))}
-function onDone(t){const a=ADV(),k=AK(t),l0=skLv(k);a.dx[k]=(a.dx[k]||0)+Math.max(0,t.xp);a.stat.tasks++;goldAdd(Math.max(2,Math.round(t.xp/3)));const l1=skLv(k);if(l1>l0)toast("🌳 "+(AR2[k]||k)+" 技能升到 Lv."+l1)}
+function onDone(t){const a=ADV(),k=AK(t),l0=skLv(k);if(lifeNum()&&Math.random()<.6)A().say={t:charSay("done"),ts:Date.now()};a.dx[k]=(a.dx[k]||0)+Math.max(0,t.xp);a.stat.tasks++;goldAdd(Math.max(2,Math.round(t.xp/3)));const l1=skLv(k);if(l1>l0)toast("🌳 "+(AR2[k]||k)+" 技能升到 Lv."+l1)}
 const AR2={read:"閱讀",fit:"運動",med:"冥想",pod:"Podcast",lang:"語言",rel:"人際",self:"真實的事",trip:"旅行"};
 // --- 卡牌
 const CARD={read:[["書蟲","每天都想再多讀一頁"],["抄經僧","字字句句都不放過"],["圖書館騎士","守護知識的聖殿"],["書之君主","萬卷皆在其掌中"]],fit:[["跑腿小兵","先動起來再說"],["汗水戰士","每一滴汗都算數"],["鋼鐵衛士","身體是最堅固的城牆"],["雷霆霸主","一步踏出，大地震動"]],med:[["靜坐學徒","先安靜三分鐘"],["呼吸行者","吸氣、吐氣，世界慢下來"],["止水僧侶","心如平靜的湖面"],["虛空賢者","在寂靜中看見一切"]],pod:[["耳機少年","通勤路上的求知者"],["電波獵人","追逐每一道好聲音"],["聲音巫師","用耳朵吸收智慧"],["回聲之王","萬千聲音皆為其用"]],lang:[["單字拾荒者","每天撿一個新單字"],["口說旅人","開口就是進步"],["巴別譯者","跨越語言的高牆"],["萬語君主","與世界自在交談"]],rel:[["問候使者","一句關心傳千里"],["傾聽者","把耳朵借給重要的人"],["羈絆守護者","連結越深越強大"],["心之共鳴王","心與心之間沒有距離"]],self:[["行動新兵","先做再說"],["破冰者","打破拖延的第一道冰"],["實踐騎士","想做的事一件件完成"],["覺醒君主","活出真實的自己"]],trip:[["地圖收藏家","把想去的地方都標起來"],["背包旅人","出發就是答案"],["航路領航員","為遠方規劃航線"],["天際行者","世界是你的版圖"]]};
@@ -727,7 +761,7 @@ function shareCard(){const a=ADV(),c=document.createElement("canvas");c.width=10
  const url=c.toDataURL("image/png"),o=document.createElement("div");o.className="lvp";o.innerHTML=`<div class="box" style="text-align:center"><h3>戰報圖卡</h3><img src="${url}" style="width:100%;border:1px solid #40a9ff"><p class="mu" style="font-size:12px;color:var(--mu)">長按圖片可儲存</p><button class="go" id="shr">分享</button> <button id="shx">關閉</button></div>`;document.body.appendChild(o);
  o.querySelector("#shx").onclick=()=>o.remove();o.querySelector("#shr").onclick=()=>c.toBlob(b=>{const f=new File([b],"成長戰報.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast("請長按圖片儲存")})}
 // --- 畫面
-function eventBox(){const e=evDay(),a=ADV(),c=chestState();return `<div class="box" style="margin-bottom:12px"><h3>今日狀態</h3><div class="row" style="justify-content:space-between"><b>${e.n}</b><span style="color:var(--gd)">🪙 ${a.gold}</span></div><div style="font-size:13px;color:var(--mu)">${e.d}</div><div class="row" style="margin-top:8px;justify-content:space-between"><span style="font-size:13px">🎁 每日寶箱　${c.s=="opened"?"已開啟":c.s=="ready"?"可以開啟了！":"核心任務 "+c.d+" / "+c.n}</span>${c.s=="ready"?'<button class="go" data-adv="chest">開啟</button>':""}</div></div>`}
+function eventBox(){const e=evDay(),a=ADV(),c=chestState();return `<div class="box" style="margin-bottom:12px"><h3>今日狀態</h3>${sayBox()}<div class="row" style="justify-content:space-between"><b>${e.n}</b><span style="color:var(--gd)">🪙 ${a.gold}</span></div><div style="font-size:13px;color:var(--mu)">${e.d}</div><div class="row" style="margin-top:8px;justify-content:space-between"><span style="font-size:13px">🎁 每日寶箱　${c.s=="opened"?"已開啟":c.s=="ready"?"可以開啟了！":"核心任務 "+c.d+" / "+c.n}</span>${c.s=="ready"?'<button class="go" data-adv="chest">開啟</button>':""}</div></div>`}
 function advView(m){const a=ADV(),ks=PUB?CFG.areas.map(x=>x.key).filter(k=>CARD[k]):Object.keys(CARD),inv=a.inv;
  m.innerHTML=`<h3>冒險</h3>${eventBox()}
 <div class="box" style="margin-bottom:12px"><h3>背包與商店</h3>${SHOP.map(it=>`<div class="row" style="justify-content:space-between;margin-bottom:8px"><div><b>${it.n}</b> ×${inv[it.k]||0}<div style="font-size:12px;color:var(--mu)">${it.d}</div></div><div><button data-adv="use:${it.k}" ${inv[it.k]?"":"disabled"}>使用</button> <button class="go" data-adv="buy:${it.k}">🪙 ${it.p}</button></div></div>`).join("")}${(a.x2||0)>Date.now()?`<div class="hint">📜 經驗 ×2 剩 ${hms(a.x2-Date.now())}</div>`:""}</div>
@@ -755,39 +789,7 @@ function closeOffer(){clearInterval(ofTimer);if(ofEl){ofEl.remove();ofEl=null}}
 function declineGate(timeout){const g=gs(),test=g.pend&&g.pend.test;g.pend=null;
  if(!test){g.dec=(g.dec||0)+1;g.cd=Date.now()+8*36e5;g.next=qAdj(Math.max(g.next||0,g.cd)+rnd(30,120)*6e4)}
  save();toast(test?"測試結束":timeout?"召喚門消失了，8 小時後才會再出現":"召喚門關閉了，8 小時後才會再出現");render()}
-// ===== 跑步角色圖：上傳透明背景 PNG（可多張＝逐格動畫），存在手機的 IndexedDB =====
-const PAL=['#7f93bd','#6fb0d8','#4fd2ff','#4f8cff','#8a5cff','#4fd2ff','#a070ff','#c06bff'],RI={};let FLIP=localStorage.getItem("sg_runflip")=="1",RFR=null,RFi=0;
-const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("sg_run",1);r.onupgradeneeded=()=>r.result.createObjectStore("i");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-async function idbSet(k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction("i","readwrite"),o=t.objectStore("i");v==null?o.delete(k):o.put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
-async function idbLoad(){try{const d=await idb();await new Promise(res=>{const q=d.transaction("i").objectStore("i").openCursor();q.onsuccess=()=>{const c=q.result;if(c){RI[c.key]=c.value;c.continue()}else res()};q.onerror=res})}catch(e){}}
-function frames(sg){for(let k=sg;k>=0;k--)if(RI[k]&&RI[k].length)return RI[k];return RI.all&&RI.all.length?RI.all:null}
-function rmBg(c){const x=c.getContext("2d"),W=c.width,H=c.height,im=x.getImageData(0,0,W,H),d=im.data;let tr=0;for(let i=3;i<d.length;i+=4)if(d[i]<250)tr++;if(tr>W*H*.01)return;
- const px=(X,Y)=>(Y*W+X)*4,cs=[[0,0],[W-1,0],[0,H-1],[W-1,H-1]].map(([a,b])=>[d[px(a,b)],d[px(a,b)+1],d[px(a,b)+2]]),ref=[0,1,2].map(k=>cs.reduce((a,v)=>a+v[k],0)/4);
- const near=i=>Math.abs(d[i]-ref[0])+Math.abs(d[i+1]-ref[1])+Math.abs(d[i+2]-ref[2])<90,seen=new Uint8Array(W*H),st=[];
- const push=(X,Y)=>{if(X<0||Y<0||X>=W||Y>=H)return;const q=Y*W+X;if(seen[q]||!near(q*4))return;seen[q]=1;st.push(q)};
- for(let X=0;X<W;X++){push(X,0);push(X,H-1)}for(let Y=0;Y<H;Y++){push(0,Y);push(W-1,Y)}
- while(st.length){const q=st.pop(),X=q%W,Y=(q-X)/W;d[q*4+3]=0;push(X+1,Y);push(X-1,Y);push(X,Y+1);push(X,Y-1)}
- x.putImageData(im,0,0)}
-async function procImgs(files){const ims=await Promise.all([...files].map(f=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(Error("無法讀取圖片"));im.src=URL.createObjectURL(f)})));
- const cs=ims.map(im=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c});
- cs.forEach(rmBg);let x0=1e9,y0=1e9,x1=-1,y1=-1;
- cs.forEach(c=>{const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data,w=c.width;for(let y=0;y<c.height;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}});
- if(x1<0)throw Error("找不到角色（圖片全透明）");
- const bw=x1-x0+1,bh=y1-y0+1,k=Math.min(1,520/bh);
- return cs.map(c=>{const o=document.createElement("canvas");o.width=Math.max(1,Math.round(bw*k));o.height=Math.max(1,Math.round(bh*k));o.getContext("2d").drawImage(c,x0,y0,bw,bh,0,0,o.width,o.height);return o.toDataURL("image/png")})}
-function imgRunner(fr,sg){RFR=fr;RFi=0;const c=PAL[sg],sp=[...Array(6)].map((_,i)=>`<i style="top:${12+i*15}%;width:${40+i*9}px;animation-delay:${-i*.11}s"></i>`).join(""),dt=[0,1,2,3].map(i=>`<i style="animation-delay:${-i*.13}s"></i>`).join(""),im=`<div class="rim${FLIP?" fl":""}"><img class="rf" src="${fr[0]}" alt=""></div>`;
- return `<div class="rfx" style="--c:${c}"><div class="spd">${sp}</div><i class="rsh"></i><div class="dst">${dt}</div><div class="rai a3">${im}</div><div class="rai a2">${im}</div><div class="rai a1">${im}</div><div class="rmn">${im}</div></div>`}
-function rimgSetup(m){const sel=m.querySelector("#rst"),fi=m.querySelector("#rfi"),pv=m.querySelector("#rpv"),info=m.querySelector("#rinfo");
- const show=()=>{const f=RI[sel.value]||[];pv.innerHTML=f.length?f.map(u=>`<img src="${u}" style="height:70px;margin-right:6px;background:#1a2238">`).join(""):'<span style="color:var(--mu)">尚未設定</span>';info.textContent="已設定："+(Object.keys(RI).filter(k=>RI[k]&&RI[k].length).map(k=>(k=="all"?"全部共用":STG[k])+"（"+RI[k].length+" 格）").join("、")||"無")};show();
- sel.onchange=show;m.querySelector("#rup").onclick=()=>fi.click();
- fi.onchange=async()=>{const fs=[...fi.files].slice(0,8);fi.value="";if(!fs.length)return;try{toast("處理圖片中…");const out=await procImgs(fs);RI[sel.value]=out;await idbSet(sel.value,out);toast("✅ 已儲存 "+out.length+" 格");show()}catch(e){toast("圖片處理失敗："+e.message)}};
- m.querySelector("#rdel").onclick=async()=>{delete RI[sel.value];await idbSet(sel.value,null);show();toast("已刪除")};
- m.querySelector("#rfl").onchange=e=>{FLIP=e.target.checked;localStorage.setItem("sg_runflip",FLIP?"1":"0")};
- m.querySelector("#ravr").onclick=()=>{const k=sel.value;if(!confirm(k=="all"?"要把所有階段的頭像還原成系統預設嗎？":"要把這個階段的頭像還原成系統預設嗎？"))return;if(k=="all")S.imgs={};else delete S.imgs[k];save();render();toast("已還原為系統預設頭像")};
- m.querySelector("#rall").onclick=async()=>{if(!confirm("要把狀態頁頭像和跑步角色圖全部還原成系統預設嗎？"))return;S.imgs={};for(const k of Object.keys(RI)){delete RI[k];await idbSet(k,null)}save();show();render();toast("已全部還原為系統預設")};
- m.querySelector("#rprev").onclick=()=>{if(rsc)return;const R=runScene();R.finish().then(()=>R.clear())}}
-idbLoad();
-setInterval(()=>{if(!RFR||RFR.length<2)return;RFi=(RFi+1)%RFR.length;document.querySelectorAll("img.rf").forEach(i=>i.src=RFR[RFi])},110);
+try{indexedDB.deleteDatabase("sg_run");localStorage.removeItem("sg_runflip")}catch(e){}   // 清除舊的跑步角色圖資料
 let rsc=null;
 function runnerSVG(s,uid){const C=['#7f93bd','#6fb0d8','#4fd2ff','#4f8cff','#8a5cff','#4fd2ff','#a070ff','#c06bff'][s],D='#0b1020',im=imgFor(s);
  const L=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C}" stroke-width="${w+3}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${D}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -807,11 +809,11 @@ function runnerSVG(s,uid){const C=['#7f93bd','#6fb0d8','#4fd2ff','#4f8cff','#8a5
  else{o+=`<circle cx="55" cy="31" r="13" fill="${D}" stroke="${C}" stroke-width="2.6"/><path d="M52 28 L69 26 L69 34 L52 35 Z" fill="#fff" opacity=".95"/><path d="M52 28 L69 26 L69 34 L52 35 Z" fill="${s==7?"#ff4d6d":C}" opacity=".55"/>${s>=4?`<path d="M47 20 L42 3 L53 16 Z" fill="${C}"/><path d="M62 19 L70 3 L67 20 Z" fill="${C}"/>`:""}`}
  if(s>=6)o+=`<path d="M43 17 L48 3 L55 13 L62 3 L68 17 Z" fill="#ffc74d" stroke="#fff3" stroke-width="1"/>`;else if(s==5)o+=`<ellipse cx="55" cy="12" rx="16" ry="4" fill="none" stroke="${C}" stroke-width="2.4"/>`;
  o+=`</g>`+leg(1)+arm(1)+`</g></svg>`;return o}
-function runnerHTML(sg){const FR=frames(sg);if(FR)return imgRunner(FR,sg);const im=(S.imgs||{})[sg]&&0;let x="";
+function runnerHTML(sg){const im=(S.imgs||{})[sg]&&0;let x="";
  const c=['#7f93bd','#6fb0d8','#4fd2ff','#4f8cff','#8a5cff','#4fd2ff','#a070ff','#c06bff'][sg];
  const sp=[...Array(6)].map((_,i)=>`<i style="top:${12+i*15}%;width:${40+i*9}px;animation-delay:${-i*.11}s"></i>`).join(""),dt=[0,1,2,3].map(i=>`<i style="animation-delay:${-i*.13}s"></i>`).join("");
  return `<div class="rfx" style="--c:${c}"><div class="spd">${sp}</div><i class="rsh"></i><div class="dst">${dt}</div><div class="rai a3">${runnerSVG(sg,"c")}</div><div class="rai a2">${runnerSVG(sg,"b")}</div><div class="rai a1">${runnerSVG(sg,"a")}</div><div class="rmn">${runnerSVG(sg,"m")}</div></div>`}
-function runScene(){const sg=stageOf(lvOf(S.xp)[0]),o=document.createElement("div");o.className="run"+(frames(sg)?" im":"");
+function runScene(){const sg=stageOf(lvOf(S.xp)[0]),o=document.createElement("div");o.className="run";
  o.innerHTML=`<div class="rt"><b>進入召喚門</b><span id="rcap">穿越中…</span></div><div class="rtrack"><div class="rground"></div><div class="rrun" id="rrun">${runnerHTML(sg)}</div><div class="rgate"><b></b><b style="animation-delay:-.5s"></b><b style="animation-delay:-1s"></b><i></i><i></i><i></i></div></div><div class="rpct"><b id="rp">0%</b><div class="bar" style="--c:#8c59ff"><i id="rbar"></i></div></div><div class="fog" id="fog"><i></i><i></i><i></i><i></i><i></i></div>`;
  document.body.appendChild(o);document.body.classList.add("lite");const t0=Date.now(),sleep=ms=>new Promise(r=>setTimeout(r,ms));let pct=0,fin=0,res;const done=new Promise(r=>res=r);
  const iv=setInterval(()=>{const t=(Date.now()-t0)/1000;
