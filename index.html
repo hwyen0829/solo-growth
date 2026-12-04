@@ -176,6 +176,10 @@ button:disabled{opacity:.4;filter:grayscale(.6);box-shadow:none!important}
 .hrow.s{background:radial-gradient(circle at 88% 22%,rgba(210,220,255,.6) 0 2px,transparent 3px),radial-gradient(circle at 74% 58%,rgba(210,220,255,.4) 0 1.5px,transparent 2.5px),radial-gradient(circle at 60% 30%,rgba(210,220,255,.35) 0 1.5px,transparent 2.5px),linear-gradient(135deg,#0a0e2ee6,#1a1450cc)}
 .hrow button{margin:2px 4px 2px 0}
 
+
+.c5{width:210px;height:210px;border:4px solid #73deff;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 34px #73deff,inset 0 0 30px #40a9ff66}
+.c5 b{font:900 120px ui-monospace,monospace;color:#fff;text-shadow:0 0 20px #73deff;animation:c5p 1s ease-out infinite}@keyframes c5p{from{transform:scale(1.4);opacity:.4}to{transform:scale(1);opacity:1}}
+.go5{font:900 64px ui-monospace,monospace;color:#ffc74d;text-shadow:0 0 24px #ffc74d;letter-spacing:6px;animation:c5p .6s ease-out}
 /* ===== 冒險系統 ===== */
 .tw{display:flex;gap:3px;margin:6px 0}.tw i{flex:1;height:10px;background:#40a9ff22;border:1px solid #40a9ff55}.tw i.on{background:#40a9ff;box-shadow:0 0 6px #40a9ff}.tw i.bs{border-color:#ff4759}.tw i.bs.on{background:#ff4759;box-shadow:0 0 6px #ff4759}
 .tmr{position:fixed;inset:0;z-index:34;background:radial-gradient(circle at 50% 35%,#102a55,#05070f 70%);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px}
@@ -409,7 +413,7 @@ check();render();if(!S.gate&&!S.log.length)setTimeout(spawn,8000);dbInit();setIn
 // ===== 本地 AI 層（WebLLM，於瀏覽器內執行）。預設關閉，到「系統 AI」分頁啟用。遊戲規則仍由原程式決定，AI 只寫文字。 =====
 const MODELS={"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":"1.5B（品質較好）","Qwen2.5-0.5B-Instruct-q4f16_1-MLC":"0.5B（較省記憶體）"};
 const SYS="你是《我獨自升級》風格的「系統」AI，服務一位正在提升自己的玩家。語氣冷靜、簡短、帶熱血，像動漫系統提示。一律繁體中文。只能使用我提供的數據，不可編造數值。";
-const VER="2026-12-03 b";
+const VER="2026-12-03 c";
 const PUBLIC_BUILD=false;   // 公用版部署時改成 true：沒有設定就先進入問卷
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem("sg_config"))}catch{return null}})();
 const PUB=!!(CFG&&CFG.areas&&CFG.areas.length);
@@ -506,7 +510,7 @@ function view(m){const a=A();m.innerHTML=`<h3>系統 AI　<span style="color:var
  m.querySelector("#aion").onclick=()=>{a.on=a.on?0:1;save();render()};
  m.querySelector("#aibr").onclick=brief;m.querySelector("#scn").onchange=e=>{a.scn=e.target.value;save()};m.querySelector("#scs").onclick=()=>sendSC(a.dg||"");lifeSetup(m);m.querySelector("#onb").onclick=()=>{location.href="onboarding.html"};m.querySelector("#aqb").onclick=()=>{const q=m.querySelector("#aq").value.trim();if(q)advise(q)}}
 const qc=t=>{const k=t.tmp?["u","召喚任務"]:t.ty=="副本"?["v","副本任務"]:["","每日任務"],dn=t.st=="完成";
- return `<div class="qc ${k[0]} ${dn?"dn":""} c-${t.ck=="diary"?"diary":AK(t)}" data-i="${t.ck=="diary"?"📔":cn(AK(t))[1]}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${k[1]} 】</span><span class="qk">#${t.id}　${t.tmp?({普通:"★",稀有:"★★",傳說:"★★★"}[t.pri]||t.pri):t.pri}</span></div><b>${t.zone?`<span class="qk" style="letter-spacing:1px">【${esc(t.zone)}】</span> `:""}${t.ck=="diary"?"📔":cn(AK(t))[1]} ${t.core?"❤ "+esc(t.title)+cueTxt(t):eas(t.title)}</b>${t.aff?`<div class="hint">✨ ${esc(t.aff)}</div>`:""}${t.how?`<div class="hint">📝 做法：${esc(eas(t.how))}</div>`:""}${t.hint?`<div class="hint">💡 ${esc(t.hint)}</div>`:""}${t.bonus&&!t.bonusDone?`<div class="hint">🎁 完成獎勵：${bonTxt(t.bonus)}</div>`:""}${unitLine(t)}<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><small style="color:var(--mu)">${DS[t.dr]}｜${dueTxt(t)}｜<span style="color:var(--gd)">+${Math.round(t.xp*(t.core&&!t.mlx?1.5:1)*sc())} XP${t.core?" ⭐主線":""}</span></small><span>${unitBtn(t)}${dn?"":`${t.ty=="副本"?`<select data-s="${t.id}">${["新建","進行中"].map(o=>`<option${o==t.st?" selected":""}>${o}</option>`).join("")}</select> `:""}<button data-st="${t.id}">▶ 2 分</button> <button data-hint="${t.id}">💡</button> <button class="go" data-dn="${t.id}">完成</button>`}</span></div></div>`};
+ return `<div class="qc ${k[0]} ${dn?"dn":""} c-${t.ck=="diary"?"diary":AK(t)}" data-i="${t.ck=="diary"?"📔":cn(AK(t))[1]}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${k[1]} 】</span><span class="qk">#${t.id}　${t.tmp?({普通:"★",稀有:"★★",傳說:"★★★"}[t.pri]||t.pri):t.pri}</span></div><b>${t.zone?`<span class="qk" style="letter-spacing:1px">【${esc(t.zone)}】</span> `:""}${t.ck=="diary"?"📔":cn(AK(t))[1]} ${t.core?"❤ "+esc(t.title)+cueTxt(t):eas(t.title)}</b>${t.started&&t.st!="完成"&&ds(t.started)==ds(Date.now())?`<div class="hint">⚡ 已啟動</div>`:""}${t.aff?`<div class="hint">✨ ${esc(t.aff)}</div>`:""}${t.how?`<div class="hint">📝 做法：${esc(eas(t.how))}</div>`:""}${t.hint?`<div class="hint">💡 ${esc(t.hint)}</div>`:""}${t.bonus&&!t.bonusDone?`<div class="hint">🎁 完成獎勵：${bonTxt(t.bonus)}</div>`:""}${unitLine(t)}<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><small style="color:var(--mu)">${DS[t.dr]}｜${dueTxt(t)}｜<span style="color:var(--gd)">+${Math.round(t.xp*(t.core&&!t.mlx?1.5:1)*sc())} XP${t.core?" ⭐主線":""}</span></small><span>${unitBtn(t)}${dn?"":`${t.ty=="副本"?`<select data-s="${t.id}">${["新建","進行中"].map(o=>`<option${o==t.st?" selected":""}>${o}</option>`).join("")}</select> `:""}<button data-st="${t.id}">⚡ 5 秒</button> <button data-hint="${t.id}">💡</button> <button class="go" data-dn="${t.id}">完成</button>`}</span></div></div>`};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dn]");if(b){burst(e.clientX,e.clientY,"#73deff");done(+b.dataset.dn)}});
 function cards(m){const w=m.querySelector(".scroll");if(!w)return;w.innerHTML=S.tasks.filter(t=>cat=="all"||AK(t)==cat).sort((a,b)=>(a.st=="完成")-(b.st=="完成")||a.due-b.due).map(qc).join("")}
 function gateView(m){const a=A(),g=gs(),o=S.tasks.filter(t=>t.tmp&&t.st!="完成");
@@ -728,7 +732,7 @@ function openChest(){const a=ADV();if(chestState().s!="ready")return;a.chest={d:
  const o=document.createElement("div");o.className="cht";o.innerHTML="<span>🎁</span>";document.body.appendChild(o);setTimeout(()=>{o.remove();burst(innerWidth/2,innerHeight*.45,"#ffc74d");pop("每日寶箱",t,"開啟");render()},1100)}
 // --- 成就
 const maxStreak=()=>Math.max(0,...Object.values(S.idn||{}).map(x=>x.s||0));
-const ACH=[["first","初次出發","完成第 1 個任務",()=>ADV().stat.tasks>=1],["t50","百鍊成鋼","累計完成 50 個任務",()=>ADV().stat.tasks>=50],["s7","七日不輟","任一習慣連續 7 天",()=>maxStreak()>=7],["s30","月之試煉","任一習慣連續 30 天",()=>maxStreak()>=30],["b1","初戰告捷","擊破第 1 個主線 Boss",()=>ADV().stat.bosses>=1],["b3","Boss 獵人","擊破 3 個主線 Boss",()=>ADV().stat.bosses>=3],["g5","召喚師","進入召喚門 5 次",()=>(gs().acc||0)>=5],["c10","收藏家","收集 10 張卡牌",()=>Object.keys(ADV().cards).length>=10],["ch10","寶箱獵人","開啟 10 個每日寶箱",()=>ADV().stat.chests>=10],["lv10","覺醒","達到 Lv.10",()=>lvOf(S.xp)[0]>=10],["lv20","精英","達到 Lv.20",()=>lvOf(S.xp)[0]>=20],["w7","補水達人","喝水達標 7 天",()=>Object.values(A().hl||{}).filter(x=>x.wx).length>=7],["sk4","專精","任一領域技能達到 Lv.4",()=>Object.keys(CARD).some(k=>skLv(k)>=4)]];
+const ACH=[["first","初次出發","完成第 1 個任務",()=>ADV().stat.tasks>=1],["t50","百鍊成鋼","累計完成 50 個任務",()=>ADV().stat.tasks>=50],["s7","七日不輟","任一習慣連續 7 天",()=>maxStreak()>=7],["s30","月之試煉","任一習慣連續 30 天",()=>maxStreak()>=30],["b1","初戰告捷","擊破第 1 個主線 Boss",()=>ADV().stat.bosses>=1],["b3","Boss 獵人","擊破 3 個主線 Boss",()=>ADV().stat.bosses>=3],["g5","召喚師","進入召喚門 5 次",()=>(gs().acc||0)>=5],["c10","收藏家","收集 10 張卡牌",()=>Object.keys(ADV().cards).length>=10],["ch10","寶箱獵人","開啟 10 個每日寶箱",()=>ADV().stat.chests>=10],["lv10","覺醒","達到 Lv.10",()=>lvOf(S.xp)[0]>=10],["lv20","精英","達到 Lv.20",()=>lvOf(S.xp)[0]>=20],["w7","補水達人","喝水達標 7 天",()=>Object.values(A().hl||{}).filter(x=>x.wx).length>=7],["st20","行動派","用 5 秒法啟動 20 次",()=>(ADV().stat.starts||0)>=20],["sk4","專精","任一領域技能達到 Lv.4",()=>Object.keys(CARD).some(k=>skLv(k)>=4)]];
 // --- 爬塔
 function towerHTML(p,b){const f=Math.min(10,Math.floor(p.cur/b.goal*10));return `<div class="tw">${Array.from({length:10},(_,i)=>`<i class="${i<f?"on":""}${i==9?" bs":""}"></i>`).join("")}</div><div class="hint" style="margin:0">🏯 第 ${f} / 10 層${f>=10?"　Boss 在等你":""}</div>`}
 let advTick=0;
@@ -751,6 +755,21 @@ function startTimer(id,mins){const t=S.tasks.find(x=>x.id==id);if(!t)return;if(t
    if(mins<10)o.querySelector("#tmore").onclick=()=>{rw();startTimer(id,10)};
    o.querySelector("#tst").onclick=()=>{rw();o.remove();tmr=null;render()}}},250);
  o.querySelector("#tqt").onclick=()=>{clearInterval(iv);o.remove();tmr=null}}
+// --- 5 秒啟動：行動前給自己 5 秒，數到 1 就開始
+function start5(id){const t=S.tasks.find(x=>x.id==id);if(!t||tmr)return;
+ const o=document.createElement("div");o.className="tmr";
+ o.innerHTML=`<p style="color:var(--mu);margin:0">不要想，數到 1 就動！</p><div class="c5"><b id="c5n">5</b></div><small style="max-width:280px;color:#8099bf">${esc(eas(t.title))}</small><div class="row" style="justify-content:center"><button id="c5q">放棄</button></div>`;
+ document.body.appendChild(o);tmr={o};let n=5;
+ const close=()=>{clearInterval(iv);clearInterval(el);o.remove();tmr=null};
+ let iv=setInterval(()=>{n--;if(n>0){const b=o.querySelector("#c5n");b.textContent=n;b.style.animation="none";void b.offsetWidth;b.style.animation=""}else go()},1000),el=0;
+ o.querySelector("#c5q").onclick=close;
+ function go(){clearInterval(iv);flash("#73deff");burst(innerWidth/2,innerHeight*.4,"#ffc74d");const a=ADV();a.stat.starts=(a.stat.starts||0)+1;t.started=Date.now();const g=goldAdd(3);save();
+  const t0=Date.now();
+  o.innerHTML=`<div class="go5">GO！</div><b style="font-size:20px;max-width:300px">${esc(eas(t.title))}</b>${t.how?`<small style="max-width:300px;color:#8099bf">📝 ${esc(eas(t.how))}</small>`:""}<div style="color:var(--gd)">⚡ 已啟動　金幣 +${g}</div><div id="c5t" style="font:700 28px ui-monospace,monospace;color:#e4f6ff">0:00</div><div class="row" style="justify-content:center;flex-wrap:wrap"><button class="go" id="c5d">✅ 完成任務</button><button id="c5f">⏱ 專注 10 分鐘</button><button id="c5s">先到這裡</button></div>`;
+  el=setInterval(()=>{const s2=Math.floor((Date.now()-t0)/1000),e=o.querySelector("#c5t");if(e)e.textContent=Math.floor(s2/60)+":"+String(s2%60).padStart(2,"0")},500);
+  o.querySelector("#c5d").onclick=()=>{close();render();done(t.id)};
+  o.querySelector("#c5f").onclick=()=>{close();startTimer(id,10)};
+  o.querySelector("#c5s").onclick=()=>{close();render()}}}
 // --- 戰報圖卡
 function shareCard(){const a=ADV(),c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,"#0e2a55");g.addColorStop(1,"#05070f");x.fillStyle=g;x.fillRect(0,0,1080,1350);
  x.strokeStyle="#40a9ff";x.lineWidth=6;x.strokeRect(40,40,1000,1270);x.fillStyle="#73deff";x.font="bold 60px sans-serif";x.fillText("我的成長戰報",80,140);
@@ -770,7 +789,7 @@ function advView(m){const a=ADV(),ks=PUB?CFG.areas.map(x=>x.key).filter(k=>CARD[
 <div class="box" style="margin-bottom:12px"><h3>卡牌圖鑑（${Object.keys(a.cards).length}/32）</h3><div class="cdx">${Object.keys(CARD).flatMap(k=>CARD[k].map((c,i)=>{const n=a.cards[k+i];return n?`<div class="cd r${i}"><b>${cn(k)[1]} ${c[0]}</b><span class="tag">${RN[i]}${n>1?" ×"+n:""}</span><div>${c[1]}</div></div>`:`<div class="cd lk"><b>？？？</b><span class="tag">${RN[i]}</span></div>`})).join("")}</div></div>
 <button class="go" data-adv="share">📸 產生戰報圖卡</button>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-adv]");if(b){const[k,v]=b.dataset.adv.split(":");if(k=="chest")openChest();else if(k=="buy")buy(v);else if(k=="use")useItem(v);else if(k=="share")shareCard();return}
- const s2=e.target.closest("[data-st]");if(s2)startTimer(+s2.dataset.st,2)});
+ const s2=e.target.closest("[data-st]");if(s2)start5(+s2.dataset.st)});
 // ===== 召喚門：系統不定時跳出，3 分鐘內決定是否進入；拒絕或逾時冷卻 8 小時 =====
 const gs=()=>{const a=A();return a.g=a.g||{next:0,cd:0,pend:null,acc:0,dec:0}};
 const rnd=(x,y)=>x+Math.floor(Math.random()*(y-x+1));
