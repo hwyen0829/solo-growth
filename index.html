@@ -1,5 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
+<script>try{var q=location.search,L=localStorage,H=document.documentElement;if(/[?&]safe=0/.test(q)){L.removeItem("sg_safe");L.setItem("sg_boot","0")}
+if(/[?&]safe=1/.test(q)||L.getItem("sg_safe")=="1"||L.getItem("sg_boot")=="1"){L.setItem("sg_safe","1");H.classList.add("safe","lowfx")}
+if(L.getItem("sg_lowfx")=="1")H.classList.add("lowfx");
+L.setItem("sg_boot","1");addEventListener("pagehide",function(){L.setItem("sg_boot","0")});document.addEventListener("visibilitychange",function(){if(document.hidden)L.setItem("sg_boot","0")});setTimeout(function(){L.setItem("sg_boot","0")},10000)}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#050816"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <title>SYSTEM｜個人成長介面</title>
@@ -189,6 +193,11 @@ button:disabled{opacity:.4;filter:grayscale(.6);box-shadow:none!important}
 .cdx{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.cd{border:1px solid #40a9ff55;padding:8px;font-size:12px;background:#0a1224cc;min-height:78px}.cd b{display:block;font-size:14px}
 .cd.r1{border-color:#40a9ff}.cd.r2{border-color:#8c59ff;box-shadow:0 0 8px #8c59ff88}.cd.r3{border-color:#ffc74d;box-shadow:0 0 12px #ffc74daa}.cd.lk{opacity:.35}
 .cht{position:fixed;inset:0;z-index:35;display:grid;place-items:center;background:#000b;font-size:110px}.cht span{animation:chs .25s linear infinite alternate}@keyframes chs{from{transform:rotate(-8deg)}to{transform:rotate(8deg) scale(1.1)}}
+
+/* ===== 低特效／安全模式：關閉動畫、濾鏡、陰影與背景動態，降低記憶體用量 ===== */
+html.lowfx *,html.lowfx *::before,html.lowfx *::after{animation:none!important;transition:none!important;filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important}
+html.lowfx body::before,html.lowfx body::after{display:none!important}
+#safebar{position:fixed;left:0;right:0;top:0;z-index:50;background:#3a2a08;color:#ffe4a6;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;font-size:12px;display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #ffc74d}
 /* ===== 修正與更多動畫（第二輪）===== */
 .gc i{pointer-events:none}.lvp .box>*{position:relative;z-index:2}
 body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(circle at 20% 30%,#40a9ff26,transparent 40%),radial-gradient(circle at 80% 70%,#8c59ff22,transparent 40%);animation:aur 18s ease-in-out infinite alternate;pointer-events:none;z-index:0}
@@ -413,7 +422,7 @@ check();render();if(!S.gate&&!S.log.length)setTimeout(spawn,8000);dbInit();setIn
 // ===== 本地 AI 層（WebLLM，於瀏覽器內執行）。預設關閉，到「系統 AI」分頁啟用。遊戲規則仍由原程式決定，AI 只寫文字。 =====
 const MODELS={"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":"1.5B（品質較好）","Qwen2.5-0.5B-Instruct-q4f16_1-MLC":"0.5B（較省記憶體）"};
 const SYS="你是《我獨自升級》風格的「系統」AI，服務一位正在提升自己的玩家。語氣冷靜、簡短、帶熱血，像動漫系統提示。一律繁體中文。只能使用我提供的數據，不可編造數值。";
-const VER="2026-12-04 a";
+const VER="2026-12-04 b";
 const PUBLIC_BUILD=false;   // 公用版部署時改成 true：沒有設定就先進入問卷
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem("sg_config"))}catch{return null}})();
 const PUB=!!(CFG&&CFG.areas&&CFG.areas.length);
@@ -421,10 +430,14 @@ if(PUBLIC_BUILD&&!PUB)location.replace("onboarding.html");
 const AK=t=>t.ck&&t.ck.startsWith("u_")?t.ck.slice(2):t.cat;           // 任務所屬領域（自訂習慣以 u_ 開頭）
 const IK=a=>["read","fit","pod","med"].includes(a.key)?a.key:"u_"+a.key;   // 領域對應的身分／連續天數 key
 const A=()=>S.ai=S.ai||{on:0,model:Object.keys(MODELS)[0],sh:[]};
+const SAFE=document.documentElement.classList.contains("safe");
+if(SAFE&&A().on){A().on_prev=1;A().on=0;save()}
+if(SAFE){const b=document.createElement("div");b.id="safebar";b.innerHTML='<span>🛟 安全模式：上次頁面異常關閉，已暫時停用 AI 與動畫特效。</span><button id="safeout">離開</button>';document.body.appendChild(b);
+ b.querySelector("#safeout").onclick=()=>{localStorage.removeItem("sg_safe");localStorage.setItem("sg_boot","0");if(A().on_prev){A().on=1;A().on_prev=0;save()}location.href=location.pathname}}
 let eng,st="",q=Promise.resolve();
 const run=f=>q=q.then(async()=>{try{await f()}catch(e){st="";paint();toast("AI 錯誤："+e.message)}});
 const jx=s=>{try{return JSON.parse(s.slice(s.indexOf("{"),s.lastIndexOf("}")+1))}catch{return{}}};
-async function ask(p){st="載入模型…";paint();try{
+async function ask(p){if(SAFE)throw Error("安全模式已停用 AI");st="載入模型…";paint();try{
  if(!eng){if(!navigator.gpu)throw Error("此瀏覽器不支援 WebGPU（需 iOS 26 以上的 Safari）");
   const{CreateMLCEngine}=await import("https://esm.run/@mlc-ai/web-llm");
   eng=await CreateMLCEngine(A().model,{initProgressCallback:r=>{st="載入模型 "+Math.round(r.progress*100)+"%";paint()}})}
@@ -505,7 +518,7 @@ function week(){return run(async()=>{const a=A(),H=(S.hist||[]).filter(h=>h.ts>D
  a.wk=await ask(`請寫每週回顧。過去 7 天數據：\n${ks.map(k=>`${I[k]}：完成 ${n[k]} 次`).join("\n")}\n目前 HP ${S.hp}/10。真實指標（近 7 天）：${metricLine()}。完全沒動的項目：${stuck}。\n規則：以「【週報】」開頭，先一句總評，再針對卡關項目各給一個具體小行動，150 字內。`);a.wkDay=ds(Date.now());save();render()})}
 function view(m){const a=A();m.innerHTML=`<h3>系統 AI　<span style="color:var(--mu);font-weight:400">本地推論・資料不離開手機</span></h3>
 <div class="box" style="margin-bottom:12px"><b>${a.on?"✅ 已啟用":"尚未啟用"}</b><p style="color:var(--mu);font-size:12px">啟用後第一次使用時會下載模型（數百 MB，請連 Wi-Fi），之後存在手機中可離線使用。需要 iOS 26 以上的 Safari。</p><select id="aim">${Object.entries(MODELS).map(([k,v])=>`<option value="${k}"${k==a.model?" selected":""}>${v}</option>`).join("")}</select> <button class="go" id="aion">${a.on?"關閉 AI":"啟用 AI"}</button><div style="font-size:11px;color:var(--mu);margin-top:6px">介面版本：${VER}</div></div>
-<div class="box" style="margin-bottom:12px"><h3>與角色對話</h3><input id="aq" placeholder="例如：今天該先做什麼？" style="width:100%;margin-bottom:8px"><button class="go" id="aqb" ${a.on?"":"disabled"}>對話</button>${a.qa?`<div style="margin-top:8px">${tw(a.qa)}</div>`:""}</div><div class="box"><h3>今日早報</h3>${a.dgDay==ds(Date.now())&&a.dg?tw(a.dg):"尚未生成"}<br><button id="aibr" ${a.on?"":"disabled"}>生成今日早報</button></div><div class="box" style="margin-top:12px"><h3>我的系統設定</h3><div style="font-size:12px;color:var(--mu);margin-bottom:8px">${PUB?"目前使用問卷產生的設定："+CFG.areas.map(a=>a.name).join("、")+"。":"目前使用內建的個人設定。"}</div><button class="go" id="onb">${PUB?"重新做問卷":"用問卷建立我的系統"}</button></div><div class="box" style="margin-top:12px"><h3>生命數字</h3><div style="font-size:12px;color:var(--mu);margin-bottom:8px">輸入生日，角色會用適合你的方式跟你說話。生日只存在這支手機裡。</div><input type="date" id="lbd" value="${(lifeData()||{}).birth||""}"><button class="go" id="lcalc">計算</button> <button id="lclr">清除</button><div id="lres" style="margin-top:8px;font-size:13px">${lifeText()}</div><div style="font-size:11px;color:var(--mu);margin-top:6px">生命數字是自我探索的參考，不是科學結論，也不會拿來預測你的未來。</div></div><div class="box" style="margin-top:12px"><h3>狀態頁頭像</h3><button id="ravr">還原為系統預設頭像</button></div><div class="box" style="margin-top:12px"><h3>捷徑串聯 SHORTCUTS</h3><input id="scn" value="${qe(a.scn||"成長系統")}" placeholder="捷徑名稱" style="width:100%"><button class="go" id="scs">傳送今日早報到捷徑</button><div style="font-size:12px;color:var(--mu);margin-top:8px;word-break:break-all">在「捷徑」App 用「打開 URL」呼叫：<br>${location.origin+location.pathname}<br>?a=sudden　突發任務<br>?a=brief&send=1　生成早報並傳給捷徑<br>?a=done&t=關鍵字　完成任務<br>?a=add&t=名稱&c=read&xp=15　新增任務</div></div>`;
+<div class="box" style="margin-bottom:12px"><h3>與角色對話</h3><input id="aq" placeholder="例如：今天該先做什麼？" style="width:100%;margin-bottom:8px"><button class="go" id="aqb" ${a.on?"":"disabled"}>對話</button>${a.qa?`<div style="margin-top:8px">${tw(a.qa)}</div>`:""}</div><div class="box"><h3>今日早報</h3>${a.dgDay==ds(Date.now())&&a.dg?tw(a.dg):"尚未生成"}<br><button id="aibr" ${a.on?"":"disabled"}>生成今日早報</button></div><div class="box" style="margin-top:12px"><h3>我的系統設定</h3><div style="font-size:12px;color:var(--mu);margin-bottom:8px">${PUB?"目前使用問卷產生的設定："+CFG.areas.map(a=>a.name).join("、")+"。":"目前使用內建的個人設定。"}</div><button class="go" id="onb">${PUB?"重新做問卷":"用問卷建立我的系統"}</button></div><div class="box" style="margin-top:12px"><h3>生命數字</h3><div style="font-size:12px;color:var(--mu);margin-bottom:8px">輸入生日，角色會用適合你的方式跟你說話。生日只存在這支手機裡。</div><input type="date" id="lbd" value="${(lifeData()||{}).birth||""}"><button class="go" id="lcalc">計算</button> <button id="lclr">清除</button><div id="lres" style="margin-top:8px;font-size:13px">${lifeText()}</div><div style="font-size:11px;color:var(--mu);margin-top:6px">生命數字是自我探索的參考，不是科學結論，也不會拿來預測你的未來。</div></div><div class="box" style="margin-top:12px"><h3>特效與穩定性</h3><div style="font-size:12px;color:var(--mu);margin-bottom:8px">如果手機覺得燙、卡頓，或網頁常常自己重新載入，可以關閉動畫特效，並改用較小的 AI 模型（0.5B）。</div><label style="font-size:13px"><input type="checkbox" id="lowfx" style="width:auto;margin-right:6px">低特效模式（關閉動畫與光暈）</label></div><div class="box" style="margin-top:12px"><h3>狀態頁頭像</h3><button id="ravr">還原為系統預設頭像</button></div><div class="box" style="margin-top:12px"><h3>捷徑串聯 SHORTCUTS</h3><input id="scn" value="${qe(a.scn||"成長系統")}" placeholder="捷徑名稱" style="width:100%"><button class="go" id="scs">傳送今日早報到捷徑</button><div style="font-size:12px;color:var(--mu);margin-top:8px;word-break:break-all">在「捷徑」App 用「打開 URL」呼叫：<br>${location.origin+location.pathname}<br>?a=sudden　突發任務<br>?a=brief&send=1　生成早報並傳給捷徑<br>?a=done&t=關鍵字　完成任務<br>?a=add&t=名稱&c=read&xp=15　新增任務</div></div>`;
  m.querySelector("#aim").onchange=e=>{a.model=e.target.value;eng=null;save()};
  m.querySelector("#aion").onclick=()=>{a.on=a.on?0:1;save();render()};
  m.querySelector("#aibr").onclick=brief;m.querySelector("#scn").onchange=e=>{a.scn=e.target.value;save()};m.querySelector("#scs").onclick=()=>sendSC(a.dg||"");lifeSetup(m);m.querySelector("#onb").onclick=()=>{location.href="onboarding.html"};m.querySelector("#aqb").onclick=()=>{const q=m.querySelector("#aq").value.trim();if(q)advise(q)}}
@@ -679,7 +692,8 @@ function lifeText(){const d=lifeData();if(!d||!d.n)return '<span style="color:va
 function sayBox(){const n=lifeNum();if(!n)return"";const open=S.tasks.some(t=>t.core&&t.ty=="日常"&&!t.tmp&&t.st!="完成"),h=new Date().getHours(),a=A();let t;
  if(S.hp<=3||wound()>0)t=charSay("care");else if(a.say&&Date.now()-a.say.ts<3*36e5)t=a.say.t;else if(open&&h>=18)t=charSay("push");else t=charSay("greet");
  return `<div class="note" style="border-left:3px solid var(--cy);background:#73deff10;color:var(--tx);margin:8px 0;padding:6px 10px;font-size:13px">💬 <b>${esc(STG[stageOf(lvOf(S.xp)[0])])}</b>：「${esc(t)}」</div>`}
-function lifeSetup(m){m.querySelector("#lcalc").onclick=()=>{const v=m.querySelector("#lbd").value;if(!v)return toast("請先選擇生日");localStorage.setItem("sg_life",JSON.stringify(calcLife(v)));m.querySelector("#lres").innerHTML=lifeText();toast("已設定，角色會用適合你的方式說話");render()};
+function lifeSetup(m){const lf=m.querySelector("#lowfx");lf.checked=localStorage.getItem("sg_lowfx")=="1";lf.onchange=()=>{localStorage.setItem("sg_lowfx",lf.checked?"1":"0");document.documentElement.classList.toggle("lowfx",lf.checked||SAFE);toast(lf.checked?"已開啟低特效模式":"已關閉低特效模式")};
+ m.querySelector("#lcalc").onclick=()=>{const v=m.querySelector("#lbd").value;if(!v)return toast("請先選擇生日");localStorage.setItem("sg_life",JSON.stringify(calcLife(v)));m.querySelector("#lres").innerHTML=lifeText();toast("已設定，角色會用適合你的方式說話");render()};
  m.querySelector("#lclr").onclick=()=>{localStorage.removeItem("sg_life");m.querySelector("#lres").innerHTML=lifeText();m.querySelector("#lbd").value="";render()};
  m.querySelector("#ravr").onclick=()=>{if(!confirm("要把所有階段的頭像還原成系統預設嗎？"))return;S.imgs={};save();render();toast("已還原為系統預設頭像")}}
 // ===== 日記（每日任務）與健康追蹤（喝水／睡眠：達標給經驗，不扣 HP）=====
@@ -843,8 +857,8 @@ function runScene(){const sg=stageOf(lvOf(S.xp)[0]),o=document.createElement("di
  return rsc={o,
   finish:async()=>{const w=4500-(Date.now()-t0);if(w>0)await sleep(w);fin=1;await done;o.classList.add("enter");await sleep(700);o.querySelector("#fog").classList.add("on");await sleep(1100)},
   clear:()=>{o.classList.add("clear");const f=o.querySelector("#fog");f.classList.add("off");f.classList.remove("on");setTimeout(()=>{o.remove();if(rsc&&rsc.o===o)rsc=null;document.body.classList.toggle("lite",!!st)},1800)}}}
-function deliver(){const R=runScene();
- run(async()=>{let r="",err;try{r=await resolveGate()}catch(e){err=e}try{await R.finish();render()}finally{R.clear()}gs().owe=0;save();if(err)throw err;A().gs=r;save();render();setTimeout(()=>pop("召喚門",r,"召喚成功"),700)})}
+function deliver(sk){const R=runScene();
+ run(async()=>{let r="",err;try{r=await resolveGate(sk)}catch(e){err=e}try{await R.finish();render()}finally{R.clear()}gs().owe=0;save();if(err)throw err;A().gs=r;save();render();setTimeout(()=>pop("召喚門",r,"召喚成功"),700)})}
 function acceptGate(){const g=gs();g.pend=null;g.acc=(g.acc||0)+1;g.cd=Date.now()+8*36e5;g.next=qAdj(g.cd+rnd(0,180)*6e4);g.owe=1;save();deliver()}
 const BON={h:()=>"HP +1",x:b=>`經驗結晶 +${b.v} XP`,s:()=>"暗影士兵 +1"},bonTxt=b=>BON[b.k](b);
 const SQ={
@@ -867,23 +881,23 @@ async function mkSummon(){const a=A(),c=pickG(),nm=cn(c)[2],zone=(ZN[c]||["未�
  const t={id:S.nid++,tmp:1,cat:c,title,how,zone,aff,dr:DRM[c]||1,xp:Math.round((15+rnd(0,15))*rar[1]),ty:"日常",st:"新建",pri:rar[0],due};
  a.lgc=c;S.tasks.push(t);addLog("🎲 抽到"+rar[0]+"任務："+zone+"・"+title);gs().owe=0;save();   // 任務先存檔，之後即使 AI 或頁面出問題，任務也已經在清單裡
  return t}
-async function resolveGate(){const t=await mkSummon(),w=Math.random()*100;
+async function resolveGate(skipAI){const t=await mkSummon(),w=Math.random()*100;
  t.bonus=w<45||S.hp>=10&&w<75?{k:"x",v:20+rnd(0,20)}:w<75?{k:"h"}:{k:"s"};save();
  const info=`獲得召喚任務【${{普通:"★",稀有:"★★",傳說:"★★★"}[t.pri]||t.pri}】${t.zone}・${cn(t.cat)[2]}\n「${t.title}」${t.how?"\n做法："+eas(t.how):""}${t.aff?"\n詞綴："+t.aff:""}\n完成後額外獎勵：${bonTxt(t.bonus)}`;
  let sy="系統：召喚門已確認，任務已降下。";
- if(A().on){try{sy=await ask(`事件：玩家進入召喚門，獲得召喚任務「${t.title}」，完成後有額外獎勵：${bonTxt(t.bonus)}。用 50 字內寫成系統風格的劇情，不要改動數值。`)}catch(e){}}
+ if(A().on&&!skipAI){try{sy=await ask(`事件：玩家進入召喚門，獲得召喚任務「${t.title}」，完成後有額外獎勵：${bonTxt(t.bonus)}。用 50 字內寫成系統風格的劇情，不要改動數值。`)}catch(e){}}
  return info+"\n\n"+sy}
 let dueAt=0,lastTap=0;document.addEventListener("pointerdown",()=>lastTap=Date.now(),true);{const g0=gs(),n0=Date.now();if(!g0.v2){g0.v2=1;g0.next=Math.max(g0.next||0,n0+rnd(60,240)*6e4);save()}}
-setInterval(()=>{const g=gs(),n=Date.now(),e=document.getElementById("gst");if(e)e.textContent=gStatus();
+setInterval(()=>{const g=gs(),n=Date.now(),e=document.getElementById("gst");if(e)e.textContent=gStatus();if(SAFE)return;
  if(!g.next){g.next=qAdj(n+rnd(30,180)*6e4);save();return}
  if(g.pend||ofEl||pgEl||rsc||tmr||document.hidden||Date.now()-lastTap<4000||document.querySelector(".lvp,.tmr,.cht,.run,.pg,div[style*='z-index:20']"))return;
  const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;
  if(n>=g.next&&n>=g.cd&&qAdj(n)==n){if(!dueAt)dueAt=n+rnd(15,90)*1000;else if(n>=dueAt){dueAt=0;offerGate()}}else dueAt=0},1000);
-setTimeout(()=>{const g=gs();if(g.owe&&!rsc){deliver();return}if(g.pend){if(g.pend.exp>Date.now())showOffer();else declineGate(1)}},1500);
+setTimeout(()=>{const g=gs();if(g.owe&&!rsc){if(!SAFE)deliver(1);return}if(g.pend){if(g.pend.exp>Date.now())showOffer();else declineGate(1)}},1500);
 applyCfg();
 ensureDiary();
 render();
-if(A().on&&A().dgDay!=ds(Date.now()))brief();
+
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
 </script>
 </body></html>
