@@ -413,7 +413,7 @@ check();render();if(!S.gate&&!S.log.length)setTimeout(spawn,8000);dbInit();setIn
 // ===== 本地 AI 層（WebLLM，於瀏覽器內執行）。預設關閉，到「系統 AI」分頁啟用。遊戲規則仍由原程式決定，AI 只寫文字。 =====
 const MODELS={"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":"1.5B（品質較好）","Qwen2.5-0.5B-Instruct-q4f16_1-MLC":"0.5B（較省記憶體）"};
 const SYS="你是《我獨自升級》風格的「系統」AI，服務一位正在提升自己的玩家。語氣冷靜、簡短、帶熱血，像動漫系統提示。一律繁體中文。只能使用我提供的數據，不可編造數值。";
-const VER="2026-12-03 c";
+const VER="2026-12-04 a";
 const PUBLIC_BUILD=false;   // 公用版部署時改成 true：沒有設定就先進入問卷
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem("sg_config"))}catch{return null}})();
 const PUB=!!(CFG&&CFG.areas&&CFG.areas.length);
@@ -514,7 +514,7 @@ const qc=t=>{const k=t.tmp?["u","召喚任務"]:t.ty=="副本"?["v","副本任�
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dn]");if(b){burst(e.clientX,e.clientY,"#73deff");done(+b.dataset.dn)}});
 function cards(m){const w=m.querySelector(".scroll");if(!w)return;w.innerHTML=S.tasks.filter(t=>cat=="all"||AK(t)==cat).sort((a,b)=>(a.st=="完成")-(b.st=="完成")||a.due-b.due).map(qc).join("")}
 function gateView(m){const a=A(),g=gs(),o=S.tasks.filter(t=>t.tmp&&t.st!="完成");
- m.innerHTML=`<h3>召喚門</h3><div class="gc ${st||g.pend?"b":""}"><i></i><i></i><i></i><i></i></div><div class="box" style="margin-bottom:12px"><h3>召喚門狀態</h3><div id="gst">${gStatus()}</div><div style="color:var(--mu);font-size:12px;margin-top:6px">召喚門會在不定時自動出現（只在 App 開啟時；每天 23:00–07:00 不打擾）。出現後有 3 分鐘考慮是否進入；不論進入或拒絕（逾時視同拒絕），之後 8 小時內都不會再出現。進入一定會得到一個召喚任務，完成後還有額外獎勵（HP、經驗結晶或暗影士兵），沒有任何懲罰。</div><div style="margin-top:8px;color:var(--mu);font-size:12px">累計進入 ${g.acc||0} 次・拒絕 ${g.dec||0} 次</div></div><div class="box" style="margin-bottom:12px"><h3>最近一次召喚結果</h3>${a.gs?tw(a.gs):'<div style="color:var(--mu)">尚無紀錄</div>'}</div>${o.length?"<h3>召喚任務</h3>":""}${o.map(qc).join("")}`;
+ m.innerHTML=`<h3>召喚門</h3><div class="gc ${st||g.pend?"b":""}"><i></i><i></i><i></i><i></i></div><div class="box" style="margin-bottom:12px"><h3>召喚門狀態</h3><div id="gst">${gStatus()}</div><div style="color:var(--mu);font-size:12px;margin-top:6px">召喚門會在不定時自動出現（只在 App 開啟時；每天 23:00–07:00 不打擾）。出現後有 3 分鐘考慮是否進入；不論進入或按「拒絕」，之後 8 小時內都不會再出現；如果沒有回應（逾時），只是錯過，稍後還會再出現。進入一定會得到一個召喚任務，完成後還有額外獎勵（HP、經驗結晶或暗影士兵），沒有任何懲罰。</div><div style="margin-top:8px;color:var(--mu);font-size:12px">累計進入 ${g.acc||0} 次・拒絕 ${g.dec||0} 次</div></div><div class="box" style="margin-bottom:12px"><h3>最近一次召喚結果</h3>${a.gs?tw(a.gs):'<div style="color:var(--mu)">尚無紀錄</div>'}</div>${o.length?"<h3>召喚任務</h3>":""}${o.map(qc).join("")}`;
  }
 function weekView(m){const a=A(),CK=CATS.map(c=>c[0]),n={};CK.forEach(k=>n[k]=0);(S.hist||[]).filter(h=>h.ts>Date.now()-7*864e5).forEach(h=>n[CK.includes(h.k)?h.k:"self"]++);const mx=Math.max(1,...Object.values(n));
  m.innerHTML=`<h3>每週回顧 WEEKLY</h3><div class="box" style="margin-bottom:12px"><h3>近 7 天完成數</h3>${CATS.map(c=>{const v=n[c[0]],col=v?"#40a9ff":"#ff4759";return `<div class="row" style="justify-content:space-between;font-size:12px;margin-top:8px"><span>${c[1]} ${c[2]}</span><span style="color:${col}">${v}</span></div><div class="bar" style="--c:${col}"><i style="width:${v?v/mx*100:3}%"></i></div>`}).join("")}</div><div class="box"><h3>系統評估</h3>${a.wk?tw(a.wk):'<div style="color:var(--mu)">尚未生成</div>'}<br><button id="aiwk" ${a.on?"":"disabled"} style="margin-top:8px">產生本週回顧</button>${a.on?"":'<small style="color:var(--mu)">　請先到「系統 AI」啟用</small>'}</div>`;
@@ -799,13 +799,14 @@ function gStatus(){const g=gs(),n=Date.now();return g.pend?"召喚門出現中�
 let ofEl=null,ofTimer=null;
 function offerGate(test){if(ofEl||pgEl||rsc)return;gs().pend={exp:Date.now()+180000,test:test?1:0};save();showOffer()}
 function showOffer(){const g=gs();if(!g.pend||ofEl)return;const o=document.createElement("div");o.className="pg of t1";o.style.setProperty("--c","#8c59ff");
- o.innerHTML=`<div class="pgw"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="vx"></i></div><div class="pgt"><b>召喚門出現了</b><span id="ofc"></span><div class="bar" style="--c:#8c59ff;margin:8px auto;max-width:240px"><i id="ofb"></i></div><div style="display:flex;gap:12px;justify-content:center;margin-top:10px"><button class="go" id="ofy">進入</button><button id="ofn">拒絕</button></div><div style="font-size:11px;opacity:.7;margin-top:8px">拒絕或逾時：8 小時內不再出現</div></div>`;
- document.body.appendChild(o);ofEl=o;flash("#8c59ff");
- const tk=()=>{const left=g.pend?g.pend.exp-Date.now():0;if(left<=0){closeOffer();declineGate(1);return}const t=Math.ceil(left/1000);o.querySelector("#ofc").textContent="剩餘 "+Math.floor(t/60)+":"+String(t%60).padStart(2,"0");o.querySelector("#ofb").style.width=left/1800+"%"};
+ o.innerHTML=`<div class="pgw"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="vx"></i></div><div class="pgt"><b>召喚門出現了</b><span id="ofc"></span><div class="bar" style="--c:#8c59ff;margin:8px auto;max-width:240px"><i id="ofb"></i></div><div style="display:flex;gap:12px;justify-content:center;margin-top:10px"><button class="go" id="ofy">進入</button><button id="ofn">拒絕</button></div><div style="font-size:11px;opacity:.7;margin-top:8px">按「拒絕」：8 小時內不再出現。沒有回應只是錯過，稍後會再出現。</div></div>`;
+ document.body.appendChild(o);ofEl=o;flash("#8c59ff");let lt=Date.now();o.querySelectorAll("button").forEach(b=>b.disabled=true);setTimeout(()=>o.querySelectorAll("button").forEach(b=>b.disabled=false),1500);
+ const tk=()=>{const now=Date.now();if(g.pend&&(document.hidden||tmr||document.querySelector(".tmr,.cht,.run")))g.pend.exp+=now-lt;lt=now;const left=g.pend?g.pend.exp-now:0;if(left<=0){closeOffer();declineGate(1);return}const t=Math.ceil(left/1000);o.querySelector("#ofc").textContent="剩餘 "+Math.floor(t/60)+":"+String(t%60).padStart(2,"0");o.querySelector("#ofb").style.width=left/1800+"%"};
  tk();ofTimer=setInterval(tk,250);
  o.querySelector("#ofy").onclick=()=>{closeOffer();acceptGate()};o.querySelector("#ofn").onclick=()=>{closeOffer();declineGate(0)}}
 function closeOffer(){clearInterval(ofTimer);if(ofEl){ofEl.remove();ofEl=null}}
 function declineGate(timeout){const g=gs(),test=g.pend&&g.pend.test;g.pend=null;
+ if(timeout&&!test){g.next=qAdj(Date.now()+rnd(30,90)*6e4);save();toast("召喚門消失了，稍後還會再出現");render();return}
  if(!test){g.dec=(g.dec||0)+1;g.cd=Date.now()+8*36e5;g.next=qAdj(Math.max(g.next||0,g.cd)+rnd(30,120)*6e4)}
  save();toast(test?"測試結束":timeout?"召喚門消失了，8 小時後才會再出現":"召喚門關閉了，8 小時後才會再出現");render()}
 try{indexedDB.deleteDatabase("sg_run");localStorage.removeItem("sg_runflip")}catch(e){}   // 清除舊的跑步角色圖資料
@@ -872,10 +873,10 @@ async function resolveGate(){const t=await mkSummon(),w=Math.random()*100;
  let sy="系統：召喚門已確認，任務已降下。";
  if(A().on){try{sy=await ask(`事件：玩家進入召喚門，獲得召喚任務「${t.title}」，完成後有額外獎勵：${bonTxt(t.bonus)}。用 50 字內寫成系統風格的劇情，不要改動數值。`)}catch(e){}}
  return info+"\n\n"+sy}
-let dueAt=0;{const g0=gs(),n0=Date.now();if(!g0.v2){g0.v2=1;g0.next=Math.max(g0.next||0,n0+rnd(60,240)*6e4);save()}}
+let dueAt=0,lastTap=0;document.addEventListener("pointerdown",()=>lastTap=Date.now(),true);{const g0=gs(),n0=Date.now();if(!g0.v2){g0.v2=1;g0.next=Math.max(g0.next||0,n0+rnd(60,240)*6e4);save()}}
 setInterval(()=>{const g=gs(),n=Date.now(),e=document.getElementById("gst");if(e)e.textContent=gStatus();
  if(!g.next){g.next=qAdj(n+rnd(30,180)*6e4);save();return}
- if(g.pend||ofEl||pgEl||rsc||document.hidden||document.querySelector(".lvp"))return;
+ if(g.pend||ofEl||pgEl||rsc||tmr||document.hidden||Date.now()-lastTap<4000||document.querySelector(".lvp,.tmr,.cht,.run,.pg,div[style*='z-index:20']"))return;
  const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;
  if(n>=g.next&&n>=g.cd&&qAdj(n)==n){if(!dueAt)dueAt=n+rnd(15,90)*1000;else if(n>=dueAt){dueAt=0;offerGate()}}else dueAt=0},1000);
 setTimeout(()=>{const g=gs();if(g.owe&&!rsc){deliver();return}if(g.pend){if(g.pend.exp>Date.now())showOffer();else declineGate(1)}},1500);
