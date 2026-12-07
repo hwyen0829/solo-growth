@@ -185,7 +185,7 @@ button:disabled{opacity:.4;filter:grayscale(.6);box-shadow:none!important}
 .c5 b{font:900 120px ui-monospace,monospace;color:#fff;text-shadow:0 0 20px #73deff;animation:c5p 1s ease-out infinite}@keyframes c5p{from{transform:scale(1.4);opacity:.4}to{transform:scale(1);opacity:1}}
 .go5{font:900 64px ui-monospace,monospace;color:#ffc74d;text-shadow:0 0 24px #ffc74d;letter-spacing:6px;animation:c5p .6s ease-out}
 /* ===== 冒險系統 ===== */
-.tw{display:flex;gap:3px;margin:6px 0}.tw i{flex:1;height:10px;background:#40a9ff22;border:1px solid #40a9ff55}.tw i.on{background:#40a9ff;box-shadow:0 0 6px #40a9ff}.tw i.bs{border-color:#ff4759}.tw i.bs.on{background:#ff4759;box-shadow:0 0 6px #ff4759}
+.tower{display:flex;gap:3px;margin:6px 0}.tower i{flex:1;height:10px;background:#40a9ff22;border:1px solid #40a9ff55}.tower i.on{background:#40a9ff;box-shadow:0 0 6px #40a9ff}.tower i.bs{border-color:#ff4759}.tower i.bs.on{background:#ff4759;box-shadow:0 0 6px #ff4759}
 .tmr{position:fixed;inset:0;z-index:34;background:radial-gradient(circle at 50% 35%,#102a55,#05070f 70%);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px}
 .tmw{position:relative;width:240px;height:240px}.tmw svg{transform:rotate(-90deg);width:100%;height:100%}.tb{fill:none;stroke:#40a9ff33;stroke-width:6}
 .tp{fill:none;stroke:#73deff;stroke-width:6;stroke-linecap:round;stroke-dasharray:339.3;filter:drop-shadow(0 0 8px #73deff);transition:stroke-dashoffset .5s linear}
@@ -422,7 +422,7 @@ check();render();if(!S.gate&&!S.log.length)setTimeout(spawn,8000);dbInit();setIn
 // ===== 本地 AI 層（WebLLM，於瀏覽器內執行）。預設關閉，到「系統 AI」分頁啟用。遊戲規則仍由原程式決定，AI 只寫文字。 =====
 const MODELS={"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":"1.5B（品質較好）","Qwen2.5-0.5B-Instruct-q4f16_1-MLC":"0.5B（較省記憶體）"};
 const SYS="你是《我獨自升級》風格的「系統」AI，服務一位正在提升自己的玩家。語氣冷靜、簡短、帶熱血，像動漫系統提示。一律繁體中文。只能使用我提供的數據，不可編造數值。";
-const VER="2026-12-04 b";
+const VER="2026-12-05 b";
 const PUBLIC_BUILD=false;   // 公用版部署時改成 true：沒有設定就先進入問卷
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem("sg_config"))}catch{return null}})();
 const PUB=!!(CFG&&CFG.areas&&CFG.areas.length);
@@ -446,7 +446,7 @@ async function ask(p){if(SAFE)throw Error("安全模式已停用 AI");st="載入
  return r.choices[0].message.content.replace(/<think>[\s\S]*?<\/think>/g,"").trim()}finally{st="";paint()}}
 const typed=new Set(),qe=x=>esc(x).replace(/"/g,"&quot;");
 const tw=t=>`<div class="tw" data-t="${qe(t)}" style="white-space:pre-wrap"></div>`;
-function twAll(r){(r||document).querySelectorAll(".tw").forEach(el=>{const t=el.dataset.t;if(typed.has(t)){el.textContent=t;return}typed.add(t);el.classList.add("typing");let i=0;const h=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(h);el.classList.remove("typing")}},22)})}
+function twAll(r){(r||document).querySelectorAll(".tw[data-t]").forEach(el=>{const t=el.dataset.t;if(typed.has(t)){el.textContent=t;return}typed.add(t);el.classList.add("typing");let i=0;const h=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(h);el.classList.remove("typing")}},22)})}
 function pop(t,x,big){const o=document.createElement("div");o.className="lvp";o.innerHTML=`<div class="box"><h3>${t}</h3><i class="px"></i><i class="px" style="animation-delay:.7s"></i><i class="px" style="animation-delay:1.4s"></i><div class="gc b" style="height:120px;margin-bottom:-90px;opacity:.7"><i></i><i></i><i></i><i></i></div>${big?`<h2>${big}</h2>`:""}${tw(x)}<button class="go" id="aok" style="margin-top:12px">確認</button></div>`;document.body.appendChild(o);twAll(o);if(big){const c=(big=="HP 0"||big=="重傷")?"#ff4759":"#73deff";burst(innerWidth/2,innerHeight*.4,c);flash(c)}const cl=()=>{o.remove();document.removeEventListener("keydown",kd)},kd=e=>{if(e.key=="Escape")cl()};o.querySelector("#aok").onclick=cl;o.onclick=e=>{if(e.target==o)cl()};document.addEventListener("keydown",kd)}
 function paint(){const a=A(),b=document.getElementById("aibox"),pe=document.getElementById("pgs");document.body.classList.toggle("lite",!!st||!!rsc);if(pe)pe.textContent=st||"系統運行中…";document.querySelectorAll(".gc:not(.lvp .gc)").forEach(e=>e.classList.toggle("b",!!st));const av=document.getElementById("av");if(av)av.classList.toggle("b",!!st);if(!b)return;let h="";
  if(st)h+=`<div class="box" style="margin-bottom:14px;color:var(--cy)"><span class="spin"></span>⟦ 系統 ⟧ ${esc(st)}</div>`;
@@ -617,6 +617,12 @@ function prog(g){const b=g.b,cl=A().cl=A().cl||{},c=cl[g.k]||0;
  if(b.src=="hist"){const d=new Date(),ws=Math.max(c,+new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7))),cur=(S.hist||[]).filter(h=>h.k==(g.ik||g.k)&&h.ts>=ws).length;return{cur,ok:cur>=b.goal}}
  const n=new Date();let st=c;if(b.per=="month")st=Math.max(c,+new Date(n.getFullYear(),n.getMonth(),1));else if(b.per=="quarter")st=Math.max(c,+new Date(n.getFullYear(),Math.floor(n.getMonth()/3)*3,1));
  const cur=LG().filter(e=>e.m==b.m&&e.ts>=st).reduce((a,e)=>a+e.v,0);return{cur,ok:cur>=b.goal}}
+const MLB={pages:["已讀","頁"],book:["讀完","本"],langmin:["練習","分鐘"],talk:["對話","次"],care:["關心","人次"],act:["行動","次"],real:["完成","件"],plan:["規劃","項"],trip:["旅行","次"]};
+function detailLine(g){if(!g.q||!g.q.length)return"";const per=g.b.per,c=(A().cl||{})[g.k]||0,n=new Date();let st=c;
+ if(per=="month")st=Math.max(c,+new Date(n.getFullYear(),n.getMonth(),1));else if(per=="quarter")st=Math.max(c,+new Date(n.getFullYear(),Math.floor(n.getMonth()/3)*3,1));
+ const ms=[...new Set(g.q.map(x=>x[1]))].filter(m=>MLB[m]);if(!ms.length)return"";
+ const part=ms.map(m=>MLB[m][0]+" <b>"+LG().filter(e=>e.m==m&&e.ts>=st).reduce((a,e)=>a+e.v,0)+"</b> "+MLB[m][1]);
+ return `<div class="hint" style="margin:2px 0 6px;font-size:13px">${{month:"本月",quarter:"本季",all:"累計"}[per]||"目前"}：${part.join("・")}</div>`}
 function logM(m,v){const L=LG();L.push({ts:Date.now(),m,v});if(L.length>1500)L.splice(0,L.length-1500);save();toast("已記錄 +"+v);render()}
 function claim(k){const g=GOALS.find(x=>x.k==k);if(!g||!prog(g).ok)return;const cl=A().cl=A().cl||{};
  cl[k]=g.b.per=="idn"?(((S.idn||{})[g.ik||k]||{}).s||0):Date.now();ADV().stat.bosses++;save();gain(200,1);recruit(CATS.some(c=>c[0]==k)?k:"self",1);
@@ -624,7 +630,7 @@ function claim(k){const g=GOALS.find(x=>x.k==k);if(!g||!prog(g).ok)return;const 
 function goalView(m){const r=rcState();
  m.innerHTML=`<h3>主線目標</h3><div class="box" style="margin-bottom:12px"><div style="font-size:12px;color:var(--mu)">每日任務是小步伐，累積到目標就能挑戰 Boss，擊破可獲得 200 XP 與暗影士兵。每日主線任務經驗 ×1.5；隨機任務（突發＋召喚）每天只有前 ${RC} 個給經驗（今日 ${r.n}/${RC}）。</div></div>`
  +GOALS.map(g=>{const p=prog(g),b=g.b,pc=Math.min(100,p.cur/b.goal*100),sx=g.k=="nofap"?"":"";
-  return `<div class="qc ${p.ok?"v":""} c-${g.k}" data-i="${g.i}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${g.n}　${PER[b.per]} 】</span><span class="qk">${p.cur} / ${b.goal} ${b.u}</span></div><b>${g.i} ${g.t}</b><div class="bar" style="--c:${p.ok?"#ffc74d":"#40a9ff"};margin-top:6px"><i style="width:${pc}%"></i></div>${towerHTML(p,b)}${b.per=="idn"?`<div class="hint">完成每日對應任務即累積連續天數</div>`:""}<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:flex-start">${(g.q||[]).map(([l,mm,v])=>`<button data-lg="${mm}|${v}">${l}</button>`).join("")}<button class="go" data-boss="${g.k}" ${p.ok?"":"disabled"} style="--a:${p.ok?"#ffc74d":"#73deff"}">⚔ 挑戰 Boss：${g.boss}</button></div></div>`}).join("")}
+  return `<div class="qc ${p.ok?"v":""} c-${g.k}" data-i="${g.i}"><div class="row" style="justify-content:space-between"><span class="qk">【 ${g.n}　${PER[b.per]} 】</span><span class="qk">${p.cur} / ${b.goal} ${b.u}</span></div><b>${g.i} ${g.t}</b><div class="bar" style="--c:${p.ok?"#ffc74d":"#40a9ff"};margin-top:6px"><i style="width:${pc}%"></i></div>${towerHTML(p,b)}${detailLine(g)}${b.per=="idn"?`<div class="hint">完成每日對應任務即累積連續天數</div>`:""}<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:flex-start">${(g.q||[]).map(([l,mm,v])=>`<button data-lg="${mm}|${v}">${l}</button>`).join("")}<button class="go" data-boss="${g.k}" ${p.ok?"":"disabled"} style="--a:${p.ok?"#ffc74d":"#73deff"}">⚔ 挑戰 Boss：${g.boss}</button></div></div>`}).join("")}
 document.addEventListener("click",e=>{const l=e.target.closest("[data-lg]");if(l){const[mm,v]=l.dataset.lg.split("|");logM(mm,+v);return}const b=e.target.closest("[data-boss]");if(b)claim(b.dataset.boss)});
 const H7=k=>(S.hist||[]).filter(h=>h.k==k&&h.ts>Date.now()-7*864e5).length,M7=mm=>LG().filter(e=>e.m==mm&&e.ts>Date.now()-7*864e5).reduce((a,e)=>a+e.v,0);
 function pubMetrics(){const r=CFG.areas.map(a=>{const u=a.daily.unit,tot=u?M7(u.metric):0;return[a.icon+" "+a.name,H7(IK(a))+" 天完成"+(tot?"／"+tot+" "+u.label:"")]}),ex=CFG.extras||{};
@@ -748,7 +754,7 @@ function openChest(){const a=ADV();if(chestState().s!="ready")return;a.chest={d:
 const maxStreak=()=>Math.max(0,...Object.values(S.idn||{}).map(x=>x.s||0));
 const ACH=[["first","初次出發","完成第 1 個任務",()=>ADV().stat.tasks>=1],["t50","百鍊成鋼","累計完成 50 個任務",()=>ADV().stat.tasks>=50],["s7","七日不輟","任一習慣連續 7 天",()=>maxStreak()>=7],["s30","月之試煉","任一習慣連續 30 天",()=>maxStreak()>=30],["b1","初戰告捷","擊破第 1 個主線 Boss",()=>ADV().stat.bosses>=1],["b3","Boss 獵人","擊破 3 個主線 Boss",()=>ADV().stat.bosses>=3],["g5","召喚師","進入召喚門 5 次",()=>(gs().acc||0)>=5],["c10","收藏家","收集 10 張卡牌",()=>Object.keys(ADV().cards).length>=10],["ch10","寶箱獵人","開啟 10 個每日寶箱",()=>ADV().stat.chests>=10],["lv10","覺醒","達到 Lv.10",()=>lvOf(S.xp)[0]>=10],["lv20","精英","達到 Lv.20",()=>lvOf(S.xp)[0]>=20],["w7","補水達人","喝水達標 7 天",()=>Object.values(A().hl||{}).filter(x=>x.wx).length>=7],["st20","行動派","用 5 秒法啟動 20 次",()=>(ADV().stat.starts||0)>=20],["sk4","專精","任一領域技能達到 Lv.4",()=>Object.keys(CARD).some(k=>skLv(k)>=4)]];
 // --- 爬塔
-function towerHTML(p,b){const f=Math.min(10,Math.floor(p.cur/b.goal*10));return `<div class="tw">${Array.from({length:10},(_,i)=>`<i class="${i<f?"on":""}${i==9?" bs":""}"></i>`).join("")}</div><div class="hint" style="margin:0">🏯 第 ${f} / 10 層${f>=10?"　Boss 在等你":""}</div>`}
+function towerHTML(p,b){const f=Math.min(10,Math.floor(p.cur/b.goal*10));return `<div class="tower">${Array.from({length:10},(_,i)=>`<i class="${i<f?"on":""}${i==9?" bs":""}"></i>`).join("")}</div><div class="hint" style="margin:0">🏯 第 ${f} / 10 層${f>=10?"　Boss 在等你":""}</div>`}
 let advTick=0;
 function advCheck(){const a=ADV();if(Date.now()-advTick<800)return;advTick=Date.now();
  GOALS.forEach(g=>{const p=prog(g),f=Math.min(10,Math.floor(p.cur/g.b.goal*10)),w=a.tw[g.k]||{f:0};if(f>w.f){const n=goldAdd((f-w.f)*10);toast(`🏯 ${g.n}塔 第 ${f} 層！金幣 +${n}`)}a.tw[g.k]={f}});
