@@ -198,6 +198,28 @@ button:disabled{opacity:.4;filter:grayscale(.6);box-shadow:none!important}
 html.lowfx *,html.lowfx *::before,html.lowfx *::after{animation:none!important;transition:none!important;filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important}
 html.lowfx body::before,html.lowfx body::after{display:none!important}
 #safebar{position:fixed;left:0;right:0;top:0;z-index:50;background:#3a2a08;color:#ffe4a6;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;font-size:12px;display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #ffc74d}
+
+/* ===== 遊戲式介面：頂部狀態列（HUD）＋底部分頁列 ===== */
+[hidden]{display:none!important}
+.top{display:none!important}
+body{padding-top:calc(52px + env(safe-area-inset-top));padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+.toast{top:calc(64px + env(safe-area-inset-top))!important}
+#safebar{top:calc(52px + env(safe-area-inset-top))!important}
+#hud{position:fixed;top:0;left:0;right:0;z-index:25;display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:#050816f2;border-bottom:1px solid #40a9ff66}
+#hud .hl{display:flex;align-items:center;gap:6px;white-space:nowrap}#hud .hl b{font:800 17px ui-monospace,monospace;color:#e4f6ff}
+#hud .hr{font:900 14px ui-monospace,monospace;border:1.5px solid currentColor;padding:0 6px;line-height:20px}
+#hud .hm{flex:1;display:grid;gap:4px;min-width:0}
+.hb{position:relative;height:14px;background:#ffffff14;border:1px solid #ffffff22;overflow:hidden}.hb i{display:block;height:100%}
+.hb.hp i{background:linear-gradient(90deg,#ff4759,#ff7a86)}.hb.xp i{background:linear-gradient(90deg,#40a9ff,#73deff)}
+.hb span{position:absolute;inset:0;display:grid;place-items:center;font:700 10px ui-monospace,monospace;color:#fff;text-shadow:0 0 3px #000}
+#hud .hg{font:700 14px ui-monospace,monospace;color:#ffc74d;white-space:nowrap}
+#bnav{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;background:#050816f7;border-top:1px solid #40a9ff66;padding-bottom:env(safe-area-inset-bottom)}
+#bnav button{flex:1;background:0;border:0;color:#8099bf;padding:7px 0 6px;display:grid;justify-items:center;gap:1px;font:600 11px inherit;border-top:2px solid transparent}
+#bnav button i{font-style:normal;font-size:20px;line-height:1.2}#bnav button.on{color:#73deff;border-top-color:#73deff;background:linear-gradient(#73deff18,transparent)}
+#moresheet{position:fixed;inset:0;z-index:26;background:#000a;display:flex;align-items:flex-end}
+#moresheet .sh{width:100%;background:#0a1224;border-top:1px solid #73deff;padding:16px 14px calc(84px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#moresheet button{background:#40a9ff14;border:1px solid #40a9ff66;color:#dbeeff;padding:14px 4px;display:grid;justify-items:center;gap:4px;font:600 13px inherit}#moresheet button i{font-style:normal;font-size:24px}
+#moresheet button.on{border-color:#73deff;color:#73deff}
 /* ===== 修正與更多動畫（第二輪）===== */
 .gc i{pointer-events:none}.lvp .box>*{position:relative;z-index:2}
 body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(circle at 20% 30%,#40a9ff26,transparent 40%),radial-gradient(circle at 80% 70%,#8c59ff22,transparent 40%);animation:aur 18s ease-in-out infinite alternate;pointer-events:none;z-index:0}
@@ -422,7 +444,7 @@ check();render();if(!S.gate&&!S.log.length)setTimeout(spawn,8000);dbInit();setIn
 // ===== 本地 AI 層（WebLLM，於瀏覽器內執行）。預設關閉，到「系統 AI」分頁啟用。遊戲規則仍由原程式決定，AI 只寫文字。 =====
 const MODELS={"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":"1.5B（品質較好）","Qwen2.5-0.5B-Instruct-q4f16_1-MLC":"0.5B（較省記憶體）"};
 const SYS="你是《我獨自升級》風格的「系統」AI，服務一位正在提升自己的玩家。語氣冷靜、簡短、帶熱血，像動漫系統提示。一律繁體中文。只能使用我提供的數據，不可編造數值。";
-const VER="2026-12-05 b";
+const VER="2026-12-06 a";
 const PUBLIC_BUILD=false;   // 公用版部署時改成 true：沒有設定就先進入問卷
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem("sg_config"))}catch{return null}})();
 const PUB=!!(CFG&&CFG.areas&&CFG.areas.length);
@@ -576,7 +598,7 @@ function cleanTmp(){const a=A(),k=ds(Date.now());if(a.ctd==k)return;a.ctd=k;cons
 window.render=function(){const T=tab,m=document.getElementById("main");cleanTmp();
  if(SUBS[T]){const fr=document.createDocumentFragment();SUBS[T].forEach(t=>{build(t,m);const d=document.createElement("div");d.style.marginBottom="18px";while(m.firstChild)d.appendChild(m.firstChild);fr.appendChild(d)});m.innerHTML="";m.appendChild(fr)}else build(T,m);
  tab=T;fxCheck();document.querySelector(".wrap").classList.toggle("ni",T!="issues");document.getElementById("alertbox").style.display=T=="issues"?"":"none";
- deco();advCheck();paint();noEn();twAll(m)};
+ deco();advCheck();hud();navSync();paint();noEn();twAll(m)};
 
 // ===== 與 iPhone「捷徑」串聯 =====
 // 捷徑 → 本頁：?a=sudden | draw | brief | week | done&t=關鍵字 | add&t=名稱&c=領域代碼&xp=15（brief 可加 &send=1）
@@ -810,6 +832,25 @@ function advView(m){const a=ADV(),ks=PUB?CFG.areas.map(x=>x.key).filter(k=>CARD[
 <button class="go" data-adv="share">📸 產生戰報圖卡</button>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-adv]");if(b){const[k,v]=b.dataset.adv.split(":");if(k=="chest")openChest();else if(k=="buy")buy(v);else if(k=="use")useItem(v);else if(k=="share")shareCard();return}
  const s2=e.target.closest("[data-st]");if(s2)start5(+s2.dataset.st)});
+// ===== 遊戲式介面：頂部狀態列與底部分頁列 =====
+const BT=[["issues","📋","任務"],["goal","🎯","主線"],["gate","🌀","召喚門"],["adv","🎒","冒險"]],MORE=[["octa","🔷","八角框架"],["army","🏯","軍團副本"],["idn","🧬","身分"],["exp","💾","實驗備份"],["act","⚙️","系統"]];
+function goTab(t){const a=document.querySelector('.top a[data-t="'+t+'"]');if(a)a.click();window.scrollTo(0,0)}
+function initChrome(){if(document.getElementById("hud"))return;
+ const h=document.createElement("div");h.id="hud";h.innerHTML='<div class="hl"><b id="hlv">Lv.1</b><span class="hr" id="hrk">E</span></div><div class="hm"><div class="hb hp"><i id="hhp"></i><span id="hhpt"></span></div><div class="hb xp"><i id="hxp"></i><span id="hxpt"></span></div></div><div class="hg">🪙 <span id="hgold">0</span></div>';
+ const n=document.createElement("nav");n.id="bnav";n.innerHTML=BT.map(x=>`<button data-bt="${x[0]}"><i>${x[1]}</i><span>${x[2]}</span></button>`).join("")+'<button data-bt="more"><i>☰</i><span>更多</span></button>';
+ const sh=document.createElement("div");sh.id="moresheet";sh.hidden=true;sh.innerHTML='<div class="sh">'+MORE.map(x=>`<button data-bt="${x[0]}"><i>${x[1]}</i><span>${x[2]}</span></button>`).join("")+'</div>';
+ document.body.append(h,n,sh);
+ sh.onclick=e=>{if(e.target===sh)sh.hidden=true};
+ const click=e=>{const b=e.target.closest("[data-bt]");if(!b)return;const t=b.dataset.bt;if(t=="more"){sh.hidden=!sh.hidden;return}sh.hidden=true;goTab(t)};
+ n.onclick=click;sh.querySelector(".sh").onclick=click;
+ setInterval(hud,1000)}
+function hud(){if(!document.getElementById("hud"))return;const l=lvOf(S.xp),lv=l[0],r=l[1],nd=need(lv),hp=Math.max(0,Math.min(10,S.hp==null?10:S.hp)),rk=rankOf(lv),c=RCOL[rk]||"#8099bf",$=i=>document.getElementById(i);
+ $("hlv").textContent="Lv."+lv;const e=$("hrk");e.textContent=rk;e.style.color=c;
+ $("hhp").style.width=hp*10+"%";$("hhpt").textContent="HP "+(Math.round(hp*10)/10)+"/10";
+ $("hxp").style.width=Math.min(100,r/nd*100)+"%";$("hxpt").textContent=r+" / "+nd+" XP";$("hgold").textContent=ADV().gold}
+function navSync(){const bn=document.getElementById("bnav");if(!bn)return;const inMore=MORE.some(x=>x[0]==tab);
+ bn.querySelectorAll("[data-bt]").forEach(b=>b.classList.toggle("on",b.dataset.bt==tab||(b.dataset.bt=="more"&&inMore)));
+ document.querySelectorAll("#moresheet [data-bt]").forEach(b=>b.classList.toggle("on",b.dataset.bt==tab))}
 // ===== 召喚門：系統不定時跳出，3 分鐘內決定是否進入；拒絕或逾時冷卻 8 小時 =====
 const gs=()=>{const a=A();return a.g=a.g||{next:0,cd:0,pend:null,acc:0,dec:0}};
 const rnd=(x,y)=>x+Math.floor(Math.random()*(y-x+1));
@@ -900,6 +941,7 @@ setInterval(()=>{const g=gs(),n=Date.now(),e=document.getElementById("gst");if(e
  const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;
  if(n>=g.next&&n>=g.cd&&qAdj(n)==n){if(!dueAt)dueAt=n+rnd(15,90)*1000;else if(n>=dueAt){dueAt=0;offerGate()}}else dueAt=0},1000);
 setTimeout(()=>{const g=gs();if(g.owe&&!rsc){if(!SAFE)deliver(1);return}if(g.pend){if(g.pend.exp>Date.now())showOffer();else declineGate(1)}},1500);
+initChrome();
 applyCfg();
 ensureDiary();
 render();
