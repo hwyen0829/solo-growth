@@ -220,6 +220,20 @@ body{padding-top:calc(52px + env(safe-area-inset-top));padding-bottom:calc(68px 
 #moresheet .sh{width:100%;background:#0a1224;border-top:1px solid #73deff;padding:16px 14px calc(84px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 #moresheet button{background:#40a9ff14;border:1px solid #40a9ff66;color:#dbeeff;padding:14px 4px;display:grid;justify-items:center;gap:4px;font:600 13px inherit}#moresheet button i{font-style:normal;font-size:24px}
 #moresheet button.on{border-color:#73deff;color:#73deff}
+
+/* ===== 玩家卡併入頂部狀態列 ===== */
+body{padding-top:calc(76px + env(safe-area-inset-top))!important}
+.toast{top:calc(88px + env(safe-area-inset-top))!important}#safebar{top:calc(76px + env(safe-area-inset-top))!important}
+#hud{gap:10px;padding-bottom:8px}
+#hud .hwrap{position:relative;flex:none;width:58px;height:58px;cursor:pointer}
+#hud .hav{width:58px;height:58px;border-radius:50%;border:2px solid #73deff;overflow:hidden;background:#0a1224;box-shadow:0 0 10px #73deff88}
+#hud .hav svg,#hud .hav img{width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:cover;object-position:50% 20%;border:0!important;box-shadow:none!important;display:block}
+#hud .hav small{display:none}
+#hud .hrkb{position:absolute;right:-6px;bottom:-4px;min-width:24px;height:22px;display:grid;place-items:center;padding:0 3px;border:2px solid currentColor;background:#050816;font:900 14px ui-monospace,monospace}
+#hud .hn{display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}#hud .hn b{font-size:14px;color:#e4f6ff}#hud .hn span{font:800 14px ui-monospace,monospace;color:#73deff}
+#hud .hn .nv{font:600 10px inherit;color:#ffc74d;border:1px solid #ffc74d88;padding:0 4px}
+#hud .hg{display:grid;gap:4px;justify-items:end}
+#hud .hg button{font-size:11px;padding:2px 6px;background:#ffc74d22;border:1px solid #ffc74d;color:#ffc74d}
 /* ===== 修正與更多動畫（第二輪）===== */
 .gc i{pointer-events:none}.lvp .box>*{position:relative;z-index:2}
 body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(circle at 20% 30%,#40a9ff26,transparent 40%),radial-gradient(circle at 80% 70%,#8c59ff22,transparent 40%);animation:aur 18s ease-in-out infinite alternate;pointer-events:none;z-index:0}
@@ -444,7 +458,7 @@ check();render();if(!S.gate&&!S.log.length)setTimeout(spawn,8000);dbInit();setIn
 // ===== 本地 AI 層（WebLLM，於瀏覽器內執行）。預設關閉，到「系統 AI」分頁啟用。遊戲規則仍由原程式決定，AI 只寫文字。 =====
 const MODELS={"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":"1.5B（品質較好）","Qwen2.5-0.5B-Instruct-q4f16_1-MLC":"0.5B（較省記憶體）"};
 const SYS="你是《我獨自升級》風格的「系統」AI，服務一位正在提升自己的玩家。語氣冷靜、簡短、帶熱血，像動漫系統提示。一律繁體中文。只能使用我提供的數據，不可編造數值。";
-const VER="2026-12-06 a";
+const VER="2026-12-06 b";
 const PUBLIC_BUILD=false;   // 公用版部署時改成 true：沒有設定就先進入問卷
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem("sg_config"))}catch{return null}})();
 const PUB=!!(CFG&&CFG.areas&&CFG.areas.length);
@@ -836,18 +850,23 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-adv]");if(
 const BT=[["issues","📋","任務"],["goal","🎯","主線"],["gate","🌀","召喚門"],["adv","🎒","冒險"]],MORE=[["octa","🔷","八角框架"],["army","🏯","軍團副本"],["idn","🧬","身分"],["exp","💾","實驗備份"],["act","⚙️","系統"]];
 function goTab(t){const a=document.querySelector('.top a[data-t="'+t+'"]');if(a)a.click();window.scrollTo(0,0)}
 function initChrome(){if(document.getElementById("hud"))return;
- const h=document.createElement("div");h.id="hud";h.innerHTML='<div class="hl"><b id="hlv">Lv.1</b><span class="hr" id="hrk">E</span></div><div class="hm"><div class="hb hp"><i id="hhp"></i><span id="hhpt"></span></div><div class="hb xp"><i id="hxp"></i><span id="hxpt"></span></div></div><div class="hg">🪙 <span id="hgold">0</span></div>';
+ const h=document.createElement("div");h.id="hud";h.innerHTML='<div class="hwrap" id="hwrap" data-up="0" title="點擊上傳此階段的角色圖"><div class="hav" id="hav"></div><span class="hrkb" id="hrk">E</span></div><div class="hm"><div class="hn"><b id="hname">玩家</b><span id="hlv">Lv.1</span><span class="nv" id="hnv" hidden></span></div><div class="hb hp"><i id="hhp"></i><span id="hhpt"></span></div><div class="hb xp"><i id="hxp"></i><span id="hxpt"></span></div></div><div class="hg"><div class="hgo">🪙 <span id="hgold">0</span></div><button id="hrb" hidden>🌀 轉生</button></div>';
  const n=document.createElement("nav");n.id="bnav";n.innerHTML=BT.map(x=>`<button data-bt="${x[0]}"><i>${x[1]}</i><span>${x[2]}</span></button>`).join("")+'<button data-bt="more"><i>☰</i><span>更多</span></button>';
  const sh=document.createElement("div");sh.id="moresheet";sh.hidden=true;sh.innerHTML='<div class="sh">'+MORE.map(x=>`<button data-bt="${x[0]}"><i>${x[1]}</i><span>${x[2]}</span></button>`).join("")+'</div>';
  document.body.append(h,n,sh);
+ const card=document.getElementById("av")&&document.getElementById("av").closest(".box");if(card)card.hidden=true;   // 原本的大玩家卡片，內容已併入頂部狀態列
+ h.querySelector("#hrb").onclick=()=>rebirth();
  sh.onclick=e=>{if(e.target===sh)sh.hidden=true};
  const click=e=>{const b=e.target.closest("[data-bt]");if(!b)return;const t=b.dataset.bt;if(t=="more"){sh.hidden=!sh.hidden;return}sh.hidden=true;goTab(t)};
  n.onclick=click;sh.querySelector(".sh").onclick=click;
  setInterval(hud,1000)}
-function hud(){if(!document.getElementById("hud"))return;const l=lvOf(S.xp),lv=l[0],r=l[1],nd=need(lv),hp=Math.max(0,Math.min(10,S.hp==null?10:S.hp)),rk=rankOf(lv),c=RCOL[rk]||"#8099bf",$=i=>document.getElementById(i);
- $("hlv").textContent="Lv."+lv;const e=$("hrk");e.textContent=rk;e.style.color=c;
+function hud(){if(!document.getElementById("hud"))return;const l=lvOf(S.xp),lv=l[0],r=l[1],nd=need(lv),hp=Math.max(0,Math.min(10,S.hp==null?10:S.hp)),rk=rankOf(lv),c=RCOL[rk]||"#8099bf",st=stageOf(lv),$=i=>document.getElementById(i);
+ const key=st+"|"+((imgFor(st)||"").length);if(hud.k!==key){hud.k=key;$("hav").innerHTML=face(st);$("hwrap").dataset.up=st}
+ $("hname").textContent="玩家・"+STG[st];$("hlv").textContent="Lv."+lv;const e=$("hrk");e.textContent=rk;e.style.color=c;$("hav").style.borderColor=c;
+ const nv=$("hnv"),m=sc();nv.hidden=!(m<1);if(m<1)nv.textContent="新手期 ×"+m;
  $("hhp").style.width=hp*10+"%";$("hhpt").textContent="HP "+(Math.round(hp*10)/10)+"/10";
- $("hxp").style.width=Math.min(100,r/nd*100)+"%";$("hxpt").textContent=r+" / "+nd+" XP";$("hgold").textContent=ADV().gold}
+ $("hxp").style.width=Math.min(100,r/nd*100)+"%";$("hxpt").textContent=r+" / "+nd+" XP";$("hgold").textContent=ADV().gold;
+ const rb=document.getElementById("rb");$("hrb").hidden=!(rb&&rb.style.display!=="none"&&rb.style.display!=="")}
 function navSync(){const bn=document.getElementById("bnav");if(!bn)return;const inMore=MORE.some(x=>x[0]==tab);
  bn.querySelectorAll("[data-bt]").forEach(b=>b.classList.toggle("on",b.dataset.bt==tab||(b.dataset.bt=="more"&&inMore)));
  document.querySelectorAll("#moresheet [data-bt]").forEach(b=>b.classList.toggle("on",b.dataset.bt==tab))}
